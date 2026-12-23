@@ -1,0 +1,279 @@
+extends RefCounted
+# Everything an interface has to show, already worked out. The interface draws it and calls controls.command(id).
+signal changed(state)
+signal alert(point,text)
+const Names=preload("res://rts/names.gd")
+const Flow=preload("res://rts/flow.gd")
+const HULLS=Names.HULLS
+const GUNS=Names.GUNS
+const NAMES={"builder":Names.WORKERS.builder,"harvester":Names.WORKERS.harvester,"hq":Names.BUILDINGS.hq,"separator":Names.BUILDINGS.separator,"powerplant":Names.BUILDINGS.powerplant,"factory":Names.BUILDINGS.factory,"laboratory":Names.BUILDINGS.laboratory}
+const LABELS={"move":"Ехать","attack_move":"Атака до точки","stop":"Стоп","hold":"Держать","patrol":"Патруль","gather":"Копать","return_cargo":"Сдать груз","build_menu":"Строить","build_separator":"Сепаратор","build_powerplant":"Электростанция","build_factory":"Завод","build_laboratory":"Лаборатория","cancel":"Отмена","cancel_order":"Отменить последнее","rotate":"Повернуть","rally":"Точка сбора","assemble":"Собрать","research":"Изучить","train_harvester":Names.WORKERS.harvester,"train_builder":Names.WORKERS.builder,"upgrade_hull":"Улучшить корпус","upgrade_gun":"Улучшить пушку","demolish":"Снести"}
+const MODES={"move":"куда ехать","attack_move":"куда атаковать","patrol":"докуда патрулировать","gather":"что копать","build":"что строить","rally":"точку сбора","place":"где строить"}
+const CLOSED="Открой в лаборатории"
+var sim
+var selection
+var controls
+var state={}
+var alerts=[]              # {point,text,time}
+var message=""
+var message_time=0.
+var message_at=Vector2.INF   # where it happened, INF when nowhere in particular
+var key_names={}
+var flow                     # raw material a minute and who takes the energy
+
+func _init(match_,selection_,controls_):
+	sim=match_
+	flow=Flow.new(sim)
+	selection=selection_
+	controls=controls_
+	var raw=JSON.parse_string(FileAccess.get_file_as_string("res://rts/hotkeys.json"))
+	for k in raw: key_names[k]=raw[k]
+	sim.alarm.connect(on_alarm)
+	sim.note.connect(func(team,t):
+		var at=sim.note_at
+		sim.note_at=Vector2.INF
+		if team==selection.team:
+			message=t
+			message_at=at
+			message_time=sim.clock+4.
+			refresh())
+	controls.note.connect(func(t):
+		message=t
+		message_at=Vector2.INF
+		message_time=sim.clock+3.
+		refresh())
+	controls.alert_point=last_alert
+	sim.unit_gone.connect(last_worker)
+
+# The last one of a trade is gone: without it the economy stands, so it is said.
+func last_worker(u):
+	if u.team!=selection.team or not u.kind in Names.WORKERS or sim.defeated(u.team): return
+	if sim.units_of(u.team).any(func(v): return v!=u and v.kind==u.kind): return
+	message="Последний %s погиб"%Names.who(u.kind)
+	message_at=u.pos()
+	message_time=sim.clock+6.
+	refresh.call_deferred()
+
+func on_alarm(team:int,p:Vector2,text:String):
+	if team!=selection.team: return
+	var cfg=sim.book.alerts
+	# the same place again is not news, unless something weightier is hit there
+	for a in alerts:
+		if sim.clock-a.time<cfg.gap and a.point.distance_to(p)<cfg.near and Names.weight(a.text)>=Names.weight(text): return
+	alerts.append({"point":p,"text":text,"time":sim.clock})
+	if alerts.size()>8: alerts.pop_front()
+	alert.emit(p,text)
+
+# The one to look at: the weightiest of those still told, else the last one.
+static func chief(list:Array,now:float,seconds:float):
+	var best=null
+	for a in list: if now-a.time<=seconds and (best==null or Names.weight(a.text)>=Names.weight(best.text)): best=a
+	return best
+const TOLD=8.                # seconds an alarm stays on the plate
+func last_alert():
+	var a=chief(alerts,sim.clock,TOLD)
+	if a==null: a=chief(alerts.slice(-1),sim.clock,sim.book.alerts.life)
+	return null if a==null else a.point
+
+func name_of(u)->String:
+	if u.c: return "%s M%d + %s M%d"%[HULLS[u.body.hull_type],u.body.hull_mod,GUNS[u.body.turret_type],u.body.turret_mod]
+	return NAMES[u.kind]
+
+func unit(u)->Dictionary:
+	var d={"id":u.id,"team":u.team,"kind":u.kind,"type":u.type(),"name":name_of(u),"short":HULLS[u.body.hull_type]+"+"+GUNS[u.body.turret_type] if u.c else NAMES[u.kind],"hp":u.hp(),"max_hp":u.max_hp(),"order":u.order.type,"queued":u.queue.size(),"active":u.type()==selection.sub,"progress":u.progress}
+	var works=sim.works
+	if u.m: d.in_water=u.m.wet
+	if u.c: d.merge({"xp":int(u.xp),"next_xp":next_xp(u),"upgrades":works.pending(u)})
+	elif u.kind=="harvester": d.load=int(u.job.load)
+	elif u.building() and u.team==selection.team:
+		# what the building is making, first in the line with its progress
+		d.queue=u.job.queue.map(func(q): return {"name":GUNS[q.gun]+" на "+HULLS[q.hull] if q.has("hull") else ("Исследование" if q.has("study") else NAMES[q.kind]),"cost":q.cost})
+		if tech(): d.tech=tech().unit_view(u)
+		d.done=works.produce.progress(u)
+		d.rally=u.job.rally
+		if u.kind=="separator": d.store=int(u.job.store)
+		if u.kind=="hq" and works.research[u.team]!=null:
+			var r=works.research[u.team]
+			d.research={"tier":r.tier,"done":1.-r.left/r.time}
+	return d
+
+# The studies, once the match has them: reports/59_contract.md
+var stand_in=null              # for checks: a made-up one instead of that of the match
+func tech(): return stand_in if stand_in else sim.works.get("tech")
+# What the laboratory offers, null when there is nothing to study at all: then the screen is as it was without it.
+func studies():
+	var v=tech().view(selection.team) if tech() else null
+	return v if v and v.items else null
+# Why this hull or gun cannot be ordered yet: the level first, then the laboratory.
+func closed_kit(id:String,need:int,purse)->String:
+	if need>purse.tier: return "Нужен T%d"%need
+	if tech()==null: return ""
+	var it=state.tech.items.get("open_"+id) if state.get("tech") else tech().view(selection.team).items.get("open_"+id)
+	return "" if it==null or it.state=="taken" else CLOSED
+
+func next_xp(u)->int:
+	var waiting:int=sim.works.pending(u)
+	var taken=u.ups+waiting
+	var steps=sim.econ.xp.steps
+	return int(steps[taken]) if taken<steps.size() and sim.works.room(u)>waiting else 0
+
+# What a level of this part would give, in numbers.
+static func gain(u,part:String)->String:
+	var t=u.body
+	var mod:int=t.hull_mod if part=="hull" else t.turret_mod
+	if mod>=3: return ""
+	var F=load("res://rts/ui/feed.gd")
+	var a=F.facts(t.hull_type,t.turret_type,t.hull_mod,t.turret_mod)
+	var b=F.facts(t.hull_type,t.turret_type,t.hull_mod+int(part=="hull"),t.turret_mod+int(part=="gun"))
+	var head="M%d → M%d: "%[mod,mod+1]
+	if part=="hull": return head+"прочность %s → %s, ход %s → %s м/с"%[a.hp,b.hp,a.speed,b.speed]
+	return head+"урон %s → %s"%[a.damage,b.damage]
+
+# One button: its key, whether it can be pressed, and why not.
+func button(id:String,label:="",reason:="",price:=0.,elements:=0.)->Dictionary:
+	return {"id":id,"key":key_names[id],"label":label if label else LABELS[id],"enabled":reason=="","reason":reason,"price":price,"elements":elements,"selected":controls.mode==id or (controls.mode=="place" and id=="build_"+controls.place_type)}
+
+# The command card of the active type.
+func commands()->Array:
+	if not selection.own(): return []
+	var list=selection.active()
+	if list.is_empty(): return []
+	var u=list[0]
+	var team=selection.team
+	var purse=sim.purses[team]
+	var works=sim.works
+	if controls.mode in ["build","place"]:
+		var out=[]
+		for type in ["separator","powerplant","factory","laboratory"]:
+			# a building appears here when the rules know its price
+			if not sim.econ.price.has(type): continue
+			var need=int(sim.econ.tier.get("building",{}).get(type,1))
+			var reason="Нужен T%d"%need if need>purse.tier else purse.shortage(purse.price(type))
+			if reason=="": reason=purse.no_energy(purse.energy_of(type),works.build.credit(selection.mine()))
+			out.append(button("build_"+type,"",reason,purse.price(type)))
+		if controls.mode=="place": out.append(button("rotate"))
+		out.append(button("cancel"))
+		return out
+	var out=[]
+	match u.kind:
+		"builder": for id in ["move","stop","hold","patrol","build_menu"]: out.append(button(id))
+		"harvester":
+			for id in ["move","stop","hold","patrol","gather"]: out.append(button(id))
+			out.append(button("return_cargo","","" if u.job.load>0. else "Кузов пустой"))
+		"tank":
+			for id in ["move","attack_move","stop","hold","patrol"]: out.append(button(id))
+			if list.any(func(v): return works.pending(v)>0):
+				for part in ["hull","gun"]:
+					var mod=func(v): return v.body.hull_mod if part=="hull" else v.body.turret_mod
+					var grown=list.filter(func(v): return works.pending(v)>0)
+					var fit=grown.filter(func(v): return works.closed(v.team,mod.call(v))=="")
+					out.append(button("upgrade_"+part,"","" if fit else works.closed(team,mod.call(grown[0]))))
+					out[-1].hint=gain(fit[0] if fit else grown[0],part)
+		"hq":
+			var tier=mini(3,purse.tier+1)
+			var r=sim.econ.tier.research[str(maxi(2,tier))]
+			out.append(button("research","Изучить T%d"%tier,works.produce.can_research(team),r.minerals,r.elements))
+			out.append(button("rally"))
+		"factory":
+			var hull:String=controls.kit.hull
+			var gun:String=controls.kit.gun
+			for h in HULLS:
+				var need=int(sim.econ.tier.hull[h])
+				out.append(button("hull_"+h,HULLS[h],closed_kit(h,need,purse),float(sim.econ.price.hull[h])))
+				out[-1].selected=h==hull
+			for g in GUNS:
+				var need=int(sim.econ.tier.gun[g])
+				out.append(button("gun_"+g,GUNS[g],closed_kit(g,need,purse),float(sim.econ.price.gun[g])))
+				out[-1].selected=g==gun
+			var reason="Ещё строится" if u.progress<1. else works.produce.can_tank(team,hull,gun,u)
+			var offer=works.produce.tank_offer(u,hull,gun) if works.produce.has_method("tank_offer") else {"minerals":purse.tank_price(hull,gun)}
+			out.append(button("assemble","Собрать %s + %s"%[HULLS[hull],GUNS[gun]],reason,float(offer.minerals)))
+			for kind in ["harvester","builder"]: out.append(button("train_"+kind,"","Ещё строится" if u.progress<1. else works.produce.can_worker(team,kind,u),purse.price(kind)))
+			out.append(button("rally"))
+	if u.building() and u.kind!="hq" and u.progress<1.: out=[button("cancel_order","Отменить стройку")]
+	elif u.building() and (u.job.queue.size()>0 or works.tech.refitting(u) or (u.kind=="hq" and works.research[team]!=null)): out.append(button("cancel_order"))
+	if u.building() and u.kind!="hq" and u.progress>=1. and sim.traits.rule("demolish").on:
+		out.append(button("demolish"))
+		var hold=float(sim.traits.rule("demolish").hold)
+		out[-1].hint="Удерживай: вернётся %d минералов"%int(u.job.cost*float(sim.traits.rule("demolish").share))
+		out[-1].done=clampf(controls.demolishing/hold,0.,1.)
+	return out
+
+func refresh():
+	var groups=[]
+	for n in 10:
+		var g=selection.groups[n]
+		if g: groups.append({"n":n,"count":g.size(),"kind":g[0].kind,"name":name_of(g[0])})
+	var shown=selection.picked.map(unit)
+	var team=selection.team
+	var p=sim.purses[team]
+	var ghost={}
+	if controls.mode=="place": ghost=controls.ghost(controls.mouse)
+	state={
+		"selected":shown,"own":selection.own(),"subgroup":selection.sub,"types":selection.types(),
+		"commands":commands(),"mode":controls.mode,"mode_text":MODES.get(controls.mode,""),"ghost":ghost,
+		"groups":groups,"alerts":alerts.filter(func(a): return sim.clock-a.time<sim.book.alerts.life),
+		"minerals":p.minerals,"elements":p.elements,"tier":p.tier,"energy":{"used":p.used(),"supply":p.supply(),"cap":p.cap(),"deficit":p.deficit(),"parts":flow.energy(team)},"raw":flow.raw(team),
+		"clock":sim.clock,"winner":sim.winner,"defeated":sim.defeated(team),"paused":controls.paused,
+		"tech":studies(),
+		"summary":sim.works.summary(team) if sim.winner>=0 or sim.defeated(team) else "",
+		"message":message if sim.clock<message_time else "",
+	}
+	changed.emit(state)
+
+# The stand-in text screen until the real interface arrives.
+func line()->String:
+	if state.is_empty(): return ""
+	var e=state.energy
+	var top="Минералы %d · элемент %d · энергия %d из %d (потолок %d) · T%d"%[int(state.minerals),int(state.elements),e.used,e.supply,e.cap,state.tier]
+	if e.deficit: top+=" · НЕ ХВАТАЕТ ЭНЕРГИИ: сепараторы и заводы стоят"
+	var s=""
+	var picked=state.selected
+	if picked.is_empty(): s="ЛКМ или рамка выбрать · F2 вся армия · F1 свободный рабочий · Backspace штаб · F10 пауза и выход"
+	else:
+		var count={}
+		for u in picked:
+			# many machines: levels are dropped so the line stays short
+			var k=("▸ " if u.active and state.types.size()>1 else "")+(u.name if picked.size()<4 else u.short)
+			count[k]=count.get(k,0)+1
+		s=("" if state.own else "ЧУЖОЙ: ")+", ".join(count.keys().map(func(k): return "%s ×%d"%[k,count[k]] if count[k]>1 else k))
+		if picked.size()==1: s+=details(picked[0])
+		var cards=state.commands
+		if cards:
+			var factory=cards.any(func(c): return c.id=="assemble")
+			if factory:
+				for part in ["hull_","gun_"]:
+					s+="\n"+"  ".join(cards.filter(func(c): return c.id.begins_with(part)).map(func(c): return "%s%s %s %d%s"%["▸" if c.selected else "",c.key,c.label,c.price,"" if c.enabled else " ("+c.reason.to_lower()+")"]))
+				cards=cards.filter(func(c): return not (c.id.begins_with("hull_") or c.id.begins_with("gun_")))
+			s+="\n"+"   ".join(cards.map(func(c):
+				var t="[%s] %s"%[c.key,c.label]
+				if c.price>0.: t+=" %d"%c.price
+				if c.elements>0.: t+="+%d эл."%c.elements
+				if not c.enabled: t+=" ("+c.reason.to_lower()+")"
+				return t))
+			if state.own and picked[0].kind in ["tank","builder","harvester"]: s+="   ПКМ умный приказ · Shift очередь"
+	if state.groups: s+="\nГруппы: "+"  ".join(state.groups.map(func(g): return "%d(%d)"%[g.n,g.count]))
+	if state.mode=="place":
+		var g=state.ghost
+		s="ЛКМ поставить · R повернуть ворота · Shift ещё одно · Esc отмена"+("\n"+g.reason if g and g.reason else "")+"\n"+s
+	elif state.mode: s="Выбери, "+state.mode_text+" (ЛКМ) · Esc отмена\n"+s
+	s=top+"\n"+s
+	if state.message: s=state.message+"\n"+s
+	if state.paused: s="ПАУЗА · F10 продолжить · Q выйти из игры"
+	if state.winner>=0 or state.defeated: s=("ПОБЕДА" if sim.won(selection.team) else "ПОРАЖЕНИЕ")+"\n"+state.summary+"\nF10, затем Q — выйти\n"+("" if not state.paused else "ПАУЗА · F10 продолжить · Q выйти из игры")
+	return s
+
+func details(u:Dictionary)->String:
+	var s="   прочность %d из %d"%[ceili(u.hp),u.max_hp]
+	if u.get("in_water",false): s+="   в воде"
+	if u.progress<1.: s+="   строится %d%%"%int(u.progress*100.)
+	if u.has("next_xp"):
+		s+="   опыт %d"%u.xp
+		if u.next_xp>0: s+=" из %d"%u.next_xp
+		if u.upgrades>0: s+="   МОЖНО УЛУЧШИТЬ"
+	if u.has("load"): s+="   в кузове %d"%u.load
+	if u.has("store"): s+="   сырьё %d"%u.store
+	if u.get("queue",[]).size()>0:
+		s+="\nОчередь: "+", ".join(u.queue.map(func(q): return q.name))+"   готово %d%%"%int(u.done*100.)
+	if u.has("research"): s+="\nИзучается T%d: %d%%"%[u.research.tier,int(u.research.done*100.)]
+	return s
