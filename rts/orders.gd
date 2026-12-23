@@ -1,0 +1,216 @@
+extends RefCounted
+# The one door for orders. A player and a bot both come through issue().
+signal issued(team,units,order,queued)
+const Formation=preload("res://rts/formation.gd")
+const TYPES=["move","attack_move","attack","stop","hold","patrol","gather","return_cargo","build","rally","produce","train","research","cancel","upgrade","demolish","fell","study","modification","pace","refit"]
+const CAN={
+	"tank":["move","attack_move","attack","stop","hold","patrol","upgrade","fell"],
+	"builder":["move","stop","hold","patrol","build"],
+	"harvester":["move","stop","hold","patrol","gather","return_cargo"],
+	"hq":["rally","research","cancel"],
+	"factory":["rally","produce","train","cancel","demolish","modification","pace","refit"],
+	"laboratory":["study","cancel","demolish","pace"],
+	"separator":["cancel","demolish","pace","refit"],
+	"powerplant":["cancel","demolish"],
+	"turret":["upgrade","cancel","demolish","pace","refit"],
+	"radar":["cancel","demolish","pace","refit"],
+	"outpost":["cancel","demolish","refit"],
+}
+const POINT=["move","attack_move","patrol"]
+var sim
+
+func _init(match_):
+	sim=match_
+
+func can(kind:String,type:String)->bool: return type in CAN.get(kind,[])
+
+# order: {"type":..., "point":Vector2, "target":unit, "what":building or worker, "cell":Vector2i, "yaw":deg,
+# "hull":..,"gun":..,"part":"hull"|"gun"}.
+# For the laboratory and what comes of it: {"what":study}, {"to":number}, reports/59_contract.md. Returns {"done":[units], "reason":"why somebody refused"}.
+func issue(team:int,list:Array,order:Dictionary,queued:=false)->Dictionary:
+	var type:String=order.get("type","")
+	var result={"done":[],"reason":""}
+	if not type in TYPES:
+		result.reason="Неизвестный приказ"
+		return result
+	if sim.out(team):
+		result.reason="Штаб снесён: эта сторона выбыла"
+		return result
+	var mine=[]
+	for u in list:
+		if not u.alive: continue
+		if u.team!=team:
+			result.reason="Чужими не командуют"
+			continue
+		var t=type
+		# workers have no guns: "attack-move" is just a drive for them
+		if t=="attack_move" and u.worker(): t="move"
+		if not can(u.kind,t):
+			if not result.reason: result.reason="Этот приказ здесь не работает"
+			continue
+		mine.append(u)
+	if mine.is_empty(): return result
+	if type=="attack":
+		var target=order.get("target")
+		if target==null or not target.alive or not sim.hostile(team,target.team):
+			result.reason="Нужна цель противника"
+			return result
+		if not sim.visible_to(team,target):
+			result.reason="Цель не видно"
+			return result
+	if type=="fell":
+		var i:int=sim.woods.at(order.point) if order.has("point") else -1
+		if i<0:
+			result.reason="Здесь нет дерева"
+			return result
+		order=order.merged({"tree":i,"point":sim.woods.list[i].at},true)
+	if type in ["build","rally","produce","train","research","cancel","upgrade","demolish","gather","return_cargo","study","modification","pace","refit"]:
+		return work(team,mine,order,queued,result)
+	if type in POINT and not order.has("point"):
+		result.reason="Не указана точка"
+		return result
+	var cfg=sim.book.move
+	var places=[]
+	var pace=INF
+	var pack={}          # what drill.gd reckons once for the whole group
+	if type in POINT:
+		var from=[]
+		for u in mine:
+			from.append(last_point(u) if queued and not u.idle() else u.pos())
+			pace=minf(pace,u.m.top)
+		places=Formation.places(sim.field,mine.map(func(u): return u.m),from,order.point,cfg)
+	for i in mine.size():
+		var u=mine[i]
+		var o={"type":type}
+		if type=="attack_move" and u.worker(): o.type="move"
+		if type in POINT:
+			o.point=places[i]
+			o.click=order.point          # where the player pointed: marks draw one line for the group
+			o.arrive=cfg.single_arrive if mine.size()==1 else cfg.arrive
+			o.pace=pace
+			o.group=mine
+			o.pack=pack
+		if type=="attack": o.target=order.target
+		if type=="fell": o.merge({"tree":order.tree,"point":order.point})
+		if queued and not u.idle():
+			if u.queue.size()>=int(cfg.queue):
+				result.reason="Очередь приказов полна"
+				continue
+			u.queue.append(o)
+		else:
+			u.queue.clear()
+			sim.drill.start(u,o)
+		result.done.append(u)
+	if result.done: issued.emit(team,result.done,order,queued)
+	return result
+
+func last_point(u)->Vector2:
+	var list=[u.order]+u.queue
+	for i in range(list.size()-1,-1,-1):
+		if list[i].has("point"): return list[i].point
+	return u.pos()
+
+# ---------- work: one order, one doer ----------
+func work(team:int,mine:Array,order:Dictionary,queued:bool,result:Dictionary)->Dictionary:
+	var works=sim.works
+	var type:String=order.type
+	match type:
+		"build":
+			# of those selected the one with the least to do, then the nearest
+			var at:Vector2=order.target.at if order.has("target") else works.build.centre(order.get("cell",Vector2i.ZERO))
+			var builders=mine.duplicate()
+			builders.sort_custom(func(a,b):
+				var x=a.queue.size()+int(a.order.type=="build")
+				var y=b.queue.size()+int(b.order.type=="build")
+				return x<y or (x==y and a.pos().distance_squared_to(at)<b.pos().distance_squared_to(at)))
+			var u=builders[0]
+			var o={"type":"build"}
+			if order.has("target"):
+				var t=order.target
+				if not t.alive or t.team!=team or not t.building() or t.progress>=1.:
+					result.reason="Достраивать нечего"
+					return result
+				o.merge({"target":t,"what":t.kind,"point":t.at})
+			else:
+				if queued and u.queue.size()>=int(sim.book.move.queue):
+					result.reason="Очередь приказов полна"
+					return result
+				var what:String=order.get("what","")
+				var cell:Vector2i=order.get("cell",Vector2i.ZERO)
+				if what in works.build.TYPES: cell=works.build.nearby(team,what,cell,order.get("yaw",-1.))
+				var placed=works.build.place(team,what,cell,order.get("yaw",-1.))
+				if placed.reason!="":
+					result.reason=placed.reason
+					return result
+				o.merge({"plan":placed.plan,"what":placed.plan.type,"point":works.build.centre(placed.plan.cell)})
+			give(u,o,queued)
+			result.done=[u]
+		"gather":
+			var d=works.deposits.at(order.point) if order.has("point") else null
+			for u in mine:
+				var o={"type":"gather","dep":d}
+				if d!=null: o.point=d.at
+				give(u,o,queued)
+				result.done.append(u)
+		"return_cargo":
+			for u in mine:
+				if u.job.load<=0.: result.reason="Кузов пустой"
+				else:
+					give(u,{"type":"return_cargo"},queued)
+					result.done.append(u)
+		"rally":
+			if not order.has("point"):
+				result.reason="Не указана точка"
+				return result
+			for u in mine:
+				u.job.rally=order.point
+				result.done.append(u)
+		"produce","train","study":
+			# the shortest queue takes the order
+			var list=mine.filter(func(u): return u.progress>=1.)
+			if list.is_empty():
+				result.reason="Ещё строится"
+				return result
+			list.sort_custom(func(a,b): return a.job.queue.size()<b.job.queue.size())
+			var u=list[0]
+			var reason=works.tech.order_study(u,order.get("what","")) if type=="study" else works.produce.order_tank(u,order.get("hull",""),order.get("gun","")) if type=="produce" else works.produce.order_worker(u,order.get("what",""))
+			if reason!="": result.reason=reason
+			else: result.done=[u]
+		"research":
+			var reason=works.produce.order_research(mine[0])
+			if reason!="": result.reason=reason
+			else: result.done=[mine[0]]
+		"cancel":
+			for u in mine:
+				var reason=works.cancel_site(u) if u.progress<1. else works.produce.cancel(u,int(order.get("at",-1)))
+				if reason!="": result.reason=reason
+				else: result.done.append(u)
+		"demolish":
+			for u in mine:
+				var reason=works.demolish(u)
+				if reason!="": result.reason=reason
+				else: result.done.append(u)
+		"pace","refit":
+			for u in mine:
+				var reason=works.tech.order_refit(u) if type=="refit" else works.tech.set_pace(u,int(order.get("to",0)))
+				if reason!="": result.reason=reason
+				else: result.done.append(u)
+		"modification":
+			for u in mine:
+				var reason=works.tech.set_mod(u,int(order.get("to",0))) if u.progress>=1. else "Ещё строится"
+				if reason!="": result.reason=reason
+				else: result.done.append(u)
+		"upgrade":
+			for u in mine:
+				var reason=works.upgrade(u,order.get("part",""))
+				if reason!="": result.reason=reason
+				else: result.done.append(u)
+	if result.done: issued.emit(team,result.done,order,queued)
+	return result
+
+func give(u,o:Dictionary,queued:bool):
+	if queued and not u.idle() and not (u.order.type=="gather" and u.order.get("dep")==null):
+		u.queue.append(o)
+	else:
+		u.queue.clear()
+		sim.drill.start(u,o)
