@@ -1,0 +1,358 @@
+extends "res://rts/tests/kit.gd"
+# Objects with buffs: auto/run.ps1 check_objectives
+#   check_objectives find duel,canyon      where objects could stand on those maps (how rts/objects_pads.json was chosen)
+#   check_objectives probe canyon 20:-18   what stands around a point, in cells
+#   ui_objects                             pictures of the temporary ring and pillar (window off the screen)
+# Places on every map are asked by check_maps.
+const Maps=preload("res://rts/maps.gd")
+const Senses=preload("res://rts/senses.gd")
+var things
+var notes=[]                 # [team, text]
+
+func _initialize(): go.call_deferred()
+
+func go():
+	var args=OS.get_cmdline_user_args()
+	if args.size()>1 and args[0]=="find":
+		for title in args[1].split(","): await find(title)
+	elif args.size()>2 and args[0]=="probe": await probe(args[1],args[2])
+	elif DisplayServer.get_name()!="headless": await pictures()
+	else:
+		await stage()
+		await capture()
+		await buffs()
+		await speeds()
+		await fog()
+	print("END PASS ",passed," BAD ",failed)
+	quit()
+
+# A fresh match on bare ground with the objects switched on.
+func fresh(kind:="bare"):
+	open(kind)
+	things=sim.objects
+	things.on=true
+	notes=[]
+	sim.note.connect(func(team,text): notes.append([team,text]))
+
+func tank(team:int,p:Vector2,hull:="mammoth"):
+	return sim.spawn_tank(team,[hull,"smoky",0,0],p,Vector2.RIGHT)
+func drop(list:Array):
+	for u in list:
+		sim.forget(u)
+		sim.fight.remove(u.c)
+		sim.fleet.remove(u.m)
+		u.body.queue_free()
+# Puts a chosen buff on an object, as if chance had.
+func lay(i:int,id:String):
+	run(.3)
+	things.pads[i].buff=id
+	things.pads[i].seen={}
+
+# ---------- the object itself ----------
+func capture():
+	fresh()
+	var cfg=things.cfg
+	var pads=things.pads
+	ok("duel has two objects, both on passable ground",pads.size()==2 and pads.all(func(q): return sim.field.space(q.at)>=5.),str(pads.map(func(q): return (q.at/4.).snappedf(.5))))
+	ok("eight buffs in rules.json",cfg.buffs.size()==8,str(cfg.buffs.keys()))
+	run(.5)
+	ok("open objects hold different things",pads[0].buff!="" and pads[1].buff!="" and pads[0].buff!=pads[1].buff,"%s, %s"%[pads[0].buff,pads[1].buff])
+	var same=0
+	var again=0
+	var seen_={}
+	for k in 400:
+		var i=k%2
+		var had:String=pads[i].buff
+		pads[i].last=had
+		things.roll(i)
+		if pads[0].buff==pads[1].buff: same+=1
+		if pads[i].buff==had: again+=1
+		seen_[pads[i].buff]=seen_.get(pads[i].buff,0)+1
+	ok("400 draws: never two alike, never the same twice running, all eight come up",same==0 and again==0 and seen_.size()==8,str(seen_))
+	var at:Vector2=pads[0].at
+	lay(0,"klad")
+	var u=tank(0,at)
+	var had:float=purse().minerals
+	run(float(cfg.capture)-.6)
+	ok("not yet at 11.4 s",pads[0].owner==-1 and pads[0].holder==0 and pads[0].hold>10.5,"%.1f s held"%pads[0].hold)
+	run(1.)
+	ok("taken at 12 s: the minerals are in the purse",pads[0].owner==0 and is_equal_approx(purse().minerals-had,120.),"+%d"%(purse().minerals-had))
+	ok("then shut for 180 s",pads[0].wait>178. and pads[0].wait<=180. and pads[0].buff=="","%.1f"%pads[0].wait)
+	ok("everybody hears of it",notes.any(func(n): return n[0]==0) and notes.any(func(n): return n[0]==1),str(notes))
+	had=purse().minerals
+	run(30.)
+	ok("a tank on a shut object gets nothing",is_equal_approx(purse().minerals,had) and pads[0].hold==0.)
+	pads[0].wait=.5
+	drop([u])
+	run(1.)
+	ok("opens again with something else",pads[0].wait==0. and pads[0].owner==-1 and pads[0].buff!="" and pads[0].buff!="klad" and pads[0].buff!=pads[1].buff,pads[0].buff)
+	# an enemy close by stops the count; leaving starts it over
+	lay(0,"klad")
+	u=tank(0,at)
+	run(6.)
+	var away=at+Vector2(14,0)
+	var foe=tank(1,sim.field.settle(away,2.5))
+	foe.body.hp=1e6
+	u.body.hp=1e6
+	run(10.)
+	var d:float=foe.pos().distance_to(at)
+	ok("an enemy within %d m stops the capture"%int(cfg.clear),d<=float(cfg.clear) and pads[0].owner==-1 and pads[0].hold==0.,"%.0f m away"%d)
+	drop([foe])
+	run(11.)
+	ok("the count starts from nothing again",pads[0].owner==-1 and pads[0].hold>9.,"%.1f"%pads[0].hold)
+	drop([u])
+	run(1.)
+	ok("nobody on it: nothing kept",pads[0].hold==0. and pads[0].holder==-1)
+	var w=sim.spawn_worker(0,"harvester",at,Vector2.RIGHT)
+	run(14.)
+	ok("a worker cannot take it",pads[0].owner==-1 and pads[0].hold==0.)
+	sim.hurt(w,1e9)
+	things.on=false
+	u=tank(0,at)
+	run(14.)
+	ok("switched off: nothing happens",pads[0].owner==-1 and pads[0].hold==0.)
+	await close()
+
+# ---------- what they give ----------
+func buffs():
+	fresh()
+	var p=purse()
+	var had:float=p.elements
+	things.give(0,"zhila")
+	ok("Жила: 25 elements",is_equal_approx(p.elements-had,25.))
+	var home:Vector2=hq().at+hq().get_meta("front")*30.
+	var list=range(4).map(func(i): return tank(0,home+Vector2(i*5.-8.,0),["wasp","hunter","titan","mammoth"][i]))
+	things.give(0,"opyt",[list[0]])
+	var got=list.map(func(u): return int(u.xp))
+	ok("Опыт: 200 to three tanks, the ones that took it first, then the dearest",got==[200,0,200,200],str(got))
+	for u in list: u.body.hp=u.body.max_hp*.3
+	var foe=tank(1,hq(1).at+hq(1).get_meta("front")*20.)
+	foe.body.hp=foe.body.max_hp*.5
+	things.give(0,"hospital")
+	ok("Госпиталь: the whole own army is whole, the enemy's is not",list.all(func(u): return u.body.hp==u.body.max_hp) and foe.body.hp<foe.body.max_hp)
+	# damage
+	var hit=func(on:Node3D,by) -> float:
+		on.hp=on.max_hp
+		var was:float=on.hp
+		sim.fight.damage(on,100.,by)
+		return was-on.hp
+	var mine=list[1]
+	var base:float=hit.call(foe.body,mine.c)
+	var house:float=hq(1).hp_left
+	sim.hurt(hq(1),100.,mine.c)
+	var wall:float=house-hq(1).hp_left
+	things.give(0,"fury")
+	var fury:float=hit.call(foe.body,mine.c)
+	ok("Ярость: 25 % more damage by the own tanks",is_equal_approx(fury,base*1.25),"%.1f -> %.1f"%[base,fury])
+	ok("and none by the enemy's",is_equal_approx(hit.call(mine.body,foe.c),base),"%.1f"%hit.call(mine.body,foe.c))
+	house=hq(1).hp_left
+	sim.hurt(hq(1),100.,mine.c)
+	ok("buildings feel it too",is_equal_approx(house-hq(1).hp_left,wall*1.25),"%.1f -> %.1f"%[wall,house-hq(1).hp_left])
+	things.give(0,"fury")
+	ok("taken twice it does not add up",things.active(0).size()==1 and is_equal_approx(things.mult(0,"damage"),1.25))
+	run(31.)
+	ok("gone after 30 s",things.active(0).is_empty() and is_equal_approx(hit.call(foe.body,mine.c),base))
+	things.give(0,"mark")
+	ok("Метка lies on the enemy, not on the giver",things.active(0).is_empty() and things.active(1).size()==1 and things.active(1)[0].bad)
+	ok("he takes 25 % more",is_equal_approx(hit.call(foe.body,mine.c),base*1.25) and is_equal_approx(hit.call(mine.body,foe.c),base))
+	run(44.)
+	var still=things.active(1).size()
+	run(2.)
+	ok("for 45 s",still==1 and things.active(1).is_empty())
+	await close()
+
+# Production and mining, measured: the same work with the buff and without.
+func speeds():
+	var made={}
+	var mined={}
+	for buffed in [false,true]:
+		fresh()
+		rich()
+		purse().plants=10
+		var f=put(0,"factory",cell("factory"))
+		if buffed: things.give(0,"assembly")
+		issue([f],{"type":"produce","hull":"wasp","gun":"smoky"})
+		made[buffed]=run(40.,func(): return of("tank").size()>0)
+		issue([f],{"type":"train","what":"harvester"})
+		made["w%s"%buffed]=run(40.,func(): return of("harvester").size()>0)
+		await close()
+		# two harvesters of the start, a separator beside the nearest deposit, a minute of work
+		fresh()
+		var d=works.deposits.ranked(0)[0][1]
+		put(0,"separator",cell("separator",0,d.at))
+		var crew=range(2).map(func(i): return sim.spawn_worker(0,"harvester",hq().at+hq().get_meta("front")*(12.+i*6.),hq().get_meta("front")))
+		issue(crew,{"type":"gather","point":d.at})
+		run(40.)
+		if buffed:
+			things.apply(0,"mining")
+			things.effects[-1].left=240.
+		var was:float=purse().brought
+		run(240.)
+		mined[buffed]=(purse().brought-was)/4.
+		await close()
+	ok("Конвейер: a tank leaves the factory sooner",made[true]<made[false]-2.,"%.1f s against %.1f s"%[made[true],made[false]])
+	ok("and a worker is ready twice as fast",absf(made["wtrue"]*2.-made["wfalse"])<1.,"%.1f s against %.1f s"%[made["wtrue"],made["wfalse"]])
+	ok("Добыча: two harvesters bring more in a minute",mined[true]>mined[false]*1.15,"%d raw a minute against %d"%[mined[true],mined[false]])
+
+# ---------- what it looks like ----------
+func pictures():
+	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED
+	root.size=Vector2i(1600,900)
+	await stage()
+	open("duel")
+	things=sim.objects
+	var at:Vector2=things.pads[0].at
+	var folder="D:/RTS-2026/reports/"
+	s.cam.look_at_point(at,true)
+	var shot=func(name:String):
+		for i in 20: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(folder+name+".png")
+		print("SHOT ",name)
+	run(1.)
+	await shot.call("58_object_1_open")
+	tank(0,at)
+	run(8.)
+	await shot.call("58_object_2_capture")
+	run(6.)
+	await shot.call("58_object_3_taken")
+	ok("the picture follows the capture",things.pads[0].owner==0 and things.marks.size()==2)
+	await close()
+
+# ---------- what a side knows ----------
+func fog():
+	fresh()
+	Senses.headless(sim)
+	run(.5)
+	lay(0,"mark")
+	var at:Vector2=things.pads[0].at
+	var view=things.view(0)[0]
+	ok("unscouted: the place is known, what lies there is not",view.at==at and view.buff=="" and view.title=="",str(view))
+	var u=tank(0,at)
+	run(1.)
+	ok("scouted: the side that looks knows",things.view(0)[0].buff=="mark" and things.view(1)[0].buff=="")
+	ok("the other side does not even see who is standing there",things.view(1)[0].holder==-1 and things.view(1)[0].hold==0.)
+	notes=[]
+	run(12.)
+	var theirs=notes.filter(func(n): return n[0]==1)
+	ok("a rival is told what hits it",theirs.size()==1 and "Метка" in theirs[0][1],str(theirs))
+	things.pads[0].wait=.3
+	drop([u])
+	run(6.)
+	lay(0,"klad")
+	u=tank(0,at)
+	notes=[]
+	run(13.)
+	theirs=notes.filter(func(n): return n[0]==1)
+	ok("but not what a gift it never saw was",theirs.size()==1 and not "Клад" in theirs[0][1],str(theirs))
+	ok("who took it and when it opens is known to all",things.view(1)[0].owner==0 and things.view(1)[0].left>170.)
+	await close()
+
+func long(line:PackedVector2Array)->float:
+	var sum=0.
+	for i in line.size()-1: sum+=line[i].distance_to(line[i+1])
+	return sum
+
+func road(a:Vector2,b:Vector2)->float:
+	var line=sim.field.route(a,b)
+	return long(line) if not line.is_empty() and line[-1].distance_to(b)<6. else INF
+
+# What stands around a point (cells): for choosing by hand.
+func probe(title:String,at:String):
+	map_name=title
+	await stage()
+	open("bare")
+	var c=Vector2(float(at.split(":")[0]),float(at.split(":")[1]))*4.
+	var gates=range(sim.sides.size()).map(func(t): return hq(t).at+hq(t).get_meta("front")*10.)
+	for x in range(-4,5):
+		for y in range(-4,5):
+			var p=c+Vector2(x,y)*6.
+			if sim.field.space(p)<6.: continue
+			var ways=gates.map(func(g): return road(g,p))
+			var near=works.deposits.list.map(func(d): return d.at.distance_to(p)-d.r).min()
+			print("  at ",(p/4.).snappedf(.1)," free ",snappedf(sim.field.space(p),.1)," raw ",int(near)," ways ",ways.map(func(v): return int(minf(v,9999.))))
+	await close()
+
+# Places that are free, far from raw material and bases, the same for every seat and as far to the side as can be.
+func find(title:String):
+	if world==null:
+		map_name=title
+		await stage()
+	else: await world.change(title)
+	open("bare")
+	var map=world.map
+	var n=sim.sides.size()
+	var gates=range(n).map(func(t): return hq(t).at+hq(t).get_meta("front")*10.)
+	print("  ",title," hq ",range(n).map(func(t): return (hq(t).at/4.).snappedf(.1)),"  symmetry ",map.sym.size()," half ",-map.org.x)
+	var reach:float=-map.org.x
+	var rough=[]
+	var drops={"sides":0,"ground":0,"raw":0,"base":0,"tilt":0}
+	var x:=-reach+12.
+	while x<reach-10.:
+		var y:=-reach+12.
+		while y<reach-10.:
+			var p=Vector2(x,y)
+			y+=4.
+			var all=[]
+			for q in map.images(p):
+				if not all.any(func(r): return r.distance_to(q)<2.): all.append(q)
+			# one for every seat, or a pair on an axis (a map for four takes two such pairs); never two side by side
+			if all.size()!=n and all.size()!=2:
+				drops.sides+=1
+				continue
+			if all.any(func(q): return all.any(func(r): return r!=q and r.distance_to(q)<40.)): continue
+			if all.any(func(q): return sim.field.space(q)<6.):
+				drops.ground+=1
+				continue
+			if all.any(func(q): return works.deposits.list.any(func(d): return d.at.distance_to(q)<d.r+11.)):
+				drops.raw+=1
+				continue
+			if all.any(func(q): return gates.any(func(g): return g.distance_to(q)<44.)):
+				drops.base+=1
+				continue
+			# the straight line first: the two nearest bases about as far, and off the middle
+			var far=gates.map(func(g): return g.distance_to(p))
+			far.sort()
+			var tilt:float=(far[1]-far[0])/far[1]
+			if tilt>(.25 if n==2 else .5):
+				drops.tilt+=1
+				continue
+			rough.append([p.length()/reach-tilt,p,all])
+		x+=4.
+	print("  ",title," candidates ",rough.size(),"  dropped ",drops)
+	rough.sort_custom(func(a,b): return a[0]>b[0])
+	var best=[]
+	var lost={"road":0,"uneven":0,"tilt":0}
+	for q in rough:
+		var all:Array=q[2]
+		var ways=range(n).map(func(t): return all.map(func(p): return road(gates[t],p)))
+		if ways.any(func(row): return INF in row):
+			lost.road+=1
+			continue
+		for row in ways: row.sort()
+		# every base: the same ways to the same number of objects
+		var uneven=0.
+		for k in all.size():
+			var col=ways.map(func(row): return row[k])
+			uneven=maxf(uneven,(col.max()-col.min())/col.max())
+		# every object: its two nearest bases about as far
+		var tilt=0.
+		for p in all:
+			var two=gates.map(func(g): return road(g,p))
+			two.sort()
+			tilt=maxf(tilt,(two[1]-two[0])/two[1])
+		# on a map that only turns, a place beside a base is the rule: every base has one of its own
+		if uneven>.05 or tilt>(.2 if n==2 else .5):
+			if uneven>.05: lost.uneven+=1
+			else: lost.tilt+=1
+			continue
+		best.append([q[1].length()/reach-tilt*(2. if n==2 else .5)-uneven*3.,all,snappedf(tilt,.01),snappedf(uneven,.01),ways[0].map(func(v): return int(v))])
+	print("  ",title," by road: dropped ",lost)
+	best.sort_custom(func(a,b): return a[0]>b[0])
+	var shown=[]
+	for q in best:
+		if shown.any(func(s): return s[1].any(func(p): return p.distance_to(q[1][0])<28.)): continue
+		shown.append(q)
+		print("  ",title," score ",snappedf(q[0],.01)," tilt ",q[2]," uneven ",q[3]," ways ",q[4]," at ",q[1].map(func(p): return (p/4.).snappedf(.1)))
+		if shown.size()>=14: break
+	await close()
