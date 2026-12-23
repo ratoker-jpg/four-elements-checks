@@ -1,0 +1,342 @@
+extends RefCounted
+# The work of a harvester: choose a deposit, dig, back into a dock, dump, again. Flees to the base under fire.
+const Crawl=preload("res://rts/crawl.gd")
+const DOCKED=["turn","line","dump","leave"]
+const GIVE_UP=10.         # seconds without getting nearer to the gate before a dock is given up
+const SHUT=25.            # for how long such a separator is passed over
+var sim
+var cfg
+
+func _init(match_):
+	sim=match_
+	cfg=sim.econ
+
+static func fresh(auto:=true)->Dictionary:
+	return {"state":"idle","t":0.,"load":0.,"rich":false,"dep":null,"dock":null,"spot":Vector2.ZERO,"face":Vector2.DOWN,"auto":auto,"calm":0.,"brave":0.,"hp":INF,"still":0.,"retry":0.,"aim":null,"best":INF,"lost":0.}
+
+func capacity(j)->float: return float(cfg.cargo)*(float(cfg.endless_factor) if j.rich else 1.)
+
+# Whatever it was doing is dropped: the place at the deposit, the dock, the exact driving.
+func leave(u):
+	var j=u.job
+	sim.works.deposits.vacate(u)
+	leave_dock(u)
+	if u.m.pinned: Crawl.release(u.m)
+	j.state="idle"
+	j.dep=null
+	j.still=0.
+	var rig=u.body.rig
+	rig.action=""
+
+func leave_dock(u):
+	var j=u.job
+	var b=j.dock
+	if b==null: return
+	if b.job.get("docked")==u: b.job.docked=null
+	if b.kind=="separator" and b.alive and b.job.get("docked")==null: b.body.external_load=false
+	j.dock=null
+
+func step(u,dt:float):
+	var j=u.job
+	if j.hp<INF and u.hp_left<j.hp-.01: j.calm=float(cfg.flee_calm)
+	j.hp=u.hp_left
+	j.calm-=dt
+	j.brave-=dt
+	j.retry-=dt
+	var type:String=u.order.type
+	if type=="idle":
+		if not j.auto or j.retry>0.: return
+		u.order={"type":"gather","dep":null}
+		type="gather"
+		j.state="idle"
+	if type!="gather" and type!="return_cargo": return
+	if j.calm>0. and j.brave<=0. and j.state!="flee": flee(u)
+	var m=u.m
+	match j.state:
+		"idle":
+			if type=="return_cargo" or j.load>=capacity(j)-.01:
+				if j.load>.01: go_home(u)
+				else: done(u)
+				return
+			seek(u)
+		"wait":
+			j.t+=dt
+			if j.t>1.5: j.state="idle"
+		"to ore":
+			if not sim.works.deposits.alive(j.dep):
+				leave(u)
+				return
+			if not arrive(u,dt): return
+			j.face=m.p.direction_to(j.dep.at)
+			j.state="face"
+		"face":
+			if Crawl.turn(sim.fleet,m,j.face,dt):
+				j.state="dig"
+				j.t=0.
+				u.body.rig.mine()
+		"dig":
+			if not sim.works.deposits.alive(j.dep):
+				stop_digging(u)
+				return
+			j.t+=dt
+			if j.t<float(cfg.scoop_time): return
+			j.t-=float(cfg.scoop_time)
+			if j.dep.endless: j.rich=true
+			var got=sim.works.deposits.take(j.dep,minf(capacity(j)/float(cfg.scoops),capacity(j)-j.load))
+			j.load+=got
+			sim.purses[u.team].mined+=got
+			u.body.rig.set_load(j.load/capacity(j)*100.)
+			if j.load>=capacity(j)-.01 or not sim.works.deposits.alive(j.dep): stop_digging(u)
+			else:
+				u.body.rig.action=""
+				u.body.rig.mine()
+		"home":
+			home(u,dt)
+		"turn":
+			if not dock_alive(u): return
+			if Crawl.turn(sim.fleet,m,j.face,dt):
+				j.state="line"
+				j.still=0.
+		"line":
+			if not dock_alive(u): return
+			# sideways error of the stop is taken out while backing
+			if Crawl.crawl(sim.fleet,m,j.spot,2.6,dt):
+				j.state="dump"
+				j.t=0.
+				u.body.rig.action=""
+				u.body.rig.unload()
+				if j.dock.kind=="separator": j.dock.body.external_load=true
+			# barred on the way in: once is bad luck, then the dock is given up
+			elif stuck(u,dt,20.): give_up(u)
+		"dump":
+			if not dock_alive(u): return
+			j.t+=dt
+			if j.t<float(cfg.dump_time): return
+			deliver(u)
+			j.state="leave"
+			j.still=0.
+		"leave":
+			if j.dock==null or Crawl.crawl(sim.fleet,m,j.spot+j.face*4.6,4.,dt) or stuck(u,dt,12.):
+				leave_dock(u)
+				Crawl.release(m)
+				j.state="idle"
+				if type=="return_cargo": done(u)
+		"flee":
+			if j.calm<=0.:
+				m.halt()
+				j.state="idle"
+			elif m.arrived and m.p.distance_to(j.spot)>6.: m.go(j.spot,2.)
+
+# A delivery ordered by hand is over: the harvester goes back to its own life.
+func done(u):
+	leave(u)
+	u.job.auto=true
+	sim.drill.next(u)
+
+func stop_digging(u):
+	var j=u.job
+	sim.works.deposits.vacate(u)
+	Crawl.release(u.m)
+	u.body.rig.action=""
+	j.state="idle"
+
+func seek(u):
+	var j=u.job
+	var deposits=sim.works.deposits
+	var wanted=u.order.get("dep")
+	var found=[]
+	if wanted!=null and not deposits.alive(wanted): u.order.dep=null
+	if deposits.alive(u.order.get("dep")):
+		wanted=u.order.dep
+		if deposits.room(wanted,u):
+			var p=deposits.spot(wanted,u)
+			if p.is_finite(): found=[wanted,p]
+		if found.is_empty():
+			# all places taken: wait beside it
+			var side=sim.field.settle(wanted.at+wanted.at.direction_to(u.m.p)*(wanted.r+7.),u.m.keep+.2)
+			u.m.go(side,2.5)
+			j.state="wait"
+			j.t=0.
+			return
+	else: found=deposits.choose(u)
+	if found.is_empty():
+		if j.load>.01: go_home(u)
+		else:
+			u.order={"type":"idle"}      # nothing to dig: a free worker, F1 finds it
+			j.retry=3.
+			ask(u)
+		return
+	j.dep=found[0]
+	j.spot=found[1]
+	deposits.claim(j.dep,u,j.spot)
+	u.m.go(j.spot,.7)
+	j.state="to ore"
+	j.still=0.
+
+# Nothing scouted and quiet is left: the player is told once, then every minute, one voice for the whole side.
+var asked={}
+func ask(u):
+	var deposits=sim.works.deposits
+	if deposits.bold.has(u.team) or not deposits.careful or asked.get(u.team,-INF)>sim.clock-60.: return
+	asked[u.team]=sim.clock
+	sim.note_at=u.pos()
+	sim.note.emit(u.team,"Сборщику нечего копать: разведай залежь или укажи её сам")
+
+# Drives to j.spot; repaths if it makes no way, gives the place up if that does not help.
+func arrive(u,dt:float)->bool:
+	var j=u.job
+	var m=u.m
+	if m.arrived:
+		if m.p.distance_to(j.spot)<=1.3 or (m.p.distance_to(j.spot)<2.6 and j.still>2.):
+			j.still=0.
+			return true
+		j.still+=dt
+		if m.why!="aside" or j.still>1.5:
+			m.why=""
+			m.go(j.spot,.7)
+	elif m.v.length()<.3: j.still+=dt
+	else: j.still=0.
+	if j.still>7.:
+		j.still=0.
+		leave(u)
+	return false
+
+func stuck(u,dt:float,limit:float)->bool:
+	var j=u.job
+	j.still=j.still+dt if u.m.v.length()<.1 else 0.
+	if j.still<limit: return false
+	j.still=0.
+	return true
+
+func back_off(u):
+	var j=u.job
+	Crawl.release(u.m)
+	leave_dock(u)
+	j.state="home"
+
+func go_home(u):
+	var j=u.job
+	sim.works.deposits.vacate(u)
+	if u.m.pinned: Crawl.release(u.m)
+	j.state="home"
+	j.dock=null
+	j.dep=null
+	j.still=0.
+
+func dock_of(u):
+	var best=sim.bases[u.team]
+	var near=INF
+	for b in sim.works.finished(u.team,"separator"):
+		if sim.purses[u.team].deficit(): break
+		if shut(b): continue
+		var d=b.at.distance_to(u.m.p)+(18. if b.job.get("docked")!=null else 0.)+b.job.store*.25
+		if d<near:
+			near=d
+			best=b
+	return best if best!=null and best.alive else null
+
+# Somebody could not get to its gate lately.
+func shut(b)->bool: return b.kind=="separator" and b.job.get("blocked",0.)>sim.clock
+
+# The way to the gate is barred: everybody goes elsewhere for a while.
+func give_up(u):
+	var j=u.job
+	if j.dock!=null and j.dock.kind=="separator": j.dock.job.blocked=sim.clock+SHUT
+	Crawl.release(u.m)
+	u.m.halt()
+	leave_dock(u)
+	j.state="home"
+	j.aim=null
+	j.still=0.
+
+func front(b)->Vector2:
+	return b.get_meta("front") if b.kind=="hq" else Vector2(sin(deg_to_rad(b.job.yaw)),cos(deg_to_rad(b.job.yaw)))
+func dock_spot(b)->Vector2:
+	var f=front(b)
+	return b.at+f*(8.6 if b.kind=="hq" else 6.34)+Vector2(f.y,-f.x)*(0. if b.kind=="hq" else .18)
+
+func home(u,dt:float):
+	var j=u.job
+	var m=u.m
+	var b=j.dock
+	if b==null or not b.alive or shut(b) or (b.kind=="separator" and sim.purses[u.team].deficit()):
+		leave_dock(u)
+		b=dock_of(u)
+		if b==null:          # no headquarters and no separator: it waits with its load
+			m.halt()
+			u.order={"type":"idle"}
+			j.state="idle"
+			j.retry=3.
+			return
+		j.dock=b
+		j.face=front(b)
+		j.spot=dock_spot(b)
+	# one at a time: the others wait a little aside
+	var first=b.job.get("docked")
+	if first==null or first==u or not first.alive:
+		b.job.docked=u
+		var line=j.spot+j.face*6.2
+		m.go(line,.8)
+		# circling, or barred by walls or by those who will not move: it never stands long enough to tell
+		var far=m.p.distance_to(line)
+		if j.aim!=b or far<j.best-.5:
+			j.aim=b
+			j.best=far
+			j.lost=0.
+		else: j.lost+=dt
+		if j.lost>(GIVE_UP if far<18. else GIVE_UP*3.):
+			give_up(u)
+			return
+		if m.arrived and m.p.distance_to(line)<1.6:
+			j.state="turn"
+			j.still=0.
+			j.aim=null
+		elif m.arrived:
+			m.why=""
+			m.go(line,.8)
+	else:
+		var f:Vector2=j.face
+		var q=sim.field.settle(j.spot+f*13.+Vector2(-f.y,f.x)*[-5.5,0.,5.5][u.id%3],1.8)
+		m.go(q,1.5)
+		j.still=0.
+		return
+	j.still=j.still+dt if m.v.length()<.2 and j.state=="home" else 0.
+	if j.still>8.:
+		j.still=0.
+		m.due=true
+		leave_dock(u)
+
+func dock_alive(u)->bool:
+	var j=u.job
+	if j.dock!=null and j.dock.alive: return true
+	Crawl.release(u.m)
+	leave_dock(u)
+	u.body.rig.action=""
+	j.state="home"
+	return false
+
+func deliver(u):
+	var j=u.job
+	var purse=sim.purses[u.team]
+	sim.works.log_once(u.team,"first ore")
+	purse.brought+=j.load
+	if j.dock.kind=="separator": j.dock.job.store+=j.load
+	else:
+		# the headquarters sorts by hand: less money and no element
+		purse.handed+=j.load
+		purse.earn(j.load*float(cfg.hand_rate))
+	if j.dock.kind=="separator": j.dock.body.external_load=false
+	j.load=0.
+	j.rich=false
+	u.body.rig.set_load(0)
+
+func flee(u):
+	var j=u.job
+	var hq=sim.bases[u.team]
+	sim.works.deposits.fear(u.team,j.dep)
+	leave(u)
+	var f:Vector2=hq.get_meta("front")
+	j.spot=sim.field.settle(hq.at+f*11.+Vector2(-f.y,f.x)*[-7.,0.,7.][u.id%3],u.m.keep+.3)
+	u.m.go(j.spot,2.)
+	j.state="flee"
+	sim.alarm.emit(u.team,u.pos(),"Сборщик уходит из-под огня")
