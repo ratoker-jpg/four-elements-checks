@@ -1,0 +1,341 @@
+extends RefCounted
+# The laboratory: what every side has studied, what it may study, the queues of its laboratories, and what a factory makes of it.
+# The interface reads view() and unit_view() and nothing else: reports/59_contract.md. Here are numbers and names, never sentences,
+# except the short refusals of orders. Numbers: rules.json, "tech"; every part has its own "on".
+signal event(team:int,what:String,id:String)
+const GUNS=["smoky","railgun","flamethrower","freeze","isida","twins","ricochet","thunder","shotgun","vulcan"]
+const HULLS=["wasp","hornet","hunter","viking","dictator","titan","mammoth"]
+const Perks=preload("res://rts/perks.gd")
+const CLOSED="Открой в лаборатории"
+var sim
+var econ
+var cfg:Dictionary
+var free:=false            # nothing to study and nothing withheld: bare checks, or the whole laboratory switched off
+var book={}                # id -> what never changes about it, in the order of the screen
+var perks                  # what the halves do to tanks (perks.gd)
+var sides=[]               # per team, see fresh()
+
+# Of one side: what is open, taken halves, the level of its factories, how much its guns and hulls have gathered.
+static func fresh(start:Array)->Dictionary:
+	var open={}
+	for k in start: open[k]=true
+	return {"open":open,"done":{},"half":{},"mod":0,"count":{},"told":{}}
+
+func _init(match_,on:=true):
+	sim=match_
+	econ=sim.econ
+	cfg=sim.traits.rule("tech")
+	free=not on or not cfg.on
+	for team in sim.sides.size(): sides.append(fresh(cfg.open.start))
+	write_book()
+	perks=Perks.new(self)
+
+# ---------- the list of studies ----------
+func price_of(q:Dictionary)->Dictionary: return {"elements":int(q.get("elements",0)),"minerals":int(q.get("minerals",0))}
+func write_book():
+	book.clear()
+	for part in [["guns",GUNS,econ.tier.gun],["hulls",HULLS,econ.tier.hull]]:
+		if not cfg.open.on: break
+		var list:Array=part[1].duplicate()
+		var at=func(k): return int(part[2][k])*100+part[1].find(k)
+		list.sort_custom(func(a,b): return at.call(a)<at.call(b))
+		for k in list:
+			var tier=int(part[2][k])
+			var q:Dictionary=cfg.open.get(str(tier),{})
+			if k in cfg.open.start: q={}
+			book["open_"+k]={"id":"open_"+k,"kind":"open","section":part[0],"of":k,"rival":"","tier":tier,"price":price_of(q),"time":float(q.get("time",0.)),"gives":{}}
+	if cfg.mod.on:
+		for n in [1,2]:
+			var q=cfg.mod[str(n)]
+			var id="factory_m%d"%n
+			book[id]={"id":id,"kind":"mod","section":"buildings","of":"factory","rival":"","tier":int(q.tier),"price":price_of(q),"time":float(q.time),"gives":{}}
+	if cfg.pair.on: for of in ["separator","factory"]: write_pair(of,"pair","buildings",cfg.pair,cfg.pair[of])
+
+	if cfg.perk.on: for of in ["smoky","railgun","isida","wasp","viking","titan"]:
+		var part="guns" if of in GUNS else "hulls"
+		# a half is of no use before its owner is, so it asks for the same level
+		write_pair(of,"perk",part,cfg.perk,cfg.perk[of],maxi(int(cfg.perk.tier),int((econ.tier.gun if of in GUNS else econ.tier.hull)[of])))
+	if book.has("smoky_crit"): book.smoky_crit.gives=Perks.crit_facts(float(cfg.perk.crit.share))
+
+# Two halves of one choice; the first one stands on the left.
+func write_pair(of:String,kind:String,part:String,q:Dictionary,halves:Dictionary,tier:=0):
+	var names=halves.keys()
+	for i in 2: book[names[i]]={"id":names[i],"kind":kind,"section":part,"of":of,"rival":names[1-i],"tier":tier if tier else int(q.tier),"price":price_of(q),"time":float(q.time),"gives":halves[names[i]]}
+
+# ---------- what is known ----------
+func known(team:int,id:String)->bool:
+	if sides[team].done.has(id): return true
+	return id.begins_with("open_") and sides[team].open.has(id.trim_prefix("open_"))
+func opened(team:int,what:String)->bool: return free or not cfg.open.on or sides[team].open.has(what)
+# Why a tank of these parts may not be made, "" if it may. The level is asked before (produce.gd).
+func closed_kit(team:int,hull:String,gun:String)->String: return "" if opened(team,hull) and opened(team,gun) else CLOSED
+
+# Where it lies now: [laboratory, place in the queue], [] when nobody has ordered it.
+func ordered(team:int)->Dictionary:
+	var out={}
+	for u in sim.units.values():
+		if u.team!=team or u.kind!="laboratory" or not u.alive: continue
+		var line:Array=u.job.queue
+		for i in line.size(): out[line[i].study]=[u,i]
+	return out
+func labs(team:int)->Array: return sim.works.finished(team,"laboratory")
+
+# What a pair of tanks waits for: how much this gun has dealt, how much this hull has taken, all of the side together.
+func count(team:int,it:Dictionary)->Dictionary:
+	var want=int(cfg.perk.need)
+	return {"what":"dealt" if it.section=="guns" else "taken_damage","have":mini(want,floori(sides[team].count.get(it.of,0.)+.001)),"want":want}
+func gather(team:int,of:String,amount:float):
+	var book_:Dictionary=sides[team].count
+	book_[of]=book_.get(of,0.)+amount
+
+# Conditions first: they stay whatever money there is. `line`: ordered(team).
+func conditions(team:int,it:Dictionary,line:Dictionary)->Array:
+	if it.rival!="" and line.has(it.rival): return [{"what":"rival"}]
+	var out=[]
+	var purse=sim.purses[team]
+	if purse.tier<it.tier: out.append({"what":"tier","have":purse.tier,"want":it.tier})
+	if it.id=="factory_m2" and not known(team,"factory_m1"): out.append({"what":"before","id":"factory_m1"})
+	if it.kind=="perk":
+		if not opened(team,it.of): out.append({"what":"before","id":"open_"+it.of})
+		var n=count(team,it)
+		if n.have<n.want: out.append(n)
+	return out
+# Then what will come by itself: money, a place in the queue, the laboratory.
+func lacks(team:int,it:Dictionary,ready:Array)->Array:
+	var out=[]
+	var purse=sim.purses[team]
+	for k in ["elements","minerals"]:
+		if purse.get(k)<it.price[k]-.001: out.append({"what":k,"have":floori(purse.get(k)+.001),"want":it.price[k]})
+	if ready.is_empty(): out.append({"what":"lab"})
+	elif ready.all(func(u): return u.job.queue.size()>=int(cfg.queue)): out.append({"what":"queue"})
+	return out
+
+func item(team:int,id:String,line:Dictionary,ready:Array)->Dictionary:
+	var it:Dictionary=book[id]
+	var out=it.duplicate()
+	out.merge({"state":"ready","need":[],"done":0.,"left":it.time,"lab":0})
+	if it.kind=="perk": out.count=count(team,it)
+	if known(team,id): out.state="taken"
+	elif it.rival!="" and known(team,it.rival): out.state="lost"
+	elif line.has(id):
+		var b=line[id][0]
+		out.lab=b.id
+		out.state="active" if line[id][1]==0 else "queued"
+		if out.state=="active":
+			var q=b.job.queue[0]
+			out.left=q.left/speed(b)
+			out.done=clampf(1.-q.left/q.time,0.,1.)
+	else:
+		out.need=conditions(team,it,line)
+		if out.need: out.state="closed"
+		else:
+			out.need=lacks(team,it,ready)
+			if out.need: out.state="short"
+	return out
+
+# ---------- for the interface ----------
+func view(team:int)->Dictionary:
+	var out={}
+	if not free:
+		var line=ordered(team)
+		var ready=labs(team)
+		for id in book: out[id]=item(team,id,line,ready)
+	return {"items":out,"labs":labs(team).size(),"queue_max":int(cfg.queue)}
+
+# Of one building; a foreign one tells only which lamp is lit.
+func unit_view(u)->Dictionary:
+	var out={}
+	if not u.building() or u.progress<1.: return out
+	if u.kind=="laboratory": out.section=lamp(u,sim.player)
+	if u.team!=sim.player: return out
+	if u.kind=="factory": out.mod={"now":mod_of(u),"choices":choices(u.team),"extra":float(cfg.mod.extra)}
+	if paced(u):
+		var need=[]
+		var now_=int(u.job.get("pace",0))
+		var more:int=energy_at(u,1)-energy_at(u,now_)
+		if now_<1 and more>sim.purses[u.team].spare(): need.append({"what":"energy","have":maxi(0,sim.purses[u.team].spare()),"want":more})
+		out.pace={"now":now_,"speed":cfg.pace.speed.duplicate(),"energy":[-1,0,1].map(func(n): return energy_at(u,n)),"need":need}
+	var half:String=sides[u.team].half.get(u.kind,"")
+	if half!="" and cfg.pair.on: out.fit=fitting(u,half)
+	return out
+
+func fitting(u,half:String)->Dictionary:
+	var r=cfg.pair.refit
+	var out={"id":half,"state":"ready","price":price_of(r),"time":float(r.time),"done":0.,"left":float(r.time),"need":[]}
+	if fit(u)==half: out.state="taken"
+	elif u.job.get("refit")!=null:
+		var q=u.job.refit
+		out.merge({"state":"active","done":clampf(1.-q.left/q.time,0.,1.),"left":q.left},true)
+	else:
+		var have:float=sim.purses[u.team].minerals
+		if have<float(r.minerals)-.001: out.merge({"state":"short","need":[{"what":"minerals","have":floori(have+.001),"want":int(r.minerals)}]},true)
+	return out
+
+# What this side knows of a lamp: in the fog the one it saw the last time.
+func lamp(u,team:int)->String:
+	if sim.vision==null or not sim.hostile(team,u.team) or sim.visible_to(team,u): return section(u)
+	var last=sim.vision.remembered(team).get(u.id)
+	return last.info.get("section","") if last else ""
+# How far the headquarters has grown: 0 T1, 1 T2, 2 T3, between them the share of the next level already studied.
+func grown(team:int)->float:
+	var r=sim.works.research[team]
+	return sim.purses[team].tier-1.+(clampf(1.-r.left/r.time,.001,.999) if r!=null else 0.)
+
+# The part of the laboratory whose study is under way: the colour of its lamp.
+func section(u)->String:
+	if u.kind!="laboratory" or u.job.queue.is_empty(): return ""
+	return book[u.job.queue[0].study].section
+
+# ---------- orders ----------
+# Why this study may not be ordered here and now, "" if it may.
+func can_study(b,id:String)->String:
+	if free or not book.has(id): return "Такого исследования нет"
+	var it:Dictionary=book[id]
+	if known(b.team,id): return "Уже изучено"
+	var line=ordered(b.team)
+	if line.has(id): return "Уже изучается"
+	if it.rival!="" and known(b.team,it.rival): return "Взята другая половина"
+	for n in conditions(b.team,it,line):
+		match n.what:
+			"rival": return "Заказана другая половина"
+			"tier": return "Нужен T%d"%n.want
+			"dealt": return "Нанеси этой пушкой ещё %d урона"%(n.want-n.have)
+			"taken_damage": return "Прими этим корпусом ещё %d урона"%(n.want-n.have)
+			"before": return "Сначала завод M1" if n.id=="factory_m1" else CLOSED
+	if b.progress<1.: return "Ещё строится"
+	if b.job.queue.size()>=int(cfg.queue): return "Очередь лаборатории полна"
+	return sim.purses[b.team].shortage(it.price.minerals,it.price.elements)
+
+func order_study(b,id:String)->String:
+	var reason=can_study(b,id)
+	if reason!="": return reason
+	var it:Dictionary=book[id]
+	sim.purses[b.team].pay(it.price.minerals,it.price.elements)
+	b.job.queue.append({"id":sim.works.produce.next_item,"study":id,"cost":float(it.price.minerals),"elements":float(it.price.elements),"time":it.time,"left":it.time})
+	sim.works.produce.next_item+=1
+	return ""
+
+# ---------- what a factory makes ----------
+# The two levels it may choose from: the freshest and the one before. One when nothing has been studied.
+func choices(team:int)->Array:
+	var top:int=sides[team].mod
+	return [top-1,top] if top>0 else [0]
+func mod_of(b)->int:
+	var list=choices(b.team)
+	return list[0] if b.job.get("older",false) else list[-1]
+func set_mod(b,to:int)->String:
+	var list=choices(b.team)
+	if not to in list: return "Сначала изучи завод M%d"%to if to>list[-1] else "M%d завод больше не собирает"%to
+	b.job.older=to!=list[-1]
+	return ""
+# The freshest level costs more and takes longer.
+func dearer(b,mod:int)->float: return 1.+float(cfg.mod.extra) if mod>0 and mod==sides[b.team].mod else 1.
+
+
+# ---------- faster and slower ----------
+# Any building that lives on energy. The rest have nothing to pay with: it would be a gift.
+func paced(b)->bool: return cfg.pace.on and not free and b.building() and b.kind!="hq" and sim.purses[b.team].energy_of(b.kind)>0
+func energy_at(b,to:int)->int: return roundi(sim.purses[b.team].energy_of(b.kind)*float(cfg.pace.energy[to+1]))
+func set_pace(b,to:int)->String:
+	if not paced(b): return "Это здание не разогнать"
+	if b.progress<1.: return "Ещё строится"
+	if absi(to)>1: return "Такой скорости нет"
+	var now_=int(b.job.get("pace",0))
+	if to==now_: return ""
+	var purse=sim.purses[b.team]
+	var reason=purse.no_energy(energy_at(b,to)-energy_at(b,now_))
+	if reason!="": return reason
+	b.job.pace=to
+	purse.reserve("u%d"%b.id,energy_at(b,to))
+	return ""
+func speed(b)->float: return float(cfg.pace.speed[int(b.job.get("pace",0))+1])
+
+# ---------- the pair of a building ----------
+func fit(b)->String: return b.job.get("fit","")
+func refitting(b)->bool: return b.job.get("refit")!=null
+func order_refit(b)->String:
+	var half:String=sides[b.team].half.get(b.kind,"")
+	if half=="" or not cfg.pair.on: return "Сначала изучи перестройку в лаборатории"
+	if b.progress<1.: return "Ещё строится"
+	if fit(b)!="": return "Уже перестроено"
+	if refitting(b): return "Уже перестраивается"
+	var r=cfg.pair.refit
+	var reason=sim.purses[b.team].shortage(float(r.minerals),float(r.get("elements",0)))
+	if reason!="": return reason
+	sim.purses[b.team].pay(float(r.minerals),float(r.get("elements",0)))
+	b.job.refit={"id":half,"left":float(r.time),"time":float(r.time)}
+	return ""
+func cancel_refit(b):
+	var r=cfg.pair.refit
+	var k=float(econ.refund_started) if b.job.refit.left<b.job.refit.time else 1.
+	sim.purses[b.team].refund(float(r.minerals)*k,float(r.get("elements",0))*k)
+	b.job.refit=null
+func rebuild(b,dt:float):
+	b.job.refit.left-=dt
+	if b.job.refit.left>0.: return
+	b.job.fit=b.job.refit.id
+	b.job.refit=null
+	event.emit(b.team,"fitted",b.job.fit)
+# What a separator turns into what: {raw, minerals, elements, time}.
+var cycles_={}
+func cycle(b)->Dictionary:
+	var half=fit(b)
+	if half=="": return econ.cycle
+	if not cycles_.has(half):
+		var k=float(cfg.pair.cycles)
+		var gives=book[half].gives
+		cycles_[half]={"raw":float(econ.cycle.raw)*k,"time":float(econ.cycle.time)*k,"minerals":float(gives.minerals),"elements":float(gives.elements)}
+	return cycles_[half]
+# The share of its time a tank takes in this factory.
+func belt(b)->float: return 1.+float(book.factory_belt.gives.time) if fit(b)=="factory_belt" else 1.
+# A tank out of the gate of a tempering factory has seen something already.
+func temper(b,u): if fit(b)=="factory_temper": u.xp+=float(book.factory_temper.gives.xp)
+
+# ---------- time ----------
+
+func step(b,dt:float):
+	var line:Array=b.job.queue
+	if line.is_empty(): return
+	line[0].left-=dt*speed(b)
+	if line[0].left<=0.: learn(b.team,line.pop_front().study)
+
+# Once a second: has a pair of some side come within reach?
+var since_=0.
+func tick(dt:float):
+	perks.step(dt)
+	since_+=dt
+	if since_<1.: return
+	since_=0.
+	if free or not cfg.perk.on: return
+	for team in sides.size():
+		for id in book:
+			var it:Dictionary=book[id]
+			if it.kind!="perk" or sides[team].told.has(it.of): continue
+			if count(team,it).have<int(cfg.perk.need) or not conditions(team,it,{}).is_empty(): continue
+			sides[team].told[it.of]=true
+			sim.works.log_once(team,"unlocked "+it.of)
+			event.emit(team,"unlocked",id)
+
+func learn(team:int,id:String):
+	var it:Dictionary=book[id]
+	var s:Dictionary=sides[team]
+	s.done[id]=true
+	match it.kind:
+		"open": s.open[it.of]=true
+		"mod": s.mod=int(id.right(1))
+		"pair": s.half[it.of]=id
+		"perk":
+			s.half[it.of]=id
+			perks.dress_all(team,it.of)
+	sim.works.log_once(team,"study "+id)
+	event.emit(team,"studied",id)
+
+# The laboratory is gone: what was being studied is lost, most of its price is not.
+func razed(b):
+	var purse=sim.purses[b.team]
+	for i in b.job.queue.size():
+		var q=b.job.queue[i]
+		var k=float(econ.refund_started) if i==0 and q.left<q.time else 1.
+		purse.refund(q.cost*k,q.elements*k)
+		if i==0: event.emit(b.team,"stopped",q.study)
+	b.job.queue.clear()
