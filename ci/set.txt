@@ -1,0 +1,1 @@
+bot,modes,match,economy,control,screen,shell,ui,houses,walk,rules2,tech,objectives
