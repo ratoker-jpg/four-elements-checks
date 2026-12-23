@@ -1,0 +1,202 @@
+extends RefCounted
+# The household: workers, energy, what to build next and where, research, and the way out of a dead end.
+var bot
+var sim
+var view
+var spots
+var posts             # turrets, the radar and the outpost (posts.gd)
+var saving=0.             # minerals kept for what must come next
+var no_room={}            # type -> time until which it is not tried
+var stuck={}              # builder id -> [time the plan was given, its cell]
+var energy_hold=0         # energy the army must leave free for a building
+var worker_hold=0         # and for the workers that keep the side alive
+var picked={}             # type -> cell found, ordered on the next decision
+var tried={}              # cell -> plans given for it: a place that keeps coming to nothing is left alone
+var sent={}               # site id -> [builders sent to it in vain, since when, how far the walls have got]
+const GIVE_UP=4           # after so many goes without a brick laid
+const PATIENCE=20.        # and no sooner than this
+
+const Spots=preload("res://rts/bot/spots.gd")
+const Posts=preload("res://rts/bot/posts.gd")
+
+func _init(bot_):
+	bot=bot_
+	sim=bot.sim
+	view=bot.view
+	spots=Spots.new(bot)
+	posts=Posts.new(bot)
+
+func step():
+	saving=0.
+	energy_hold=0
+	var hq=view.hq()
+	if hq==null: return
+	if workers(hq): return
+	# without a headquarters the workers go on and a begun site is finished; a level or a new building cannot be had
+	if hq.alive and research(hq): return
+	construct()
+
+# ---------- workers ----------
+# Only a factory makes them; they share its line with the tanks.
+func queued(kind:String)->int:
+	var n=0
+	for b in view.buildings(): n+=b.job.queue.filter(func(q): return q.get("kind","")==kind).size()
+	return n
+
+func workers(_hq)->bool:
+	var p=view.purse
+	var builders=view.of("builder").size()+queued("builder")
+	var harvesters=view.of("harvester").size()+queued("harvester")
+	var gates=view.done("factory")
+	# nobody digs: the money for a harvester (and for the factory that makes it) is taken back from wherever it went
+	if harvesters==0 and (_hq.alive or count("factory")>0):
+		var need=p.price("harvester")+(p.price("factory") if count("factory")==0 else 0.)
+		if p.minerals<need and raise_money(): return true
+	# tanks share the line and the grid: the energy of the workers that keep the side alive is not theirs
+	worker_hold=(maxi(0,2-harvesters)+maxi(0,1-builders))*p.energy_of("harvester")
+	energy_hold=worker_hold
+	var kind=""
+	if harvesters<1: kind="harvester"
+	elif builders<1: kind="builder"
+	elif harvesters<bot.plan("harvesters"): kind="harvester"
+	if kind=="": return false
+	var price=p.price(kind)
+	if harvesters<2 or builders<1: saving+=price
+	if gates.is_empty() or queued("harvester")+queued("builder")>0: return false
+	# no energy left for the worker that keeps the side alive: the next power plant comes first
+	gates.sort_custom(func(a,b): return a.job.queue.size()<b.job.queue.size())
+	if sim.works.produce.can_worker(bot.team,kind,gates[0])!="": return false
+	return not bot.order(gates,{"type":"train","what":kind}).done.is_empty()
+
+# No harvester and no money for one: whatever was paid ahead is taken back.
+func raise_money()->bool:
+	for b in view.buildings():
+		if b.progress<1.:
+			if b.kind=="factory": continue       # the harvester will come out of it
+			return not bot.order([b],{"type":"cancel"}).done.is_empty()
+		if b.job.queue.size()>0 and not b.job.queue.any(func(q): return q.get("kind","")=="harvester" or q.get("rescue",false)):
+			return not bot.order([b],{"type":"cancel"}).done.is_empty()
+	var hq=view.hq()
+	if sim.works.research[bot.team]!=null and hq.job.queue.is_empty(): return not bot.order([hq],{"type":"cancel"}).done.is_empty()
+	return false
+
+# ---------- research ----------
+func research(hq)->bool:
+	var p=view.purse
+	if p.tier>=bot.tier_target() or sim.works.research[bot.team]!=null or view.done("separator").is_empty(): return false
+	if view.of("tank").size()<3 and view.foe_tanks().size()>0: return false
+	var r=sim.econ.tier.research[str(p.tier+1)]
+	if sim.works.produce.can_research(bot.team)=="": return not bot.order([hq],{"type":"research"}).done.is_empty()
+	if p.elements>=float(r.elements)*.7: saving+=float(r.minerals)
+	return false
+
+# ---------- buildings ----------
+func plans(type:String)->int: return sim.works.build.plans.filter(func(q): return q.team==bot.team and q.type==type).size()
+func count(type:String)->int: return view.of(type).size()+plans(type)
+# Energy there will be when everything begun is finished.
+func supply_coming()->int:
+	var n=plans("powerplant")+view.of("powerplant").filter(func(u): return u.progress<1.).size()
+	return mini(view.purse.cap(),view.purse.supply()+n*int(sim.econ.energy.plant))
+
+func next_type()->String:
+	var p=view.purse
+	var coming=supply_coming()
+	# nobody digs and no factory: it comes before everything else
+	if view.of("harvester").is_empty() and count("factory")<1 and coming-p.used()>=p.energy_of("factory"): return "factory"
+	# the factory fits into the headquarters' own energy: with it first the workers come a minute sooner
+	if count("factory")<1 and bot.cfg.opening[0]=="factory" and coming-p.used()>=p.energy_of("factory"): return "factory"
+	if count("powerplant")<1: return "powerplant"
+	for type in bot.cfg.opening:
+		if count(type)>0: continue
+		# without room for it in the grid a power plant comes first
+		if coming-p.used()>=p.energy_of(type): return type
+		if coming<p.cap(): return "powerplant"
+		energy_hold=maxi(energy_hold,p.energy_of(type))
+		return ""
+	# a turret, the radar or an outpost when there is a reason (posts.gd): ahead of the plants the army keeps asking for,
+	# or its turn would not come until the grid is at its ceiling. The radar is no such hurry: not ahead of a laboratory
+	var post:String=posts.wanted()
+	if post=="radar" and bot.study.wants_lab(): post=""
+	if post!="":
+		var need:int=p.energy_of(post)
+		energy_hold=maxi(energy_hold,need)      # the army leaves it room
+		if need==0 or coming-p.used()-worker_hold>=need: return post
+		if coming<p.cap(): return "powerplant"
+	if coming<mini(p.cap(),p.used()+6): return "powerplant"
+	var wants=[]
+	if bot.study.wants_lab(): wants.append("laboratory")
+	var after:String=bot.late.wants()
+	if after!="": wants.append(after)
+	var made:int=sim.works.stats[bot.team].tanks
+	if count("separator")<bot.plan("separators") and made>=2: wants.append("separator")
+	if count("factory")<bot.plan("factories") and (count("separator")>=2 or p.minerals>150.): wants.append("factory")
+	# money piles up: more gates to spend it
+	if p.minerals>300. and count("factory")<int(bot.cfg.factories): wants.append("factory")
+	for type in wants:
+		var need:int=p.energy_of(type)
+		if coming-p.used()-worker_hold>=need: return type      # an extra building never takes a worker's place
+		if coming<p.cap(): return "powerplant"
+		# at the ceiling of the level: the machines to come leave room for another separator
+		if type=="separator": energy_hold=maxi(energy_hold,need)
+	# room up to the ceiling of the level while there is money to fill it
+	if coming<mini(p.cap(),p.used()+(12 if p.minerals<250. or not bot.cfg.smart else 60)): return "powerplant"
+	return ""
+
+func free_builder():
+	for u in view.of("builder"):
+		if u.order.type!="build": return u
+		# somebody stands on the place and the walls never went up: give the plan up
+		# or cannot find the way there: that place is not asked for again
+		if u.order.has("plan") and stuck.has(u.id) and bot.view.now()-stuck[u.id][0]>40.:
+			if bot.order([u],{"type":"stop"}).done:
+				spots.bad[stuck[u.id][1]]=true
+				stuck.erase(u.id)
+	return null
+
+# A site nobody can drive up to takes every order and grows by nothing: it is cancelled for the refund and the
+# household goes on, elsewhere.
+func resume(builder,site):
+	var q:Array=sent.get(site.id,[0,view.now(),-1.])
+	if site.progress>q[2]+.001: q=[0,view.now(),site.progress]
+	sent[site.id]=q
+	if q[0]>=GIVE_UP and view.now()-q[1]>=PATIENCE:
+		var cell:Vector2i=sim.works.build.cell_of(site.at)
+		if bot.order([site],{"type":"cancel"}).done.is_empty(): return
+		spots.bad[cell]=true
+		sent.erase(site.id)
+	elif not bot.order([builder],{"type":"build","target":site}).done.is_empty(): q[0]+=1
+
+func construct():
+	var builder=free_builder()
+	# a started site without a builder is finished first
+	for b in view.buildings():
+		if b.progress<1. and builder!=null and not view.of("builder").any(func(u): return u.order.get("target")==b or u.queue.any(func(o): return o.get("target")==b)):
+			resume(builder,b)
+			return
+	var hq=view.hq()
+	if not hq.alive: return
+	var type=next_type()
+	if type=="" or bot.view.now()<no_room.get(type,0.): return
+	var p=view.purse
+	var price=p.price(type)
+	saving+=price
+	if builder==null: return
+	if p.shortage(price,p.elements_of(type))!="" or p.no_energy(p.energy_of(type))!="": return
+	# looking for a place and ordering it are both heavy: never in one frame
+	if not picked.has(type):
+		var found=spots.find(type,posts.anchor(type))
+		if found==null: return
+		if found==Vector2i(-999,-999): no_room[type]=view.now()+30.
+		else: picked[type]=found
+		return
+	var cell:Vector2i=picked[type]
+	if not bot.may(): return
+	picked.erase(type)
+	var result=bot.order([builder],{"type":"build","what":type,"cell":cell})
+	if result.done:
+		stuck[builder.id]=[view.now(),cell]
+		tried[cell]=tried.get(cell,0)+1
+		if tried[cell]>=3:
+			spots.bad[cell]=true
+			tried.erase(cell)
+	elif result.reason!="": spots.bad[cell]=true
