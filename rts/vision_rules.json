@@ -1,0 +1,8 @@
+{
+ "floor": {"spread": 3.2, "scatter": 0.9, "rim_gap": 0.35},
+ "sight_cells": {"tank": 5, "wasp": 7, "worker": 4, "building": 5, "hq": 7},
+ "plate_radius_cells": {"building": 3, "hq": 5},
+ "vision": {"cliff_tolerance": 1.5, "update_hz": 10, "reveal_time": 2, "reveal_radius": 6, "linger": 0.4},
+ "trees": {"on": true, "tree_wide": 0.9, "tree_behind": 0.8, "tree_over": 2.5},
+ "territory": {"wave_time": 30, "cell_rise": 1.2, "fade_speed": 3, "near_power": 1.6, "ragged": 0.09}
+}

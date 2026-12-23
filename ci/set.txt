@@ -1,0 +1,1 @@
+modes:game.pass.2x2.yellow,sight_trees,maps:seeds

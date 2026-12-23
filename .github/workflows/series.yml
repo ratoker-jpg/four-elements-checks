@@ -1,0 +1,109 @@
+name: series
+on:
+  push:
+    branches: ['run/**']
+  workflow_dispatch:
+    inputs:
+      set:
+        description: 'series[:seeds][@map] (9 games a seed) or game:<seed>[@map][:cyan-green]'
+        default: 'series:2'
+concurrency:
+  group: series-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  ENGINE_VERSION: 4.8-stable
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          WANT: ${{ inputs.set }}
+        run: python3 ci/run_checks.py plan "$WANT" series >> "$GITHUB_OUTPUT"
+      - id: engine
+        if: steps.plan.outputs.run == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/engine
+          key: engine-${{ env.ENGINE_VERSION }}
+      - if: steps.plan.outputs.run == 'true' && steps.engine.outputs.cache-hit != 'true'
+        run: sh ci/engine.sh "$ENGINE_VERSION"
+      - if: steps.plan.outputs.run == 'true'
+        run: |
+          export GODOT="$HOME/engine/godot"
+          python3 ci/run_checks.py import
+          python3 ci/run_checks.py bake
+      - if: steps.plan.outputs.run == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .godot
+            cache
+          key: work-series-${{ github.run_id }}-${{ github.run_attempt }}
+
+  game:
+    needs: prepare
+    if: needs.prepare.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    name: ${{ matrix.left }} - ${{ matrix.right }} ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/engine
+          key: engine-${{ env.ENGINE_VERSION }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .godot
+            cache
+          key: work-series-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - env:
+          LEFT: ${{ matrix.left }}
+          RIGHT: ${{ matrix.right }}
+          SEED: ${{ matrix.seed }}
+          LAND: ${{ matrix.map }}
+          FACTIONS: ${{ matrix.factions }}
+        run: GODOT="$HOME/engine/godot" python3 ci/run_checks.py game "$LEFT" "$RIGHT" "$SEED" "$LAND" "$FACTIONS"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ strategy.job-index }}
+          path: results/
+          retention-days: 3
+
+  summary:
+    needs: [prepare, game]
+    if: always() && needs.prepare.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: results
+          merge-multiple: true
+      - env:
+          MATRIX: ${{ needs.prepare.outputs.matrix }}
+        run: python3 ci/run_checks.py summary
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: summary.txt
+          retention-days: 14
