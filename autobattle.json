@@ -1,0 +1,252 @@
+{
+ "seed": 426,
+ "side": 12,
+ "replacement": 5.0,
+ "max_tanks": 25,
+ "elevation": 26,
+ "spot": 24,
+ "enemy_foot": [
+  54,
+  28
+ ],
+ "economy": {
+  "minerals": 150,
+  "max_harvesters": 3,
+  "load": 80,
+  "scoops": 3,
+  "cost": {
+   "separator": 40,
+   "powerplant": 35,
+   "factory": 50,
+   "harvester": 30,
+   "builder": 30
+  },
+  "build_time": {
+   "separator": 22,
+   "powerplant": 22,
+   "factory": 30
+  },
+  "worker_time": 8,
+  "reserve": 60,
+  "raw_per_cycle": 15,
+  "minerals_per_cycle": 10,
+  "cycle": 6,
+  "hull_cost": {
+   "wasp": 6,
+   "hornet": 7,
+   "hunter": 9,
+   "viking": 10,
+   "dictator": 10,
+   "titan": 13,
+   "mammoth": 14
+  },
+  "gun_cost": {
+   "smoky": 5,
+   "railgun": 8,
+   "flamethrower": 6,
+   "freeze": 5,
+   "thunder": 8,
+   "isida": 6,
+   "twins": 6,
+   "ricochet": 7,
+   "shotgun": 7,
+   "vulcan": 7
+  },
+  "level_cost": 0.12,
+  "tank_time": 7,
+  "first": [
+   "separator",
+   "powerplant",
+   "factory"
+  ],
+  "extra": [
+   {
+    "type": "separator",
+    "at": [
+     -84.8,
+     -88
+    ],
+    "yaw": -90
+   },
+   {
+    "type": "factory",
+    "at": [
+     -70,
+     -98
+    ],
+    "yaw": 0
+   }
+  ],
+  "extra_after": [
+   3,
+   8
+  ]
+ },
+ "waves": {
+  "size": [
+   5,
+   8
+  ],
+  "patience": 28,
+  "order": [
+   "west_bridge",
+   "east_ford",
+   "east_bridge",
+   "west_ford",
+   "lookout"
+  ],
+  "bridge_hold": 20,
+  "outnumbered": 8,
+  "mirror": {
+   "west_bridge": "east_bridge",
+   "east_bridge": "west_bridge",
+   "west_ford": "east_ford",
+   "east_ford": "west_ford",
+   "lookout": "lookout"
+  },
+  "overflow": [
+   -62,
+   -48
+  ]
+ },
+ "nodes": {
+  "a0": [
+   -54,
+   -70
+  ],
+  "a1": [
+   -54,
+   -56
+  ],
+  "a2": [
+   -54,
+   -28
+  ],
+  "a3": [
+   -54,
+   -21
+  ],
+  "a4": [
+   -54,
+   16
+  ],
+  "a5": [
+   -54,
+   55
+  ],
+  "a6": [
+   -46,
+   62
+  ],
+  "a7": [
+   -27,
+   -21
+  ],
+  "a8": [
+   -18,
+   -12
+  ],
+  "a9": [
+   -18,
+   0
+  ],
+  "h0": [
+   -70,
+   -66
+  ],
+  "h1": [
+   -46,
+   -66
+  ],
+  "h2": [
+   -22,
+   -66
+  ],
+  "h3": [
+   10,
+   -66
+  ],
+  "h4": [
+   18,
+   -50
+  ],
+  "h5": [
+   18,
+   -14
+  ],
+  "b1": [
+   -66,
+   16
+  ],
+  "b2": [
+   -84,
+   18
+  ],
+  "b3": [
+   -87,
+   -10
+  ]
+ },
+ "roads": {
+  "west_bridge": [
+   "a0",
+   "a1",
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "a6",
+   "-h4",
+   "-h5"
+  ],
+  "west_ford": [
+   "a0",
+   "a1",
+   "a2",
+   "a3",
+   "a7",
+   "a8",
+   "a9"
+  ],
+  "east_ford": [
+   "h0",
+   "h1",
+   "h2",
+   "h3",
+   "h4",
+   "h5",
+   "-a9"
+  ],
+  "east_bridge": [
+   "h0",
+   "h1",
+   "h2",
+   "h3",
+   "-a6",
+   "-a5",
+   "-a4",
+   "h5"
+  ],
+  "lookout": [
+   "a0",
+   "a1",
+   "a2",
+   "a3",
+   "b1",
+   "b2",
+   "b3"
+  ]
+ },
+ "rally_rows": {
+  "a0": [
+   13,
+   6.6,
+   0.6
+  ],
+  "h0": [
+   21,
+   10,
+   3.6
+  ]
+ }
+}
