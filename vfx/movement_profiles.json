@@ -1,0 +1,11 @@
+{
+ "capacity": 4096, "reference_mass": 2200, "dry_time": 7.0,
+ "grass":  {"life":28, "strength":0.28, "dust":0.18},
+ "road":   {"life":20, "strength":0.40, "dust":10.2},
+ "ramp":   {"life":20, "strength":0.40, "dust":10.2},
+ "bare":   {"life":20, "strength":0.39, "dust":7.5},
+ "bridge": {"life":0, "strength":0, "dust":0.85},
+ "stone":  {"life":0, "strength":0, "dust":1.1},
+ "ford":   {"spray":54, "foam":11, "drift":0.85},
+ "water":  {"spray":54, "foam":11, "drift":0.85}
+}
