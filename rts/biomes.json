@@ -1,0 +1,35 @@
+{
+ "green": {
+  "sky": "9db7c9",
+  "sun": {"color": [1.0, 0.94, 0.83], "energy": 1.2},
+  "air": {"color": [0.6, 0.68, 0.84], "energy": 0.74},
+  "dust": [0.84, 0.64, 0.39]
+ },
+ "sand": {
+  "sky": "d9c6a2",
+  "sun": {"color": [1.0, 0.91, 0.76], "energy": 1.22},
+  "air": {"color": [0.72, 0.68, 0.8], "energy": 0.7},
+  "ground": {"country": 1, "land_deep": [0.52, 0.375, 0.19], "land_light": [0.64, 0.49, 0.27], "land_worn": [0.5, 0.34, 0.17], "land_low": [0.8, 0.77, 0.86], "road_deep": [0.395, 0.215, 0.11], "road_light": [0.5, 0.29, 0.15], "soil_deep": [0.36, 0.2, 0.11], "soil_light": [0.46, 0.27, 0.15], "bank_deep": [0.44, 0.33, 0.18], "bank_light": [0.56, 0.44, 0.26], "pebble_deep": [0.34, 0.24, 0.17], "pebble_light": [0.52, 0.4, 0.28]},
+  "water": {"water_tone": [0.35, 1.18, 1.02, 0.55]},
+  "rock": {"moss": "cfa468", "rock": "b98a63", "rock2": "a8744f", "rock3": "c79a70", "rock_low": "9a6d50", "rock_dark": "6f4b3c", "rock_core": "5a3d35", "bed": "bfa27e", "bed2": "a98766", "rim": "b8935a", "soil": "9c6a40"},
+  "dust": [0.86, 0.7, 0.47]
+ },
+ "snow": {
+  "sky": "bccbd9",
+  "sun": {"color": [1.0, 0.93, 0.86], "energy": 1.06},
+  "air": {"color": [0.62, 0.7, 0.86], "energy": 0.78},
+  "ground": {"country": 2, "land_deep": [0.505, 0.555, 0.625], "land_light": [0.6, 0.635, 0.68], "land_worn": [0.36, 0.37, 0.38], "land_low": [0.8, 0.87, 0.98], "road_deep": [0.225, 0.19, 0.165], "road_light": [0.315, 0.275, 0.24], "soil_deep": [0.22, 0.19, 0.165], "soil_light": [0.31, 0.275, 0.24], "bank_deep": [0.33, 0.37, 0.42], "bank_light": [0.45, 0.5, 0.55], "pebble_deep": [0.22, 0.24, 0.28], "pebble_light": [0.38, 0.41, 0.46]},
+  "water": {"water_tone": [0.42, 1.02, 1.75, 0.7]},
+  "rock": {"moss": "d3dde7", "rock": "7f8796", "rock2": "6c7484", "rock3": "8b919c", "rock_low": "6b7280", "rock_dark": "484e5c", "rock_core": "424856", "bed": "98a2ae", "bed2": "7f8996", "rim": "c4d0dc", "soil": "6d6258", "cap": "cfd9e4"},
+  "dust": [0.86, 0.9, 0.96]
+ },
+ "ash": {
+  "sky": "85736c",
+  "sun": {"color": [1.0, 0.85, 0.7], "energy": 1.38},
+  "air": {"color": [0.66, 0.63, 0.73], "energy": 0.84},
+  "ground": {"country": 3, "land_deep": [0.2, 0.18, 0.172], "land_light": [0.275, 0.246, 0.228], "land_worn": [0.24, 0.196, 0.165], "land_low": [0.56, 0.6, 0.72], "road_deep": [0.3, 0.215, 0.15], "road_light": [0.4, 0.3, 0.215], "soil_deep": [0.21, 0.16, 0.125], "soil_light": [0.29, 0.225, 0.175], "bank_deep": [0.42, 0.4, 0.22], "bank_light": [0.6, 0.57, 0.33], "pebble_deep": [0.16, 0.15, 0.15], "pebble_light": [0.3, 0.28, 0.27], "track_ink": [0.0, 0.0, 0.0]},
+  "water": {"water_tone": [0.22, 1.5, 1.02, 0.85]},
+  "rock": {"moss": "7d6a5e", "rock": "6d6266", "rock2": "5b5258", "rock3": "7c6f6c", "rock_low": "5c5358", "rock_dark": "3a3439", "rock_core": "332e34", "bed": "6b6262", "bed2": "544d53", "rim": "6e625c", "soil": "54423a"},
+  "dust": [0.56, 0.5, 0.47]
+ }
+}
