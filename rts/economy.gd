@@ -1,0 +1,73 @@
+extends RefCounted
+# One side's purse, energy and level. Pure numbers: no nodes, no map. The same for both sides.
+var cfg
+var minerals=0.
+var elements=0.
+var tier=1
+var plants=0                 # finished power plants
+var hq=1                     # 0 once the headquarters is down
+var reserved={}              # key -> energy: units, sites and queued orders
+# every movement of money and raw material, so that the books always balance
+var start_minerals=0.
+var income=0.
+var spent=0.
+var refunded=0.
+var mined=0.                 # raw taken out of deposits
+var brought=0.               # raw unloaded at separators and at the headquarters
+var converted=0.             # raw eaten by separators
+var handed=0.                # raw sorted by hand in the headquarters
+var lost_raw=0.              # raw that went down with a harvester or a separator
+
+func _init(settings:Dictionary,minerals_:=0.):
+	cfg=settings
+	minerals=minerals_
+	start_minerals=minerals_
+
+# ---------- prices ----------
+func price(kind:String)->float: return float(cfg.price[kind])
+func elements_of(kind:String)->float: return float(cfg.get("elements",{}).get(kind,0.))
+func tank_price(hull:String,gun:String)->float: return float(cfg.price.hull[hull])+float(cfg.price.gun[gun])
+func energy_of(kind:String)->int:
+	if kind in ["separator","factory","laboratory","turret","radar","outpost","workshop","market","reactor","shield"]: return int(cfg.energy[kind])
+	if kind in ["builder","harvester"]: return int(cfg.energy.worker)
+	return int(cfg.energy.hull.get(kind,0))
+func tank_tier(hull:String,gun:String)->int: return maxi(int(cfg.tier.hull[hull]),int(cfg.tier.gun[gun]))
+
+# ---------- energy ----------
+func cap()->int: return int(cfg.energy.cap[tier-1])
+func supply()->int: return mini(cap(),int(cfg.energy.hq)*hq+int(cfg.energy.plant)*plants)
+func used()->int:
+	var n=0
+	for k in reserved: n+=reserved[k]
+	return n
+func spare()->int: return supply()-used()
+# Separators and factories stand still while more is taken than is given. Tanks always work.
+func deficit()->bool: return used()>supply()
+func reserve(key:String,amount:int):
+	if amount>0: reserved[key]=amount
+func release(key:String): reserved.erase(key)
+
+# ---------- money ----------
+func shortage(cost:float,elements_cost:=0.)->String:
+	if minerals<cost-.001: return "Не хватает %d минералов"%ceili(cost-minerals-.001)
+	if elements<elements_cost-.001: return "Не хватает %d элементов"%ceili(elements_cost-elements-.001)
+	return ""
+func no_energy(amount:int)->String:
+	if amount<=0 or amount<=spare(): return ""
+	var tail="нужна электростанция" if supply()<cap() else "достигнут потолок уровня"
+	return "Нет энергии: нужно %d, свободно %d, %s"%[amount,maxi(0,spare()),tail]
+func pay(cost:float,elements_cost:=0.)->bool:
+	if shortage(cost,elements_cost)!="": return false
+	minerals-=cost
+	elements-=elements_cost
+	spent+=cost
+	return true
+func refund(cost:float,elements_cost:=0.):
+	minerals+=cost
+	elements+=elements_cost
+	refunded+=cost
+func earn(amount:float):
+	minerals+=amount
+	income+=amount
+# What the books say should be in the purse.
+func balance()->float: return start_minerals+income+refunded-spent
