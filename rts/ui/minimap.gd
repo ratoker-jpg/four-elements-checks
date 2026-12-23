@@ -1,0 +1,158 @@
+extends "res://rts/ui/pane.gd"
+# The map in the corner: a diamond, north-west side up as on the screen. The picture is renewed ten times a second,
+# only the frame of the camera moves with every frame.
+const MapImage=preload("res://rts/ui/map_image.gd")
+const SIDE=146.
+const BOX=222.
+var centre=Vector2(BOX,BOX)*.5
+var map
+var sight=null                     # fog_view.gd or null
+var land=Land.new()
+var marks=Marks.new()
+var frame=Frame.new()
+var ping=Ping.new()
+var masks=[null,null]
+var serial=-1
+var dragging=false
+var full=false                     # the big picture of the setup screen: no camera, everything shown
+
+class Land extends Control:
+	var texture:Texture2D
+	func _draw(): draw_texture_rect(texture,Rect2(Vector2.ZERO,size),false)
+class Marks extends Control:
+	var list=[]                   # [uv, half size, colour]
+	func _draw():
+		# all the dark rims first: a crowd reads as one spot
+		for m in list: draw_rect(Rect2(m[0]*size-Vector2.ONE*(m[1]+1.2),Vector2.ONE*(m[1]+1.2)*2.),m[3])
+		for m in list: draw_rect(Rect2(m[0]*size-Vector2.ONE*m[1],Vector2.ONE*m[1]*2.),m[2])
+class Frame extends Control:
+	var quad=PackedVector2Array()
+	var room=PackedVector2Array()
+	func _draw():
+		for p in Geometry2D.intersect_polygons(quad,room):
+			draw_colored_polygon(p,Color(1,1,1,.07))
+			p.append(p[0])
+			draw_polyline(p,Color(0,0,0,.5),4.,true)
+			draw_polyline(p,Color("f4f1e8"),1.8,true)
+class Ping extends Control:
+	var r=10.
+	var part=0.
+	var colour=Color.WHITE
+	func _draw():
+		for i in 2:
+			var p=fposmod(part+i*.5,1.)
+			draw_arc(Vector2.ZERO,r*(.5+p*1.7),0,TAU,40,Color(colour,(1.-p)*.95),2.5,true)
+		draw_circle(Vector2.ZERO,r*.34,colour)
+
+func ground_place(cam,off:Vector2)->Vector2:
+	var s=cam.scale(cam.size)
+	return Vector2(cam.focus.x,cam.focus.z)+cam.right()*off.x*s.x+cam.down()*off.y*s.y
+
+func setup(the_map,view=null):
+	map=the_map
+	sight=view
+	units=Vector2(BOX,BOX)
+	plain()
+	land.texture=MapImage.of(map)
+	var m=ShaderMaterial.new()
+	m.shader=preload("res://rts/ui/minimap.gdshader")
+	land.material=m
+	for n in [land,marks,frame,ping]:
+		n.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		add_child(n)
+	frame.visible=not full
+	ping.visible=false
+	serial=-1
+	if sight:
+		m.set_shader_parameter("fog",true)
+		m.set_shader_parameter("coats",PackedColorArray(Look.FACTIONS.map(func(f): return Look.COATS[f])))
+		m.set_shader_parameter("land",sight.land_texture())
+		m.set_shader_parameter("part",Vector2(float(sight.vision.w)/(sight.vision.words*64),1.))
+
+func shown()->bool: return true
+
+func fit():
+	var s=SIDE*k()*(2. if full else 1.)
+	for n in [land,marks]:
+		n.size=Vector2(s,s)
+		n.pivot_offset=Vector2(s,s)*.5
+		n.rotation=PI*.25
+		n.position=(centre*k()-Vector2(s,s)*.5).round()
+		n.queue_redraw()
+	ping.r=8.*k()
+	ping.queue_redraw()
+
+func paint():
+	if full: return
+	plate()
+	var r=SIDE*.70711+3.5
+	shape(PackedVector2Array([centre+Vector2(0,-r),centre+Vector2(r,0),centre+Vector2(0,r),centre+Vector2(-r,0)]),Color(0,.02,.03,.5))
+
+func _draw():
+	super._draw()
+	var r=SIDE*.70711*(2. if full else 1.)+(1. if full else 0.)
+	edge(PackedVector2Array([centre+Vector2(0,-r),centre+Vector2(r,0),centre+Vector2(0,r),centre+Vector2(-r,0)]),Color(Look.TXT,.5),1.5 if full else 1.2)
+
+# world point -> 0..1 over the map -> place on the plate, pixels
+func uv(p:Vector2)->Vector2: return (p-map.org)/(Vector2(map.gx-1,map.gz-1)*LandMap.STEP)
+func spot(p:Vector2)->Vector2: return centre*k()+((uv(p)-Vector2.ONE*.5)*SIDE*k()).rotated(PI*.25)
+func world(at:Vector2)->Vector2:
+	var q=((at-centre*k())/(SIDE*k())).rotated(-PI*.25)+Vector2.ONE*.5
+	return map.org+q.clamp(Vector2.ZERO,Vector2.ONE)*Vector2(map.gx-1,map.gz-1)*LandMap.STEP
+func inside(at:Vector2)->bool:
+	var q=((at-centre*k())/(SIDE*k())).rotated(-PI*.25)
+	return absf(q.x)<=.5 and absf(q.y)<=.5
+
+# dots: [world point, kind "unit"|"building"|"ore", colour, rim if not the dark one]
+func renew(dots:Array,alarm):
+	if map==null: return
+	var list=[]
+	for d in dots: list.append([uv(d[0]),maxf(1.5,{"unit":2.1,"building":3.8,"ore":1.3,"core":3.,"seat":7.}[d[1]]*k()),d[2],d[3] if d.size()>3 else Color(.02,.03,.03,.85)])
+	if list!=marks.list:
+		marks.list=list
+		marks.queue_redraw()
+	ping.visible=alarm!=null
+	ping.colour=Look.ENERGY
+	if alarm!=null: ping.position=spot(alarm)
+	if sight and sight.vision.serial!=serial:
+		serial=sight.vision.serial
+		var v=sight.vision
+		for i in 2:
+			var im=Image.create_from_data(v.words*64,v.h,false,Image.FORMAT_L8,v.bytes(sight.side,i==1))
+			if masks[i]==null:
+				masks[i]=ImageTexture.create_from_image(im)
+				land.material.set_shader_parameter(["seen","known"][i],masks[i])
+			else: masks[i].update(im)
+
+# Every frame: where the camera looks, corner by corner.
+func follow(cam,time:float):
+	var half=cam.screen()*.5
+	var quad=PackedVector2Array()
+	for c in [Vector2(-1,-1),Vector2(1,-1),Vector2(1,1),Vector2(-1,1)]: quad.append(spot(ground_place(cam,half*c)))
+	if quad!=frame.quad:
+		frame.quad=quad
+		frame.room=scaled(outline)
+		frame.queue_redraw()
+	if ping.visible:
+		ping.part=fposmod(time*.9,1.) if moving() else .2
+		ping.queue_redraw()
+
+func _gui_input(e):
+	accept_event()
+	if e is InputEventMouseMotion:
+		if dragging: hud.map_look(world(e.position))
+		elif inside(e.position): point_at("map")
+		else: point_at("")
+	elif e is InputEventMouseButton:
+		if e.button_index==MOUSE_BUTTON_LEFT:
+			if not e.pressed: dragging=false
+			elif inside(e.position):
+				if hud.map_order(world(e.position),e.shift_pressed): return
+				dragging=true
+				hud.map_look(world(e.position))
+		elif e.button_index==MOUSE_BUTTON_RIGHT and e.pressed and inside(e.position): hud.map_smart(world(e.position),e.shift_pressed)
+
+func point_at(id:String):
+	if id==hot: return
+	hot=id
+	hud.tip(self,{"rect":Rect2(Vector2.ZERO,units),"title":"Карта","key":"","reason":"","off":false,"more":"Клик — камера, правый клик — приказ"} if id else null)
