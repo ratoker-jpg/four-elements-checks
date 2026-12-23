@@ -1,0 +1,163 @@
+{
+  "control": {
+    "seed": 426,
+    "minerals": 150,
+    "factions": ["cyan", "green", "yellow", "purple"],
+    "ink": {"cyan": "00e1ef", "green": "56e557", "yellow": "ffbf16", "purple": "bc63ff"},
+    "sides": [
+      {"faction": "green", "hq": 1},
+      {"faction": "purple", "hq": 3, "stance": "hold"}
+    ],
+    "player": 0,
+    "start": {
+      "builders": 1,
+      "harvesters": 2,
+      "tanks": [["wasp", "smoky", 0, 0]]
+    },
+    "sandbox": {
+      "armies": [
+        {"at": [-58, -52], "face": [0.6, 0.8]},
+        {"at": [6, 8], "face": [-0.6, -0.8]}
+      ],
+      "tanks": [
+        ["wasp", "smoky", 1, 1], ["wasp", "smoky", 1, 1], ["wasp", "twins", 1, 1], ["wasp", "flamethrower", 1, 1],
+        ["hunter", "railgun", 1, 1], ["hunter", "railgun", 1, 1], ["hunter", "ricochet", 1, 1], ["viking", "isida", 1, 1],
+        ["viking", "freeze", 1, 1], ["titan", "thunder", 1, 1], ["mammoth", "vulcan", 1, 1], ["dictator", "shotgun", 1, 1]
+      ]
+    },
+    "out": {"blow_up": true, "seconds": 3.5, "each": true},
+    "hq": {"hp": 3000, "half": 6.0, "height": 8.0},
+    "worker": {"hp": {"builder": 140, "harvester": 200}, "mass": {"builder": 1850, "harvester": 2800}},
+    "move": {
+      "arrive": 1.0,
+      "single_arrive": 0.7,
+      "gap_side": 1.3,
+      "gap_long": 1.2,
+      "columns": 1.3,
+      "slack_near": 7.0,
+      "slack_time": 4.0,
+      "give_way": 1.5,
+      "lag": 8.0,
+      "queue": 16
+    },
+    "stance": {
+      "idle_leash": 7.0,
+      "idle_return": 3.0,
+      "hold_play": 0.4,
+      "engage_reach": 1.15,
+      "calm": 1.2,
+      "chase_stop": 0.6,
+      "lost_time": 0.5
+    },
+    "alerts": {"gap": 8.0, "near": 30.0, "life": 20.0},
+    "select": {"margin": 10.0, "drag": 7.0, "double_ms": 350},
+    "camera": {
+      "size": 34.0,
+      "min_size": 14.0,
+      "max_size": 62.0,
+      "zoom_step": 0.87,
+      "edge": 8.0,
+      "speed": 1.0,
+      "smooth": 14.0
+    }
+  },
+  "day": {
+    "mode": "cycle", "length": {"dawn": 60, "day": 300, "dusk": 60, "night": 180}, "start": 25, "ramp": 0.33,
+    "sight": {"night": 0.65, "dusk": 0.85, "day": 1.0}, "least_cells": 3,
+    "flash": {"time": 1.5, "every": 0.5, "radius": 2.5, "heat": 0.05}, "warning": 20
+  },
+  "water": {"speed": 0.8, "fade": 0.3, "cold": 1.25, "cool": 1.5, "route": 1.25, "land_dearest": 1.2},
+  "road": {"on": true, "speed": 1.2},
+  "trees": {"on": true, "hp": 150, "dead": 0.4, "blast": 0.25, "ram": ["titan", "mammoth", "dictator"], "pace": 0.5, "touch": 1.0, "slow": 0.8,
+    "regrow": 300, "grow": 14},
+  "height": {"on": true, "down": 1.15, "up": 0.85},
+  "builder": {"on": true, "max": 3, "respawn": 20, "off_floor": 0.5, "fade": 40},
+  "build_zone": {"on": true, "floor_margin": 2, "near_builder": 8, "search": 6},
+  "demolish": {"on": true, "share": 0.5, "hold": 1.0},
+  "drones": {"on": true, "count": 2, "repair": 0.01, "radius": 8, "calm": 6, "hq_repair": 0.01, "hq_calm": 6, "hp": 60, "respawn": 40, "speed": 9, "lift": 2.6,
+    "guns": ["flamethrower", "freeze", "isida", "twins", "shotgun"]},
+  "traits": {
+    "on": true,
+    "cyan": {"own_speed": 1.1, "water_speed": 0.95,
+      "about": {"style": "манёвр", "plus": "на своей земле танки быстрее на 10 %, вода почти не замедляет"}},
+    "green": {"spread": 1.1,
+      "about": {"style": "земля", "plus": "своя земля расползается на 10 % быстрее"}},
+    "yellow": {"minerals": 25, "reactor_heat": 0.5,
+      "about": {"style": "экономика", "plus": "на 25 минералов больше на старте"}},
+    "purple": {"gift": ["wasp", "smoky"], "righting": 1.25,
+      "about": {"style": "натиск", "plus": "Васп + Смоки с первым заводом; танки встают после переворота на 25 % быстрее"}}
+  },
+  "turret": {"on": true, "light": ["wasp","hornet","hunter"], "max": 4, "damage": [22, 30], "reload": 1.8, "range": 22, "turn": 2.2,
+    "upgrade": {"minerals": 45, "time": 10, "range": 26}},
+  "radar": {"on": true, "ring": 135, "every": 3, "keep": 4, "quiet": 20},
+  "outpost": {"on": true, "rate": 0.5},
+  "tech": {
+    "on": true,
+    "queue": 3,
+    "open": {"on": true, "start": ["wasp", "hornet", "smoky", "railgun"],
+      "2": {"elements": 8, "minerals": 0, "time": 15}, "3": {"elements": 14, "minerals": 0, "time": 25}},
+    "mod": {"on": true, "extra": 0.10,
+      "1": {"tier": 2, "elements": 20, "minerals": 80, "time": 40}, "2": {"tier": 3, "elements": 40, "minerals": 150, "time": 60}},
+    "pace": {"on": true, "speed": [0.7, 1.0, 1.2], "energy": [0.5, 1.0, 1.5]},
+    "perk": {"on": true, "tier": 2, "need": 600, "heal_counts": true, "elements": 40, "minerals": 0, "time": 50,
+      "smoky": {"smoky_crit": {}, "smoky_reload": {"reload": -0.3}},
+      "railgun": {"railgun_quick": {"charge": -0.4}, "railgun_whole": {"damage": 0.25}},
+      "isida": {"isida_revive": {"hp": 0.4}, "isida_vampire": {"heal": 0.8}},
+      "wasp": {"wasp_steady": {"shake": -0.2}, "wasp_eye": {"sight": 0.4}},
+      "viking": {"viking_ram": {"damage": 35}, "viking_close": {"armour": 0.3}},
+      "titan": {"titan_cover": {"share": 0.3}, "titan_return": {"share": 0.15}},
+      "crit": {"share": 1.0, "fades": true},
+      "ram": {"from": 2.5, "speed": 7, "pause": 6, "push": 0.7, "high": 0.9, "tip_from": 5, "tip_mass": 1.25, "tip_time": 0.2, "near": 5, "far": 14, "long": 3, "least_hp": 0.35},
+      "close": {"near": 5, "far": 16},
+      "cover": {"radius": 9, "felt": 0.5},
+      "revive": {"radius": 16, "time": 4.6, "pause": 40}},
+    "pair": {"on": true, "tier": 2, "elements": 20, "minerals": 0, "time": 40, "refit": {"minerals": 50, "time": 20}, "cycles": 2,
+      "separator": {"separator_elements": {"elements": 3, "minerals": 14}, "separator_minerals": {"elements": 1, "minerals": 26}},
+      "factory": {"factory_belt": {"time": -0.15}, "factory_temper": {"xp": 100}},
+      "turret": {"turret_light": {"damage": 0.35}, "turret_heavy": {"damage": 0.35}},
+      "radar": {"radar_far": {"ring": 0.25}, "radar_count": {}},
+      "outpost": {"outpost_fast": {"cells": 7, "speed": 2}, "outpost_plot": {"cells": 5}}}
+  },
+  "economy": {
+    "build_tool": "portal",
+    "energy": {"hq": 20, "plant": 20, "cap": [65, 110, 180], "separator": 8, "factory": 8, "laboratory": 4, "turret": 2, "radar": 2, "outpost": 0, "worker": 1,
+      "hull": {"wasp": 2, "hornet": 2, "hunter": 3, "viking": 3, "dictator": 3, "titan": 4, "mammoth": 4}},
+    "tier": {
+      "hull": {"wasp": 1, "hornet": 1, "hunter": 2, "viking": 2, "dictator": 2, "titan": 3, "mammoth": 3},
+      "gun": {"smoky": 1, "railgun": 1, "flamethrower": 2, "freeze": 2, "isida": 2, "twins": 2, "ricochet": 3, "thunder": 3, "shotgun": 3, "vulcan": 3},
+      "building": {"laboratory": 2, "turret": 2, "radar": 2, "outpost": 2},
+      "research": {"2": {"elements": 15, "minerals": 100, "time": 45}, "3": {"elements": 40, "minerals": 250, "time": 75}}
+    },
+    "price": {"separator": 40, "powerplant": 35, "factory": 50, "laboratory": 80, "turret": 45, "radar": 60, "outpost": 50, "harvester": 30, "builder": 30, "hq": 200,
+      "hull": {"wasp": 6, "hornet": 7, "hunter": 9, "viking": 10, "dictator": 10, "titan": 13, "mammoth": 14},
+      "gun": {"smoky": 5, "railgun": 8, "flamethrower": 6, "freeze": 5, "thunder": 8, "isida": 6, "twins": 6, "ricochet": 7, "shotgun": 7, "vulcan": 7}},
+    "time": {"separator": 22, "powerplant": 22, "factory": 30, "laboratory": 30, "turret": 18, "radar": 20, "outpost": 20, "harvester": 8, "builder": 8, "tank": 7, "hq": 60},
+    "hp": {"separator": 900, "powerplant": 800, "factory": 1200, "laboratory": 800, "turret": 260, "radar": 700, "outpost": 900},
+    "size": {"hq": [6.0, 8.0], "separator": [4.0, 5.0], "powerplant": [4.0, 6.0], "factory": [4.0, 4.5], "laboratory": [4.0, 7.5], "turret": [2.0, 2.6], "radar": [2.0, 5.5], "outpost": [4.0, 4.8]},
+    "cargo": 80, "scoops": 3, "scoop_time": 3.5, "dump_time": 3.0, "hand_rate": 0.5,
+    "cycle": {"raw": 15, "minerals": 10, "elements": 1, "time": 6},
+    "stock": {"tiny": 240, "small": 600, "medium": 1600, "large": 4000, "huge": 10000},
+    "slots": {"tiny": 1, "small": 2, "medium": 2, "large": 3, "huge": 4, "endless": 5},
+    "endless_factor": 2,
+    "queue": 5,
+    "refund_started": 0.75,
+    "rescue": {"on": true, "time": 30},
+    "flee_calm": 6.0,
+    "brave": 12.0,
+    "xp": {"steps": [250, 600, 1200, 2000, 3000, 4200], "worker": 2.0, "building": 0.5}
+  },
+  "objects": {
+    "on": true,
+    "capture": 12, "pause": 180, "radius": 9, "clear": 18,
+    "buffs": {
+      "klad":     {"title": "Клад", "about": "120 минералов сразу на склад", "give": "minerals", "amount": 120},
+      "zhila":    {"title": "Жила", "about": "25 элементов сразу", "give": "elements", "amount": 25},
+      "opyt":     {"title": "Опыт", "about": "трём танкам по 200 опыта", "give": "xp", "tanks": 3, "amount": 200},
+      "hospital": {"title": "Полевой госпиталь", "about": "все свои танки чинятся разом", "give": "repair"},
+      "assembly": {"title": "Ударный конвейер", "about": "танки и рабочие собираются быстрее", "effect": "production", "mult": 2.0, "time": 60},
+      "mining":   {"title": "Ударная добыча", "about": "сборщики копают и разгружаются быстрее", "effect": "mining", "mult": 2.0, "time": 60},
+      "fury":     {"title": "Ярость", "about": "танки наносят на 25 % больше урона", "effect": "damage", "mult": 1.25, "time": 30},
+      "mark":     {"title": "Метка", "about": "танки врага получают на 25 % больше урона", "effect": "exposed", "mult": 1.25, "time": 45, "enemy": true}
+    }
+  }
+}

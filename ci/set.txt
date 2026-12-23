@@ -1,0 +1,1 @@
+bot:ways,bot:blockade.rift,bot:blockade.icering
