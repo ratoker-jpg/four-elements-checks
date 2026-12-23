@@ -1,0 +1,121 @@
+{
+ "lift": 3.0,
+ "shoulder": [
+  0.26,
+  -0.42,
+  0.1
+ ],
+ "links": [
+  0.62,
+  0.66
+ ],
+ "motors": [
+  [
+   -0.98,
+   0.3,
+   0
+  ],
+  [
+   0.98,
+   0.3,
+   0
+  ]
+ ],
+ "beacon": [
+  0,
+  0.35,
+  0
+ ],
+ "cells": [
+  0,
+  0
+ ],
+ "cell": 4.0,
+ "triangles": 1822,
+ "stages": [
+  "foundation",
+  "shell",
+  "equipment",
+  "housing",
+  "trim"
+ ],
+ "floor": false,
+ "parts": [
+  {
+   "name": "Body",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    3.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1544,
+   "dynamic": false
+  },
+  {
+   "name": "Beacon",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    3.35,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 50,
+   "dynamic": true
+  },
+  {
+   "name": "ArmA",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.26,
+    2.58,
+    0.1
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 128,
+   "dynamic": true
+  },
+  {
+   "name": "ArmB",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.26,
+    2.58,
+    0.72
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 100,
+   "dynamic": true
+  }
+ ]
+}
