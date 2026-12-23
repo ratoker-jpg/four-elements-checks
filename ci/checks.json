@@ -1,0 +1,288 @@
+{
+ "check_control": {
+  "script": "rts/tests/control_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_guard": {
+  "script": "rts/tests/guard_test.gd",
+  "parts": [
+   "corner,hold,bait,grab",
+   "hill",
+   "town"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_roles": {
+  "script": "auto/roles_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": [
+   "fly",
+   "map_duel"
+  ]
+ },
+ "check_dock": {
+  "script": "rts/tests/dock_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_economy": {
+  "script": "rts/tests/economy_test.gd",
+  "parts": [
+   "books,refusals,building,cancel,energy",
+   "tiers,factory,workers,guns,priority",
+   "levels,victory,deposits,endless,fire,keys"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_match": {
+  "script": "rts/tests/match_test.gd",
+  "parts": [
+   "match",
+   "income"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_modes": {
+  "script": "rts/tests/modes_test.gd",
+  "parts": [
+   "rules",
+   "orphan",
+   "game.duel.1x1",
+   "game.canyon.1x1.cyan",
+   "game.delta.1x1.yellow",
+   "game.four.1x2.purple",
+   "game.crater.ffa",
+   "game.pass.2x2.yellow"
+  ],
+  "limit": 3600,
+  "tail": []
+ },
+ "check_water": {
+  "script": "rts/tests/water_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_tech": {
+  "script": "rts/tests/tech_test.gd",
+  "parts": [
+   "lab,open,mod",
+   "pace,pairs",
+   "unlock,guns,hulls,revive,scout",
+   "repeat,bot"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_rules2": {
+  "script": "rts/tests/rules2_test.gd",
+  "parts": [
+   "vulcan,road",
+   "height,energy,levels,xp",
+   "builder,zone,demolish,drones",
+   "cyan,green,yellow,purple"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_sight_trees": {
+  "script": "rts/tests/shade_test.gd",
+  "parts": [
+   "rule,fight",
+   "bot,ambush,repeat"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_patch80": {
+  "script": "rts/tests/patch80_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_trees": {
+  "script": "rts/tests/woods_test.gd",
+  "parts": [
+   "fall,grow,site,bush",
+   "ram,shot,repeat"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_bot": {
+  "script": "rts/tests/bot_test.gd",
+  "parts": [
+   "fog,limits",
+   "styles,deadlocks",
+   "standing,novice",
+   "surrender,blockade",
+   "orphan,site"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_scout": {
+  "script": "rts/tests/scout_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_vision": {
+  "script": "rts/tests/vision_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_maps": {
+  "script": "rts/tests/maps_test.gd",
+  "parts": [
+   "duel",
+   "canyon",
+   "delta",
+   "four",
+   "crater",
+   "pass",
+   "change",
+   "seeds",
+   "random"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_gather": {
+  "script": "rts/tests/gather_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_random": {
+  "script": "rts/tests/random_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_relief": {
+  "script": "rts/tests/relief_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_perk_parts": {
+  "script": "rts/tests/perk_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_houses": {
+  "script": "rts/tests/house_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_day": {
+  "script": "rts/tests/day_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_objectives": {
+  "script": "rts/tests/objects_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_ui": {
+  "script": "rts/tests/ui_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_repeat": {
+  "script": "rts/tests/repeat_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_r98g": {
+  "script": "rts/tests/r98g.gd",
+  "parts": [
+   "x"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_walk": {
+  "script": "rts/tests/ui_walk.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_hangar": {
+  "script": "rts/tests/hangar_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_guns": {
+  "script": "auto/guns_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": [
+   "fly",
+   "map_duel"
+  ]
+ },
+ "check": {
+  "script": "auto/check.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ }
+}
