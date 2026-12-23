@@ -1,0 +1,1 @@
+bot,control,step3,tech,ui
