@@ -1,0 +1,51 @@
+{
+ "groups": {
+  "tier_2": 1,
+  "tier_3": 2,
+  "mast": 3,
+  "section_1": 4,
+  "section_2": 5,
+  "section_3": 6,
+  "section_4": 7
+ },
+ "lift": {
+  "first": 4,
+  "step": 1.22
+ },
+ "tall": 12.9,
+ "cells": [
+  0,
+  0
+ ],
+ "cell": 4.0,
+ "triangles": 2700,
+ "stages": [
+  "more",
+  "more",
+  "more",
+  "more",
+  "more"
+ ],
+ "floor": false,
+ "parts": [
+  {
+   "name": "More",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2700,
+   "dynamic": true
+  }
+ ]
+}
