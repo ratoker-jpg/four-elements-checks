@@ -1,0 +1,8 @@
+{
+ "tiny":    {"diameter": 2.0,  "stock": 60},
+ "small":   {"diameter": 3.5,  "stock": 150},
+ "medium":  {"diameter": 6.0,  "stock": 400},
+ "large":   {"diameter": 9.0,  "stock": 1000},
+ "huge":    {"diameter": 12.0, "stock": 2500},
+ "endless": {"diameter": 14.0, "stock": -1}
+}
