@@ -1,0 +1,1 @@
+win-fights:mammoth+hornet:5+10:20:ab:gives=mammoth_coffin.armour=0.15,mammoth_march.speed=0.15,hornet_dodge.armour=0.17
