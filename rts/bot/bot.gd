@@ -1,0 +1,225 @@
+extends RefCounted
+# The computer player of one side. A "part" of the match: step(dt). It acts only through sim.orders.issue, pays from
+# the same purse and knows what view.gd tells it. One module thinks per step, so no frame carries all of them.
+const View=preload("res://rts/bot/view.gd")
+const Base=preload("res://rts/bot/base.gd")
+const Army=preload("res://rts/bot/army.gd")
+const Study=preload("res://rts/bot/study.gd")
+const War=preload("res://rts/bot/war.gd")
+const Cover=preload("res://rts/bot/cover.gd")
+const STYLES=["rush","economy","tech"]
+const PHASES=["look","base","study","war","produce","upgrades"]
+var sim
+var team:int
+var level:String
+var cfg:Dictionary
+var book:Dictionary
+var rng=RandomNumberGenerator.new()
+var style=""
+var styles=[]            # [time, style]
+var view
+var base
+var army
+var cover                # hiding places in the woods
+var war
+var study
+var grow=0               # how much the waves have grown
+var wait=0.
+var phase=PHASES.size()
+var given=[]             # time of every order of the last minute
+var last=-99.
+var count=0
+var log=[]               # [time, order type, machines, point] when keep_log
+var keep_log=false
+var lapse_at=INF
+var lapse_end=0.
+var judged=0.
+var earned_=0.           # income at the last look, and when it last grew
+var fed=0.
+var hopeless=INF         # since when there is no way back
+var cost_total=0         # microseconds spent thinking
+var cost_peak=0
+var cost_steps=0
+var peaks={}             # module -> worst microseconds
+var issuing=0            # microseconds of this step spent inside the game carrying an order out
+var issue_total=0
+var issue_peak=0
+var own_peak=0           # thinking alone
+var over=[0,0]           # steps where thinking / carrying orders out took more than 4 ms
+var by_order={}          # order type -> [worst microseconds, machines then]
+
+# level "easy" or "medium"; style "" picks one by the seed.
+func _init(match_,team_:int,level_:="medium",seed_:=0,style_:=""):
+	sim=match_
+	team=team_
+	wait=team*.13            # several bots do not think in the same step
+	level=level_ if level_ in ["easy","medium"] else "medium"
+	book=JSON.parse_string(FileAccess.get_file_as_string("res://rts/bot/bot.json"))
+	cfg=book.levels[level]
+	rng.seed=hash([seed_,team,level])
+	choose_style(style_ if style_ in STYLES else STYLES[rng.randi()%STYLES.size()])
+	fed=sim.clock
+	view=View.new(sim,team)
+	base=Base.new(self)
+	army=Army.new(self)
+	war=War.new(self)
+	cover=Cover.new(self)
+	study=Study.new(self)
+	if cfg.lapse_every[1]>0: lapse_at=rng.randf_range(cfg.lapse_every[0],cfg.lapse_every[1])
+	# this side has a player now: its new machines no longer dig in at the gate
+	var side=sim.sides[team].duplicate()
+	side.erase("stance")
+	sim.sides=sim.sides.duplicate()
+	sim.sides[team]=side
+	# nor do the ones it starts with: left on "hold" the first tank of that seat stood at the gate for a minute and
+	# the two seats scouted, and then built, differently
+	sim.release(team)
+
+static func join(match_,team_:int,level_:String,seed_:=0,style_:=""):
+	var bot=load("res://rts/bot/bot.gd").new(match_,team_,level_,seed_,style_)
+	match_.parts.append(bot)
+	match_.works.deposits.bold[team_]=true
+	return bot
+
+func choose_style(name:String):
+	if name==style: return
+	style=name
+	styles.append([snappedf(sim.clock,.1),name])
+
+# ---------- the numbers of the plan ----------
+func plan(key:String):
+	var s=book.styles[style]
+	var tier:int=view.purse.tier
+	match key:
+		"harvesters": return int(mini(int(cfg.harvesters),int(s.harvesters)))
+		"separators":
+			var n=mini(int(cfg.separators),int(s.separators))
+			# raw piles up in the separators: one more
+			if cfg.smart and tier>=2 and view.done("separator").any(func(u): return u.job.store>400.): n=mini(int(cfg.separators),n+1)
+			return n
+		"factories": return int(mini(int(cfg.factories),int(s.late_factories if tier>=2 else s.factories)))
+		"wave": return int(mini(int(cfg.wave_max),(int(cfg.wave) if cfg.wave>0 else int(s.wave))+grow))
+		"first": return float(cfg.first) if cfg.first>0 else float(s.first)
+	return 0
+
+func tier_target()->int:
+	var s=book.styles[style]
+	var slow=1. if cfg.smart else 1.7
+	var t=1
+	if sim.clock>=float(s.t2)*slow: t=2
+	if sim.clock>=float(s.t3)*slow: t=3
+	return mini(t,int(cfg.tier))
+
+# The medium level answers what it has seen.
+func judge():
+	if not cfg.smart or sim.clock-judged<20.: return
+	judged=sim.clock
+	if sim.clock<90.: return
+	var mine=war.power(view.of("tank"))
+	var theirs=view.known_power()
+	var seen=view.foe_buildings()
+	var separators=seen.filter(func(b): return b.kind=="separator").size()
+	var factories=seen.filter(func(b): return b.kind=="factory").size()
+	var high=view.ghosts.values().any(func(g): return g.kind=="tank" and g.value>=17.)
+	if theirs>mine*1.35 and theirs>40.: choose_style("economy")          # outgunned: hold and grow
+	elif high and view.purse.tier<2: choose_style("tech")
+	elif war.scouted and theirs<mine*.4 and sim.clock<420.: choose_style("rush")
+	elif separators>=2 and factories<2 and sim.clock<360.: choose_style("rush")
+	elif factories>=2 and style=="rush": choose_style("tech")
+
+# ---------- giving up ----------
+# Nothing to rebuild with (no factory and no builder, or two minutes without income) and less than a fifth of the
+# strongest rival's army, for a minute on end. With an ally still in strength the side fights on.
+const DRY=120.
+const DOOMED=60.
+const SHARE=.2
+func broke()->bool:
+	if view.purse.income>earned_+.5:
+		earned_=view.purse.income
+		fed=sim.clock
+	return view.of("factory").is_empty() and view.of("builder").is_empty() or sim.clock-fed>DRY
+
+func give_up_check():
+	if not broke():
+		hopeless=INF
+		return
+	if not sim.outmatched(team,SHARE):
+		hopeless=INF
+		return
+	if hopeless==INF: hopeless=sim.clock
+	elif sim.clock-hopeless>=DOOMED: sim.surrender(team)
+
+# ---------- orders ----------
+func may()->bool:
+	while given and sim.clock-given[0]>60.: given.pop_front()
+	return given.size()<int(cfg.apm) and sim.clock-last>=float(cfg.gap)
+
+# queued: the shift-click that follows at once; it counts, but needs no pause of its own
+func order(units:Array,o:Dictionary,queued:=false)->Dictionary:
+	if not queued and not may(): return {"done":[],"reason":""}
+	last=sim.clock
+	given.append(sim.clock)
+	count+=1
+	if keep_log: log.append([snappedf(sim.clock,.01),o.type,units.size(),o.get("point",o.get("cell",o.get("what",""))),o.get("hull","")+o.get("gun","")])
+	var t=Time.get_ticks_usec()
+	var result=sim.orders.issue(team,units,o,queued)
+	var spent=Time.get_ticks_usec()-t
+	issuing+=spent
+	if spent>by_order.get(o.type,[0,0])[0]: by_order[o.type]=[spent,units.size()]
+	return result
+
+# ---------- time ----------
+func step(dt:float):
+	if sim.winner>=0 or sim.out(team): return
+	var started=Time.get_ticks_usec()
+	issuing=0
+	wait-=dt
+	if phase>=PHASES.size() and wait<=0.:
+		wait=float(cfg.think)
+		phase=0
+	if phase<PHASES.size():
+		var name=PHASES[phase]
+		var t=Time.get_ticks_usec()
+		think(name)
+		peaks[name]=maxi(peaks.get(name,0),Time.get_ticks_usec()-t)
+		phase+=1
+	else:
+		# between decisions: the search for a building place, a cell at a time
+		var t=Time.get_ticks_usec()
+		if cost_steps%4:
+			base.spots.work()
+			peaks["spots"]=maxi(peaks.get("spots",0),Time.get_ticks_usec()-t)
+		else:
+			cover.work()
+			peaks["cover"]=maxi(peaks.get("cover",0),Time.get_ticks_usec()-t)
+	var spent=Time.get_ticks_usec()-started
+	cost_total+=spent
+	cost_peak=maxi(cost_peak,spent)
+	issue_total+=issuing
+	issue_peak=maxi(issue_peak,issuing)
+	own_peak=maxi(own_peak,spent-issuing)
+	if spent-issuing>4000: over[0]+=1
+	if issuing>4000: over[1]+=1
+	cost_steps+=1
+
+# A lapse of attention: the household is forgotten for a while.
+func lapsing()->bool:
+	if sim.clock>=lapse_at:
+		lapse_end=sim.clock+rng.randf_range(cfg.lapse_long[0],cfg.lapse_long[1])
+		lapse_at=lapse_end+rng.randf_range(cfg.lapse_every[0],cfg.lapse_every[1])
+	return sim.clock<lapse_end
+
+func think(what:String):
+	if what=="look":
+		view.refresh()
+		judge()
+		give_up_check()
+		return
+	# something may have fallen since the look
+	view.seen=view.seen.filter(func(u): return u.alive)
+	match what:
+		"base": if not lapsing(): base.step()
+		"study": if not lapsing(): study.step()
+		"war": war.step()
+		"produce": if not lapsing(): army.produce()
+		"upgrades": army.upgrades()
