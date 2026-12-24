@@ -99,7 +99,9 @@ func take():
 		if p.was!=p.now or (p.tank and (p.gun_was!=p.gun_now or p.lean_was!=p.lean_now)): moving.append(p)
 
 # k: the share of the way to the present place.
-func pose(k:float):
+# shell: the same for the shells. They fly in the first piece of a step, so their way is known at once and they need not
+# be late with the machines: a late shell would go out metres before its target.
+func pose(k:float,shell:float):
 	if serial!=sim.ticks-int(sim.half_done): return
 	moved=true
 	for p:Pose in moving:
@@ -112,4 +114,4 @@ func pose(k:float):
 			t.visual.rotation=Vector3(lerpf(p.lean_was.x,p.lean_now.x,k),p.lean_now.y,lerp_angle(p.lean_was.z,p.lean_now.z,k))
 			t.visual.position.y=lerpf(p.high_was,p.high_now,k)
 	for s in sim.fight.shots:
-		if s.has("node") and s.has("was"): s.node.global_position=s.was.lerp(s.p,k)
+		if s.has("node") and s.has("was"): s.node.global_position=s.was.lerp(s.p,shell)

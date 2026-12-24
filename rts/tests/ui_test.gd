@@ -158,6 +158,9 @@ func test_pages():
 	ok("F10 -> pause",p.page=="pause")
 	press("surrender")
 	await wait()
+	ok("surrender is asked about first",p.page=="sure" and s.sim.paused and p.texts.any(func(t): return t[1].begins_with("Партия идёт")))
+	press("yes")
+	await wait()
 	ok("surrender -> defeat",p.page=="result" and not p.result.won)
 	press("restart")
 	await wait(4)
@@ -987,18 +990,21 @@ func test_sizes():
 		var bad=[]
 		var most=0.
 		var where=""
+		var whole=0.            # with the plates of the objects, which came later
 		for name in Mock.NAMES:
 			for words in [false,true]:
 				hud.show_labels(words)
 				await mock(Mock.make(name))
 				bad+=faults(name+("+Alt" if words else ""),size)
-				var part=covered(size)
+				whole=maxf(whole,covered(size))
+				var part=covered(size,[hud.places,hud.works])
 				if part>most:
 					most=part
 					where=name
 		hud.show_labels(false)
 		ok("%s: plates and words keep apart"%size,bad.is_empty(),"; ".join(bad.slice(0,8)))
 		ok("%s: at most 15 %% covered"%size,most<=.15,"%.1f %% in %s"%[most*100,where])
+		ok("%s: at most 16 %% with the objects"%size,whole<=.16,"%.1f %%"%[whole*100])
 		var p=shell.screens
 		p.result={"won":true,"text":"Штаб фиолетовых разрушен","time":1122.,"rows":[["Танков собрано",41,36],["Минералов добыто",12140,11720]],"history":{"time":[0.,500.,1122.],"income":[[0.,180.,1240.],[0.,90.,60.]],"army":[[1,9,24],[1,8,0]]},"best":{"hull":"dictator","gun":"flamethrower","hull_mod":3,"gun_mod":3,"xp":12140.,"alive":true}}
 		shell.options.last="победа, 18:42"
@@ -1059,10 +1065,10 @@ func words_of(pane,name:String)->Array:
 			if a[0].grow(-1.).intersects(pane.texts[j][0].grow(-1.)): out.append("%s: \"%s\" over \"%s\""%[name,a[1],pane.texts[j][1]])
 	return out
 
-func covered(size:Vector2i)->float:
+func covered(size:Vector2i,without:=[])->float:
 	var sum=0.
 	for p in hud.panes:
-		if not p.visible or p==hud.hint: continue
+		if not p.visible or p==hud.hint or p in without: continue
 		var o=p.outline
 		var twice=0.
 		for i in o.size(): twice+=o[i].cross(o[(i+1)%o.size()])

@@ -32,6 +32,11 @@ var actions=Actions.new()
 var lab=preload("res://rts/ui/lab.gd").new()       # the laboratory instead of the middle plate
 var pace=preload("res://rts/ui/pace.gd").new()
 var fit=preload("res://rts/ui/fit.gd").new()
+var goals=preload("res://rts/ui/goals.gd").new()    # three lines of the first match
+var guide=false                        # whether they are shown, set by shell.gd before start()
+const Objects=preload("res://rts/ui/objects.gd")
+var places=Objects.Places.new()        # the objects with buffs on the flanks
+var works=Objects.Works.new()          # the buffs that work now, ours and the enemies'
 var alarm=Bars.Chip.new()
 var warning=Bars.Chip.new()
 var message=Bars.Chip.new()
@@ -63,7 +68,7 @@ func start(the_session,view=null):
 	root.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	add_child(podium)
-	panes=[resources,corner,groups,minimap,card,actions,alarm,warning,message,mode]+dones+[care,lab,pace,fit,hint]
+	panes=[resources,corner,groups,minimap,card,actions,alarm,warning,message,mode]+dones+[care,goals,places,works,lab,pace,fit,hint]
 	for p in panes:
 		p.hud=self
 		p.visible=false
@@ -119,6 +124,8 @@ func arrange():
 	resources.put(Vector2(s.x-resources.units.x,MARGIN))
 	corner.put(Vector2(MARGIN,MARGIN))
 	care.put(Vector2(MARGIN,MARGIN+corner.units.y+8))
+	goals.put(Vector2(MARGIN,MARGIN+corner.units.y+8+(care.units.y+8 if care.visible else 0.)))
+	objects_place(s)
 	minimap.put(Vector2(MARGIN,s.y-minimap.units.y))
 	groups.put(Vector2(MARGIN,s.y-minimap.units.y-8-groups.units.y))
 	actions.put(s-actions.units)
@@ -144,6 +151,23 @@ func arrange():
 		y-=c.units.y
 		y=beside(c,Vector2(s.x*.5-c.units.x*.5,y))-6
 
+# The objects stand in the middle of the upper edge between the clock and the money; what works now hangs under them.
+func objects_place(s:Vector2):
+	var from=MARGIN+corner.units.x+8
+	var to=s.x-resources.units.x-8
+	var y=MARGIN
+	if places.visible:
+		var n:int=places.data.list.size()
+		var tight:bool=n>2 or n*places.CELL+6>to-from
+		if tight!=places.tight:
+			places.tight=tight
+			places.measure()
+			places.queue_redraw()
+		if places.units.x>to-from: y=MARGIN+resources.units.y+8
+		places.put(Vector2(clampf(s.x*.5-places.units.x*.5,from,maxf(from,(to if y==MARGIN else s.x)-places.units.x)),y))
+		y+=places.units.y+6
+	if works.visible: works.put(Vector2(clampf(places.home.x/k+places.units.x*.5-works.units.x*.5 if places.visible else s.x*.5-works.units.x*.5,from,maxf(from,s.x-works.units.x)),maxf(y,MARGIN+resources.units.y+8 if works.units.x>to-from else y)))
+
 # Puts a message where it belongs, or beyond the open hint when that lies there: above it, or below. Returns its top.
 func beside(p,at:Vector2,up:=true)->float:
 	if hint.visible and hint_of!=p:
@@ -163,6 +187,10 @@ func refresh():
 	corner.feed({"clock":Look.clock(state.clock),"day":hours()})
 	groups.feed(state.groups)
 	care.feed(state.care)
+	if guide and mock==null: goals.renew(session.sim,session.selection.team)
+	else: goals.feed(null)
+	places.feed({"list":state.objects.places})
+	works.feed({"list":state.objects.works})
 	minimap.queue_redraw()
 	card.feed(state.card)
 	lab.feed(state.lab)
@@ -185,6 +213,8 @@ func refresh():
 	var note={"icon":"alert","text":words,"tint":Look.ENERGY}
 	var where=session.ui.get("message_at") if words!=said and mock==null else null
 	if where is Vector2 and where.is_finite(): note.merge({"title":"Показать","act":func(_e): look(where)})
+	var sign_=state.objects.get("told","") if words else ""
+	if sign_: note.merge({"icon":"buff_"+sign_,"tall":46.,"tint":Look.own() if words.begins_with("Объект ваш") or words.begins_with("Союзник") else Objects.BAD},true)
 	message.feed(note if words else null)
 	mode.feed({"icon":{"attack_move":"attack","place":"build"}.get(state.mode,state.mode),"text":"Выбери, "+state.mode_text,"key":"Esc — отмена"} if state.mode and state.mode_text else null)
 	tell()
@@ -207,8 +237,7 @@ func hours():
 		"more":"Обзор как обычно" if eyes>=100 else "Обзор машин и зданий %d%% от дневного. Дальность пушек прежняя. Выстрел выдаёт стрелка"%eyes}
 
 func latest():
-	if state.alerts.is_empty() or state.clock-state.alerts[-1].time>8.: return null
-	return state.alerts[-1]
+	return Feed.UiState.chief(state.alerts,state.clock,Feed.UiState.TOLD)
 
 func deposit():
 	var works=session.sim.get("works")
@@ -263,6 +292,7 @@ func dots():
 		elif sim.visible_to(team,u): list.append([u.m.p,"unit",Look.coat(u.team)])
 	var last=latest() if state else null
 	minimap.renew(list,last.point if last else null)
+	minimap.show_objects(state.objects.places if state else [])
 
 # ---------- what the plates ask for ----------
 func send(id:String,queued:bool):
@@ -363,7 +393,7 @@ func tip(pane,zone):
 	# over the lower plates it stands above the whole plate and hides no buttons
 	if pane in [card,actions,lab,pace,fit]: y=pane.position.y/k-hint.units.y-8
 	var x=at.x+zone.rect.size.x*.5-hint.units.x*.5
-	if pane in [groups,care]:
+	if pane in [groups,care,goals]:
 		x=(pane.position.x+pane.units.x*k)/k+8
 		y=at.y
 	hint.put(Vector2(clampf(x,MARGIN,s.x-hint.units.x-MARGIN),clampf(y,MARGIN,s.y-hint.units.y-MARGIN)))

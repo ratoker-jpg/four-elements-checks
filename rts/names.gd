@@ -7,6 +7,11 @@ const WORKERS={"builder":"Строитель","harvester":"Сборщик"}
 const BUILDINGS={"hq":"Штаб","separator":"Сепаратор","powerplant":"Электростанция","factory":"Завод","laboratory":"Лаборатория"}
 # The same workers inside a sentence: who, whom (also "there is no"), many of them ("not more than three").
 const CASES={"builder":["строитель","строителя","строителей"],"harvester":["сборщик","сборщика","сборщиков"]}
+# What is under fire, in the words of the alarm. The headquarters is the match itself, then the other buildings, then the machines.
+const UNDER_FIRE={"hq":"Штаб под огнём","separator":"Ломают сепаратор","powerplant":"Ломают электростанцию","factory":"Ломают завод","laboratory":"Ломают лабораторию",
+	"turret":"Ломают турель","radar":"Ломают радар","outpost":"Ломают Форпост","workshop":"Ломают оружейный цех","market":"Ломают Торговый центр","reactor":"Ломают реактор","shield":"Ломают генератор щита"}
+static func alarm(kind:String)->String: return UNDER_FIRE.get(kind,"Нас атакуют")
+static func weight(text:String)->int: return 2 if text==UNDER_FIRE.hq else (1 if text in UNDER_FIRE.values() else 0)
 # "By what": the damage of all guns of a kind, the blows taken by all hulls of a kind.
 const BY={"smoky":"Смоки","railgun":"Рельсой","flamethrower":"Огнемётом","freeze":"Фризом","thunder":"Громом","isida":"Изидой","twins":"Твинсом","ricochet":"Рикошетом","shotgun":"Молотом","vulcan":"Вулканом",
 	"wasp":"Васпами","hornet":"Хорнетами","hunter":"Хантерами","viking":"Викингами","dictator":"Диктаторами","titan":"Титанами","mammoth":"Мамонтами"}

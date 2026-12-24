@@ -47,7 +47,7 @@ func _init(match_,selection_,controls_):
 
 # The last one of a trade is gone: without it the economy stands, so it is said.
 func last_worker(u):
-	if u.team!=selection.team or not u.kind in Names.WORKERS or sim.defeated(u.team): return
+	if u.team!=selection.team or not u.kind in Names.WORKERS or sim.out(u.team): return
 	if sim.units_of(u.team).any(func(v): return v!=u and v.kind==u.kind): return
 	message="Последний %s погиб"%Names.who(u.kind)
 	message_at=u.pos()
@@ -57,15 +57,23 @@ func last_worker(u):
 func on_alarm(team:int,p:Vector2,text:String):
 	if team!=selection.team: return
 	var cfg=sim.book.alerts
+	# the same place again is not news, unless something weightier is hit there
 	for a in alerts:
-		if sim.clock-a.time<cfg.gap and a.point.distance_to(p)<cfg.near: return
+		if sim.clock-a.time<cfg.gap and a.point.distance_to(p)<cfg.near and Names.weight(a.text)>=Names.weight(text): return
 	alerts.append({"point":p,"text":text,"time":sim.clock})
 	if alerts.size()>8: alerts.pop_front()
 	alert.emit(p,text)
 
+# The one to look at: the weightiest of those still told, else the last one.
+static func chief(list:Array,now:float,seconds:float):
+	var best=null
+	for a in list: if now-a.time<=seconds and (best==null or Names.weight(a.text)>=Names.weight(best.text)): best=a
+	return best
+const TOLD=8.                # seconds an alarm stays on the plate
 func last_alert():
-	if alerts.is_empty() or sim.clock-alerts[-1].time>sim.book.alerts.life: return null
-	return alerts[-1].point
+	var a=chief(alerts,sim.clock,TOLD)
+	if a==null: a=chief(alerts.slice(-1),sim.clock,sim.book.alerts.life)
+	return null if a==null else a.point
 
 func name_of(u)->String:
 	if u.c: return "%s M%d + %s M%d"%[HULLS[u.body.hull_type],u.body.hull_mod,GUNS[u.body.turret_type],u.body.turret_mod]
@@ -141,7 +149,7 @@ func commands()->Array:
 			if not sim.econ.price.has(type): continue
 			var need=int(sim.econ.tier.get("building",{}).get(type,1))
 			var reason="Нужен T%d"%need if need>purse.tier else purse.shortage(purse.price(type))
-			if reason=="": reason=purse.no_energy(purse.energy_of(type))
+			if reason=="": reason=purse.no_energy(purse.energy_of(type),works.build.credit(selection.mine()))
 			out.append(button("build_"+type,"",reason,purse.price(type)))
 		if controls.mode=="place": out.append(button("rotate"))
 		out.append(button("cancel"))
@@ -191,6 +199,13 @@ func commands()->Array:
 		out[-1].done=clampf(controls.demolishing/hold,0.,1.)
 	return out
 
+# Out while the ally fights on: nothing else to say, so that stays on the screen.
+func words()->String:
+	if sim.clock<message_time: return message
+	if not sim.out(selection.team) or sim.defeated(selection.team): return ""
+	message_at=Vector2.INF
+	return sim.ALONE
+
 func refresh():
 	var groups=[]
 	for n in 10:
@@ -209,7 +224,7 @@ func refresh():
 		"clock":sim.clock,"winner":sim.winner,"defeated":sim.defeated(team),"paused":controls.paused,
 		"tech":studies(),
 		"summary":sim.works.summary(team) if sim.winner>=0 or sim.defeated(team) else "",
-		"message":message if sim.clock<message_time else "",
+		"message":words(),
 	}
 	changed.emit(state)
 

@@ -1,5 +1,7 @@
 extends "res://rts/tests/day_scene.gd"
 # Pictures of brief 65, trees hide what is behind them: auto/run.ps1 tree_sight shots|film
+#   hidden       trees and a bush fall, grow and are crushed out of sight: the picture waits, PASS/BAD, shots/hidden_*.png
+#   place        the ghost of a building over a busy place, frame after frame -> shots/place.png
 #   gate [name]  a tank in the gate of an enemy factory out of sight -> shots/gate_<name>.png
 #   shots  -> RTS_RUN_DIR/shots/sight_*.png    film -> RTS_RUN_DIR/tree_sight.avi, 30 a second
 var c:Vector2
@@ -29,6 +31,12 @@ func go():
 	var field=sim.field
 	# the country is known already: only what is hidden now is dim
 	for e in sim.vision.sides: e.explored.fill(-1)
+	if args.size()>0 and args[0]=="hidden":
+		await hidden_()
+		return
+	if args.size()>0 and args[0]=="place":
+		await place_()
+		return
 	if args.size()>0 and args[0]=="gate":
 		await gate(args[1] if args.size()>1 else "")
 		return
@@ -143,3 +151,90 @@ func gate(title:String):
 	print("T in the gate ",f.job.mover!=null," shown ",f.job.tank.visible if f.job.mover!=null else null," lit ",sim.vision.lit(0,f.job.mover.p) if f.job.mover!=null else -1)
 	await shot("gate_"+title)
 	quit()
+
+# The pointer drives over the headquarters with a factory in hand: what the search takes of a frame, does the ghost jump.
+func place_():
+	rich(0,5000.,500.)
+	for type in ["powerplant","separator"]: put(0,type,cell(type))
+	look(hq().at,46.)
+	await frames(60)
+	s.selection.set_units([sim.spawn_worker(0,"builder",hq().at+hq().get_meta("front")*12.,Vector2.DOWN)])
+	s.controls.place_type="factory"
+	s.controls.set_mode("place")
+	var moves=[]
+	var ms=[]
+	for i in 240:
+		var p:Vector2=hq().at+right*lerpf(-14.,14.,i/240.)
+		s.controls.mouse=s.cam.project(world.place(p))
+		await process_frame
+		var q=s.controls.siting
+		if q==null: continue
+		ms.append(q.longest)
+		q.longest=0
+		var g=q.shown
+		if g and (moves.is_empty() or moves[-1][1]!=g.cell): moves.append([i,g.cell,g.reason])
+		if i==120: await shot("place")
+	ms.sort()
+	print("T ghost moved ",moves.size()," times over 28 m: ",moves)
+	print("T share of the search in a frame, ms: 99%% %.2f longest %.2f"%[ms[int(ms.size()*.99)]/1000.,ms[-1]/1000.])
+	quit()
+
+func hidden_():
+	var w=sim.woods
+	right=Vector2(cos(deg_to_rad(world.YAW)),-sin(deg_to_rad(world.YAW)))
+	down=Vector2(-right.y,right.x)
+	c=grove()
+	look(c,30.)
+	var u=tank(0,["wasp","smoky",0,0],at(-10.,3.),right)
+	await frames(40)
+	var trees_=range(w.list.size()).filter(func(i): return w.list[i].kind<w.DRY and w.list[i].at.distance_to(c)<7.)
+	var bushes_=range(w.bushes.size()).filter(func(i): return w.bushes[i].at.distance_to(c)<9.)
+	var drawn=func(i):
+		var q=world.map.trees[i]
+		return w.view.batch(q).get_instance_transform(q[4]).basis.x.length()>.1
+	var bush=func(i):
+		var q=world.map.bushes[i]
+		return w.view.batch(q).get_instance_transform(q[4]).basis.x.length()>.1
+	# he leaves, then the wood falls
+	var home=sim.field.settle(hq().at+hq().get_meta("front")*14.,2.)
+	u.m.p=home
+	sim.fleet.place(u.m)
+	sim.drill.start(u,{"type":"hold"})      # it holds the new place
+	await frames(60)
+	await shot("hidden_1_before")
+	for i in trees_: w.fell(i,right)
+	for i in bushes_: w.press(i,right)
+	await frames(80)
+	ok("felled out of sight the trees stand on the screen",trees_.all(func(i): return drawn.call(i) and not w.stands(i)) and w.view.moving.is_empty() and w.view.stump_of.is_empty(),"%d trees"%trees_.size())
+	ok("so do the crushed bushes",bushes_.all(func(i): return bush.call(i)),"%d"%bushes_.size())
+	ok("the rules know the truth",trees_.all(func(i): return sim.field.space(w.list[i].at)>.8))
+	await shot("hidden_2_felled_unseen")
+	u.m.p=sim.field.settle(at(-10.,3.),1.8)
+	sim.fleet.place(u.m)
+	sim.drill.start(u,{"type":"hold"})      # it holds the new place
+	await frames(60)
+	ok("seen again they are gone, stumps are left",trees_.all(func(i): return not seen_(i) or not drawn.call(i)) and w.view.stump_of.size()>0,"%d stumps"%w.view.stump_of.size())
+	await shot("hidden_3_seen")
+	# they grow while nobody looks
+	u.m.p=home
+	sim.fleet.place(u.m)
+	sim.drill.start(u,{"type":"hold"})      # it holds the new place
+	await frames(40)
+	var known=trees_.filter(func(i): return not drawn.call(i))
+	for i in trees_: w.list[i].back=sim.clock+1.
+	for i in 1500:
+		await process_frame
+		if trees_.all(func(j): return w.stands(j)): break
+	await frames(30)
+	ok("grown out of sight they are not on the screen yet",known.size()>0 and known.all(func(i): return w.stands(i) and not drawn.call(i)))
+	u.m.p=sim.field.settle(at(-10.,3.),1.8)
+	sim.fleet.place(u.m)
+	sim.drill.start(u,{"type":"hold"})      # it holds the new place
+	await frames(60)
+	ok("seen they stand",known.all(func(i): return not seen_(i) or drawn.call(i)) and known.any(func(i): return drawn.call(i)))
+	await shot("hidden_4_grown")
+	w.finish()
+	ok("the next match has every tree in its place",trees_.all(func(i): return drawn.call(i)))
+	print("END PASS ",passed," BAD ",failed)
+	quit()
+func seen_(i:int)->bool: return sim.vision.lit(0,sim.woods.list[i].at)>0

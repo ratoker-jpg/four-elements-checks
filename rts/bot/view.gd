@@ -24,7 +24,7 @@ func refresh():
 	for u in sim.units_of(team):
 		if not own.has(u.kind): own[u.kind]=[]
 		own[u.kind].append(u)
-	seen=sim.units.values().filter(func(u): return u.alive and sim.hostile(team,u.team) and not sim.defeated(u.team) and sim.visible_to(team,u))
+	seen=sim.units.values().filter(func(u): return u.alive and sim.hostile(team,u.team) and not sim.out(u.team) and sim.visible_to(team,u))
 	friends=sim.units.values().filter(func(u): return u.alive and u.team!=team and not sim.hostile(team,u.team) and (u.building() or u.kind=="harvester") and sim.visible_to(team,u))
 	var here={}
 	for u in seen:
@@ -34,7 +34,7 @@ func refresh():
 		if here.has(id): continue
 		var g=ghosts[id]
 		# the place is in sight and it is not there; or the news is old
-		if now()-g.time>FORGET or sim.defeated(g.team) or (sim.vision!=null and sim.vision.sees(team,g.pos)): ghosts.erase(id)
+		if now()-g.time>FORGET or sim.out(g.team) or (sim.vision!=null and sim.vision.sees(team,g.pos)): ghosts.erase(id)
 
 func of(kind:String)->Array: return own.get(kind,[]).filter(func(u): return u.alive)
 func done(kind:String)->Array: return of(kind).filter(func(u): return u.progress>=1.)
@@ -73,7 +73,7 @@ func foe_buildings()->Array:
 	var memory=sim.vision.remembered(team)
 	for id in memory:
 		var b=memory[id]
-		if sim.hostile(team,b.team) and not sim.defeated(b.team): out.append({"team":b.team,"pos":b.pos,"kind":b.info.kind})
+		if sim.hostile(team,b.team) and not sim.out(b.team): out.append({"team":b.team,"pos":b.pos,"kind":b.info.kind})
 	return out
 
 # The places the sides started from are marked on the map for everybody.

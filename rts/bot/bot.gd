@@ -170,8 +170,7 @@ func order(units:Array,o:Dictionary,queued:=false)->Dictionary:
 
 # ---------- time ----------
 func step(dt:float):
-	# a side whose headquarters fell plays on with what it has while an ally holds out
-	if sim.winner>=0 or sim.defeated(team): return
+	if sim.winner>=0 or sim.out(team): return
 	var started=Time.get_ticks_usec()
 	issuing=0
 	wait-=dt

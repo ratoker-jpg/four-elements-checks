@@ -123,7 +123,8 @@ func tick(dt:float):
 		order({"type":"demolish"},false)
 var siting               # where the ghost stands, rts/siting.gd
 var clicked=[]           # a click made while the place was still being looked for: [where, with shift]
-# Where the ghost stands and what the ground says about it: {cell, yaw, reason}.
+# Where the ghost stands and what the ground says about it: {cell, yaw, reason}; with "waiting" the answer is still
+# being looked for and it only shows where the pointer is.
 func ghost(at:Vector2)->Dictionary:
 	if clicked: at=clicked[0]        # a click waits for its answer: until then the pointer is where it was made
 	var p=ground_at(at)
@@ -132,8 +133,9 @@ func ghost(at:Vector2)->Dictionary:
 	var build=sim.works.build
 	# looking round is not free: it goes on a little every frame (siting.gd), meanwhile the ghost stays where it was
 	var got:Dictionary=siting.ask(team,place_type,build.cell_of(p),turned)
+	if siting.waiting(): return {"cell":build.cell_of(p),"yaw":turned if turned>=0. else 0.,"reason":"","waiting":true}
 	if got.is_empty(): return {}
-	return {"cell":got.cell,"yaw":got.yaw,"reason":got.reason if got.reason!="" else build.unpaid(team,place_type)}
+	return {"cell":got.cell,"yaw":got.yaw,"reason":got.reason if got.reason!="" else build.unpaid(team,place_type,build.credit(selection.mine()))}
 
 # Once a frame, before the ghost is drawn.
 func look_round():
@@ -152,6 +154,7 @@ func place(at:Vector2,queued:bool):
 		note.emit(r.reason)
 		return
 	ordered.emit(sim.works.build.centre(g.cell),"move")
+	if sim.works.build.plans.any(func(p): return p.cell==g.cell and p.team==team and p.has("waits")): note.emit("Сначала станция, потом эта стройка")
 	siting.asked=[]              # that place is taken now
 	if not queued: set_mode("")
 

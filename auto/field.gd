@@ -54,56 +54,94 @@ func recall(stamp)->bool:
 	return true
 
 func bake(plots,stamp):
-	var n=gx*gz
-	var fast=PackedFloat32Array()
-	var plain=PackedByteArray()
-	var foot=PackedByteArray()
-	for a in [fast,plain,foot,room,bare,cover]: a.resize(n)
 	var hi:PackedFloat32Array=map.hi
 	var slope:PackedFloat32Array=map.slope_f
 	var solid:PackedByteArray=map.solid
-	for k in n:
-		var p=Vector2(ox+(k%gx)*.5,oz+(k/gx)*.5)
-		fast[k]=map.height_at(p)
-		foot[k]=map.FOOT.find(map.footing(p))
-	for k in n:
-		var x=k%gx
-		var z=k/gx
-		var p=Vector2(ox+x*.5,oz+z*.5)
-		var kind=solid[k]
-		cover[k]=maxf(fast[k],LandMap.WATER)+(5. if kind==3 else (1.8 if kind in [1,4] else 0.))
-		var shut=not map.open_at(p) or x<5 or z<5 or x>gx-6 or z>gz-6
-		for plot in plots:
-			if maxf(absf(p.x-plot.x),absf(p.y-plot.y))<4.6: shut=true
-		var wooded=shut
-		if kind==2 and shut and x>=5 and z>=5 and x<=gx-6 and z<=gz-6:
-			solid[k]=0
-			wooded=not map.open_at(p)
-			solid[k]=2
+	var got=share(func(from:int,to:int):
+		var fast_=PackedFloat32Array()
+		var foot_=PackedByteArray()
+		fast_.resize(to-from)
+		foot_.resize(to-from)
+		for k in range(from,to):
+			var p=Vector2(ox+(k%gx)*.5,oz+(k/gx)*.5)
+			fast_[k-from]=map.height_at(p)
+			foot_[k-from]=map.FOOT.find(map.footing(p))
+		return [fast_,foot_])
+	var fast:PackedFloat32Array=got[0]
+	var foot:PackedByteArray=got[1]
+	got=share(func(from:int,to:int):
+		var room_=PackedFloat32Array()
+		var bare_=PackedFloat32Array()
+		var cover_=PackedFloat32Array()
+		var plain_=PackedByteArray()
+		for a in [room_,bare_,cover_,plain_]: a.resize(to-from)
+		for k in range(from,to):
+			var i=k-from
+			var x=k%gx
+			var z=k/gx
+			var p=Vector2(ox+x*.5,oz+z*.5)
+			var kind=solid[k]
+			cover_[i]=maxf(fast[k],LandMap.WATER)+(5. if kind==3 else (1.8 if kind in [1,4] else 0.))
+			var shut=not map.open_at(p) or x<5 or z<5 or x>gx-6 or z>gz-6
 			for plot in plots:
-				if maxf(absf(p.x-plot.x),absf(p.y-plot.y))<4.6: wooded=true
-		if x==0 or z==0 or x==gx-1 or z==gz-1:
-			room[k]=0.
-			bare[k]=0.
-			continue
-		for d in [1,-1,gx,-gx]:
-			var steep=absf(fast[k+d]-fast[k])>.5
-			shut=shut or steep
-			wooded=wooded or steep
-		room[k]=0. if shut else 1e6
-		bare[k]=0. if wooded else 1e6
-		var mixed=false
-		for d in [1,gx,gx+1]:
-			if (hi[k]>0.)!=(hi[k+d]>0.) or (slope[k]>0.)!=(slope[k+d]>0.): mixed=true
-		if not mixed: mixed=map.bridge_at(p+Vector2(.25,.25),1.)!=null
-		if not mixed: plain[k]=2 if foot[k]==foot[k+1] and foot[k]==foot[k+gx] and foot[k]==foot[k+gx+1] else 1
-	sweep(room)
-	sweep(bare)
+				if maxf(absf(p.x-plot.x),absf(p.y-plot.y))<4.6: shut=true
+			var wooded=shut
+			if kind==2 and shut and x>=5 and z>=5 and x<=gx-6 and z<=gz-6:
+				wooded=not open_without_tree(p)
+				for plot in plots:
+					if maxf(absf(p.x-plot.x),absf(p.y-plot.y))<4.6: wooded=true
+			if x==0 or z==0 or x==gx-1 or z==gz-1: continue
+			for d in [1,-1,gx,-gx]:
+				var steep=absf(fast[k+d]-fast[k])>.5
+				shut=shut or steep
+				wooded=wooded or steep
+			room_[i]=0. if shut else 1e6
+			bare_[i]=0. if wooded else 1e6
+			var mixed=false
+			for d in [1,gx,gx+1]:
+				if (hi[k]>0.)!=(hi[k+d]>0.) or (slope[k]>0.)!=(slope[k+d]>0.): mixed=true
+			if not mixed: mixed=map.bridge_at(p+Vector2(.25,.25),1.)!=null
+			if not mixed: plain_[i]=2 if foot[k]==foot[k+1] and foot[k]==foot[k+gx] and foot[k]==foot[k+gx+1] else 1
+		return [room_,bare_,cover_,plain_])
+	room=got[0]
+	bare=got[1]
+	cover=got[2]
+	var plain:PackedByteArray=got[3]
+	# two fields that know nothing of each other
+	var both=[room,bare]
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i): sweep(both[i]),2,-1,true))
+	room=both[0]
+	bare=both[1]
 	map.plain=plain
 	map.ground_kind=foot
 	map.fast=fast
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://cache"))
 	preload("res://main.gd").store(file,{"stamp":stamp,"room":room,"bare":bare,"cover":cover,"plain":plain,"foot":foot,"fast":fast})
+
+# The nodes are shared out between the threads by whole rows; work(from,to) returns the new pieces of the arrays and only
+# reads what is common (as share() of land_map.gd: the same result to the last bit).
+func share(work:Callable)->Array:
+	var bands=mini(gz,OS.get_processor_count()*3)
+	var got=[]
+	got.resize(bands)
+	var lock=Mutex.new()
+	var one=func(i:int):
+		var piece=work.call(gz*i/bands*gx,gz*(i+1)/bands*gx)
+		lock.lock()
+		got[i]=piece
+		lock.unlock()
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(one,bands,-1,true))
+	var out=got[0]
+	for k in out.size():
+		var whole=out[k]
+		for i in range(1,bands): whole.append_array(got[i][k])
+		out[k]=whole
+	return out
+# map.open_at() as it would be with the tree gone.
+func open_without_tree(p:Vector2)->bool:
+	if map.bridge_at(p): return true
+	if map.bridge_at(p,.6): return false
+	return map.sample(map.wet,p)>.8 or map.ford_at(p)!=null or map.sample(map.hi,p)>0. or map.sample(map.slope_f,p)>0.
 
 # Two sweeps of nearest obstacle points give distances good to a few centimetres.
 func sweep(room:PackedFloat32Array):

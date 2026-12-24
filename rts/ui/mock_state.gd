@@ -53,9 +53,21 @@ static func parts(used:int,supply:int)->Dictionary:
 	var ordered=mini(used-houses-workers,3)
 	return {"buildings":[houses,"завод 8, сепаратор 8 × 2"],"workers":[workers,"сборщик 1 × 3, строитель 1"],"tanks":[used-houses-workers-ordered,"лёгкий 2 × 3, средний 3 × 2"],"ordered":[ordered,"заказ 3" if ordered else ""],"hq":20,"plants":(supply-20)/15,"plant":15}
 
+# The objects with buffs: a map for two has two of them, a map for four has four.
+static func place(state_:String,buff:="",title:="",left:=0,part:=0.,team:=-1)->Dictionary:
+	return {"at":Vector2(-62,58),"state":state_,"buff":buff,"title":title,"about":"","left":left,"part":part,"team":team,"who":"" if team<0 else ("me" if team==0 else "foe")}
+static func objects(name:String)->Dictionary:
+	var two=[place("known","klad","Клад"),place("open")]
+	match name:
+		"army": return {"places":[place("taking","hospital","Полевой госпиталь",7,.4,0),place("shut","","",174,.97,1),place("known","assembly","Ударный конвейер"),place("open")],
+			"works":[{"buff":"fury","title":"Ярость","does":"урон +25 %","about":"Танки наносят на 25 % больше урона","left":24,"part":.8,"bad":false},{"buff":"mining","title":"Добыча","does":"добыча ×2","about":"","left":51,"part":.85,"bad":false},{"buff":"mark","title":"Метка","does":"по вам +25 %","about":"","left":38,"part":.84,"bad":true}]}
+		"alert": return {"places":[place("taking","fury","Ярость",3,.75,1),place("shut","","",42,.23,0)],"works":[{"buff":"mark","title":"Метка","does":"по вам +25 %","about":"","left":38,"part":.84,"bad":true}]}
+	return {"places":two,"works":[]}
+
 static func make(name:String)->Dictionary:
 	var s=state(name)
 	s.energy.parts=parts(s.energy.used,s.energy.supply)
+	s.objects=objects(name)
 	if not s.has("raw"): s.raw={"army":raw(410,6240,380,2,true),"build":raw(0,0,0,0),"alert":raw(35,4120,160,2),"factory":raw(65,1480,150,1),"hq":raw(48,1900,142,1)}.get(name,raw(24,760,110,1))
 	return s
 # States of the laboratory and of what it changes: not in NAMES, the plate is larger than the others and has its own checks.

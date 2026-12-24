@@ -9,6 +9,7 @@ var map
 var sight=null                     # fog_view.gd or null
 var land=Land.new()
 var marks=Marks.new()
+var tokens=Tokens.new()
 var frame=Frame.new()
 var ping=Ping.new()
 var masks=[null,null]
@@ -25,6 +26,21 @@ class Marks extends Control:
 		# all the dark rims first: a crowd reads as one spot
 		for m in list: draw_rect(Rect2(m[0]*size-Vector2.ONE*(m[1]+1.2),Vector2.ONE*(m[1]+1.2)*2.),m[3])
 		for m in list: draw_rect(Rect2(m[0]*size-Vector2.ONE*m[1],Vector2.ONE*m[1]*2.),m[2])
+# The objects with buffs: a round token with the sign of what lies there, its rim tells whose it is and how much is left.
+class Tokens extends Control:
+	const Look=preload("res://rts/ui/skin.gd")
+	var list=[]                   # [place, sign, colour, part, open]
+	var r=9.
+	func _draw():
+		for t in list:
+			draw_circle(t[0],r+1.5,Color(0,.02,.03,.75),true,-1.,true)
+			draw_circle(t[0],r,Color(.09,.13,.15) if t[4] else Color(t[2].darkened(.62)),true,-1.,true)
+			draw_arc(t[0],r,0,TAU,36,Color(t[2],.95 if t[3]<0. else .35),r*.20,true)
+			if t[3]>0.: draw_arc(t[0],r,-PI*.5,-PI*.5+TAU*t[3],36,t[2],r*.30,true)
+			if t[1]:
+				var p=Look.drawn(t[1],maxi(8,roundi(r*1.75)))
+				draw_texture(p,(t[0]-p.get_size()*.5).round())
+			else: draw_circle(t[0],r*.28,Color(t[2],.9),true,-1.,true)
 class Frame extends Control:
 	var quad=PackedVector2Array()
 	var room=PackedVector2Array()
@@ -57,7 +73,7 @@ func setup(the_map,view=null):
 	var m=ShaderMaterial.new()
 	m.shader=preload("res://rts/ui/minimap.gdshader")
 	land.material=m
-	for n in [land,marks,frame,ping]:
+	for n in [land,tokens,marks,frame,ping]:
 		n.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		add_child(n)
 	frame.visible=not full
@@ -80,6 +96,8 @@ func fit():
 		n.position=(centre*k()-Vector2(s,s)*.5).round()
 		n.queue_redraw()
 	ping.r=8.*k()
+	tokens.r=9.*k()
+	tokens.list=[]
 	ping.queue_redraw()
 
 func paint():
@@ -123,6 +141,18 @@ func renew(dots:Array,alarm):
 				masks[i]=ImageTexture.create_from_image(im)
 				land.material.set_shader_parameter(["seen","known"][i],masks[i])
 			else: masks[i].update(im)
+
+# places: of rts/ui/objects.gd read()
+func show_objects(places:Array):
+	if map==null: return
+	var list=[]
+	for q in places:
+		var c:Color=Look.coat(q.team).lightened(.1) if q.team>=0 else Color("eaf6fb")
+		var open_:bool=q.state!="shut"
+		list.append([spot(q.at),("buff_"+(q.buff if q.buff else "unknown")) if open_ else "",c,q.part if q.state in ["shut","taking"] else -1.,open_])
+	if list!=tokens.list:
+		tokens.list=list
+		tokens.queue_redraw()
 
 # Every frame: where the camera looks, corner by corner.
 func follow(cam,time:float):

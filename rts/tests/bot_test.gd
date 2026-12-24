@@ -1,12 +1,12 @@
 extends "res://rts/tests/kit.gd"
 # The bot: it cannot see through the fog, keeps to its pace, every style gets to an attack, no dead ends,
 # the medium one beats a player who does nothing and the easy one loses to the simplest player.
-# auto/run.ps1 check_bot [fog|limits|styles|deadlocks|standing|novice|surrender|blockade|orphan, comma separated]
+# "blockade.rift": that part on another map.
+# auto/run.ps1 check_bot [fog|limits|styles|deadlocks|standing|novice|surrender|blockade|site, comma separated]
 const Senses=preload("res://rts/senses.gd")
 const Bot=preload("res://rts/bot/bot.gd")
-const Lobby=preload("res://rts/ui/lobby.gd")
 const STEP=.04
-var parts=["fog","limits","styles","deadlocks","standing","novice","surrender","blockade","orphan"]
+var parts=["fog","limits","styles","deadlocks","standing","novice","surrender","blockade","site"]
 
 func _initialize(): go.call_deferred()
 
@@ -16,7 +16,10 @@ func go():
 	if args.size()>0 and args[0]!="": parts=Array(args[0].split(","))
 	for name in parts:
 		print("  ---- ",name)
-		await call("check_"+name)
+		var q=name.split(".")
+		var land=q[1] if q.size()>1 else map_name
+		if world.map_name!=land: await world.change(land)
+		await call("check_"+q[0])
 	print("END PASS ",passed," BAD ",failed)
 	quit()
 
@@ -229,6 +232,9 @@ func check_blockade():
 	go_on(60.,Callable(),func():
 		var held=ways.filter(func(w): return sim.units_of(0).filter(func(u): return u.kind=="tank" and u.pos().distance_to(w)<22.).size()>=2).size()
 		best[0]=maxi(best[0],held))
+	if best[0]<2:
+		print("  ways ",ways," theirs ",hq(1).at," mine ",hq(0).at," state ",war.state," for ",snappedf(war.view.now()-war.since,.1))
+		for u in sim.units_of(0): if u.kind=="tank": print("  ",u.id," post ",war.posts.get(u.id,-1)," wave ",war.wave.has(u.id)," at ",u.pos().round()," order ",u.order.get("type")," to ",u.order.get("point",Vector2.ZERO).round()," why ",u.m.why)
 	ok("there are machines at two ways down at once",best[0]>=2,"%d held"%best[0])
 	go_on(180.,func(): return war.state!="siege")
 	ok("the blockade ends by itself and everything goes in",war.state!="siege",war.state)
@@ -244,72 +250,47 @@ func check_blockade():
 	for u in foes: u.order={"type":"hold"}
 	var mine=army(0,3,war.gather_point())
 	go_on(20.)
-	var out=sim.units_of(0).filter(func(u): return u.kind=="tank" and u.pos().distance_to(way)<28.).size()
+	# who has seen them and is already on the way home is not fed to them
+	var home:Vector2=war.gather_point()
+	var out=sim.units_of(0).filter(func(u): return u.kind=="tank" and u.pos().distance_to(way)<28. and u.pos().distance_to(home)>12. and not (u.order.type=="move" and u.order.point.distance_to(home)<8.)).size()
+	if out:
+		var known=war.view.foe_tanks()
+		print("  sees ",known.size()," of ",foes.size(),", power mine ",int(war.power(war.view.of("tank")))," theirs ",int(war.power(known))," at ",known.map(func(f): return f.pos().round()))
+		for u in sim.units_of(0): if u.kind=="tank" and u.pos().distance_to(way)<28.: print("  near the way down: ",u.type()," ",u.pos()," order ",u.order.get("type")," to ",u.order.get("point")," why ",u.m.why," scout ",war.scout==u.id," raider ",war.raiders.has(u.id)," grab ",war.grab.has(u.id)," wave ",war.wave.has(u.id)," way ",way," gather ",war.gather_point())
 	ok("outgunned at its own way down, the bot does not feed its machines into it one by one",out==0,"%d at the enemy"%out)
 	army(0,14,war.gather_point(),"thunder","titan")
-	go_on(40.,func(): return sim.units_of(0).filter(func(u): return u.kind=="tank" and u.pos().distance_to(way)<35.).size()>=6)
+	go_on(60.,func(): return sim.units_of(0).filter(func(u): return u.kind=="tank" and u.pos().distance_to(way)<35.).size()>=6)      # titans, and on some maps a longer road
 	var burst=sim.units_of(0).filter(func(u): return u.kind=="tank" and u.pos().distance_to(way)<35.).size()
+	if burst<6: for u in sim.units_of(0): if u.kind=="tank": print("  ",u.type()," at ",u.pos().round()," order ",u.order.get("type")," to ",u.order.get("point",Vector2.ZERO).round()," way ",way.round())
 	ok("with enough gathered they all break out at once",burst>=6,"%d at the enemy"%burst)
 	await close()
 
-# ---------- teams ----------
-# A match of the lobby on the map for four seats, side 0 green.
-func begin_four(preset:String,seed_:=1):
-	if world.map_name!="four": await world.change("four")
-	var l=Lobby.new()
-	l.set_faction(0,"green")
-	for i in l.maps.size(): if l.maps[i].id=="four": l.map=i
-	l.preset(preset)
-	for i in l.maps.size(): if l.maps[i].id=="four": l.map=i
-	s=Session.new()
-	root.add_child(s)
-	s.start(world,"duel",0,l.sides().duplicate(true))
-	s.set_process(false)
-	s.cam.edge_scroll=false
-	sim=s.sim
-	works=sim.works
-	for pair in [[sim.rng,0],[sim.fleet.rng,1],[sim.fight.rng,2]]: pair[0].seed+=seed_*1009+pair[1]
-	Senses.headless(sim)
-
-func check_orphan():
-	await begin_four("2x2",3)
+# ---------- a site nobody can reach ----------
+func check_site():
+	begin(3)
+	untouchable(1)
 	var bot=Bot.join(sim,0,"medium",3,"economy")
-	bot.cfg=bot.cfg.duplicate()
-	bot.cfg.all_in=1e9
-	go_on(170.)
-	sim.hurt(hq(0),1e9)
-	ok("its headquarters down, the ally holds: the side is not out",sim.lost[0] and not sim.defeated(0) and sim.winner<0)
-	kill(of("harvester"))
-	rich(0,400,0)
-	var before=bot.count
-	bot.keep_log=true
-	go_on(150.)
-	ok("the bot goes on giving orders",bot.count-before>=10,"%d orders in 150 s"%(bot.count-before))
-	ok("it trains new workers at its factory",of("harvester").size()>=2,"%d harvesters"%of("harvester").size())
-	# the rules let nobody build without an own headquarters: no order for a new building, nothing saved for one
-	var walls=bot.log.filter(func(q): return q[1]=="build" and q[3] is Vector2i)
-	ok("it asks for no new building and saves for none",walls.is_empty() and bot.base.saving<=0.,"%d orders, %d minerals saved"%[walls.size(),int(bot.base.saving)])
-	var mate:int=sim.allies(0).filter(func(n): return n!=0)[0]
-	var at:Vector2=hq(mate).at+hq(mate).get_meta("front")*34.
-	var foe=sim.spawn_tank(sim.allies(0).size(),["hunter","smoky",0,0],sim.field.settle(at,3.),Vector2.DOWN)
-	for n in 6: sim.spawn_tank(0,["hunter","smoky",1,1],sim.field.settle(at+Vector2(n%3*5.-5.,12.+n/3*5.),2.5),Vector2.UP)
-	var had=foe.hp()
-	go_on(30.,func(): return not foe.alive)
-	ok("and its machines fight",foe.hp()<had,"the enemy %d -> %d"%[had,foe.hp()])
-	sim.hurt(hq(mate),1e9)
-	before=bot.count
-	go_on(20.)
-	ok("both headquarters of the team down: the bot is silent",sim.defeated(0) and bot.count==before,"%d orders"%(bot.count-before))
-	await close()
-	# the side that still has its headquarters counts on the army of the one that has not
-	await begin_four("2x2",5)
-	for u in sim.units_of(0): if u.combat(): sim.fall(u)
-	sim.hurt(hq(2 if sim.hostile(0,1) else 1),1e9)
-	var other:int=sim.allies(0).filter(func(n): return n!=0)[0]
-	for n in 8: sim.spawn_tank(other,["hunter","smoky",1,1],sim.field.settle(hq(other).at+hq(other).get_meta("front")*30.+Vector2(n%4*5.,n/4*5.),2.5),Vector2.DOWN)
-	var lost_one=sim.lost[other]
-	sim.hurt(hq(0),0.)
-	ok("an ally without a headquarters but with an army keeps the side from giving up",not sim.outmatched(0,.2),"ally lost its headquarters %s, armies %d and %d"%[lost_one,sim.army_of(0),sim.army_of(other)])
+	go_on(60.)
+	var build=works.build
+	var land=Rect2(world.map.org+Vector2.ONE*4.,Vector2(world.map.cells)*4.-Vector2.ONE*8.)
+	var home=build.cell_of(hq(0).at)
+	var site=null
+	for x in range(-20,21):
+		for y in range(-20,21):
+			if site: break
+			var c=home+Vector2i(x,y)
+			var r=build.rect_at(build.centre(c),4.)
+			if not land.encloses(r) or build.taken().any(func(q): return r.grow(4.).intersects(q[0]) or r.intersects(q[1])): continue
+			if build.approachable(0,build.centre(c),4.): continue
+			works.raise_building(0,"powerplant",build.centre(c),0.,35.)
+			site=of("powerplant").filter(func(u): return u.at==build.centre(c))[0]
+	ok("there is a place no builder can drive up to",site!=null)
+	if site:
+		var built:int=works.stats[0].built
+		var orders:int=bot.count
+		go_on(240.)
+		ok("the bot cancels a begun site it cannot reach",not site.alive,"alive %s, orders %d"%[site.alive,bot.count-orders])
+		ok("and goes on with the rest of the base",works.stats[0].built-built>=2,"%d buildings finished in 240 s"%(works.stats[0].built-built))
 	await close()
 
 # ---------- against people ----------
@@ -339,14 +320,17 @@ func play():
 	elif count("separator")<1: build("separator")
 	elif count("factory")<1: build("factory")
 	elif p.spare()<4 and p.supply()<p.cap() and count("powerplant")<3: build("powerplant")
-	var workers=of("harvester").size()+hq().job.queue.size()
-	if workers<4 and count("factory")>0 and p.minerals>=30: issue([hq()],{"type":"train","what":"harvester"})
 	var f=of("factory").filter(func(u): return u.progress>=1.)
 	var army=of("tank")
-	if f and army.size()+f[0].job.queue.size()<12 and f[0].job.queue.size()<2:
-		var n=works.stats[0].tanks+f[0].job.queue.size()
-		var kit=[["wasp","smoky"],["hornet","smoky"],["wasp","railgun"]][n%3]
-		issue(f,{"type":"produce","hull":kit[0],"gun":kit[1]})
+	if f:
+		# workers are made at the factory and share its line with the tanks
+		var queued:Array=f[0].job.queue
+		var coming=queued.filter(func(q): return q.get("kind","")=="").size()
+		if of("harvester").size()+queued.size()-coming<4 and queued.size()<2: issue(f,{"type":"train","what":"harvester"})
+		if army.size()+coming<12 and queued.size()<2:
+			var n=works.stats[0].tanks+coming
+			var kit=[["wasp","smoky"],["hornet","smoky"],["wasp","railgun"]][n%3]
+			issue(f,{"type":"produce","hull":kit[0],"gun":kit[1]})
 	if f and f[0].job.rally==Vector2.INF:
 		issue(f,{"type":"rally","point":sim.field.settle(hq().at+hq().get_meta("front")*26.,2.5)})
 	for u in army:
@@ -359,9 +343,13 @@ func play():
 	var back=army.filter(func(u): return u.idle() and (u.pos().distance_to(hq(1).at)>=60. or not sim.visible_to(0,hq(1))))
 	if back: issue(back,{"type":"attack_move","point":goal})
 
+# Six games at least (RTS_SEEDS asks for more), and three ends of a game are told apart: won, lost, not over in a quarter
+# of an hour. Bad is a game lost, or fewer than two won: a game that only ran out of time says little.
 func check_novice():
 	var won=0
-	for seed_ in [1,2,3]:
+	var lost=0
+	var games:=maxi(6,int(OS.get_environment("RTS_SEEDS")))
+	for seed_ in range(1,games+1):
 		begin(seed_)
 		var bot=Bot.join(sim,1,"easy",seed_)
 		think=0.
@@ -373,5 +361,6 @@ func check_novice():
 				play())
 		print("  easy (",bot.styles[0][1],") against the simplest player: winner ",sim.winner," at ",int(sim.clock)," s, bot attacks ",bot.war.attacks)
 		won+=int(sim.winner==0)
+		lost+=int(sim.winner==1)
 		await close()
-	ok("the simplest player beats the easy bot",won>=2,"%d of 3"%won)
+	ok("the simplest player never loses to the easy bot and beats it",lost==0 and won>=2,"won %d, lost %d, not over %d"%[won,lost,games-won-lost])

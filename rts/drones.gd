@@ -22,7 +22,7 @@ func step(dt:float):
 	if not on: return
 	for team in sim.sides.size():
 		var hq=sim.bases[team]
-		if hq==null or not hq.alive or sim.defeated(team):
+		if hq==null or not hq.alive or sim.out(team):
 			for d in of(team): drop(d)
 			continue
 		for seat in int(cfg.count):

@@ -91,6 +91,24 @@ func rules(title:String):
 				for side in n: if hq(side).at.distance_to(t*hq(0).at)<.2: ways.append(way(side,e))
 		if ways.max()-ways.min()>ways.min()*.05+3.: uneven.append("%s at %s: %s"%[d.klass,str((d.at/4.).snappedf(.1)),str(ways.map(func(v): return int(v)))])
 	ok(title+": the way to a deposit is the same from every seat",uneven.is_empty(),str(uneven.slice(0,3)))
+	# the objects with buffs: two for two, four for four, on open ground, away from raw material, the same road from every base
+	var pads=sim.objects.pads.map(func(q): return q.at)
+	ok(title+": two objects on a map for two, four on a map for four",pads.size()==(2 if n==2 else 4),str(pads.map(func(p): return (p/4.).snappedf(.5))))
+	var tight=pads.filter(func(p): return sim.field.space(p)<5. or works.deposits.list.any(func(d): return d.at.distance_to(p)<d.r+9.))
+	ok(title+": every object has room around it",tight.is_empty(),str(tight.map(func(p): return (p/4.).snappedf(.5))))
+	var roads=[]
+	for t in n:
+		var row=pads.map(func(p):
+			var from=gate(t,10.)
+			var line=sim.field.route(from,p)
+			return long(line) if meets(line,p,6.) else INF)
+		row.sort()
+		roads.append(row)
+	var off=[]
+	for k in pads.size():
+		var col=roads.map(func(row): return row[k])
+		if INF in col or col.max()-col.min()>col.min()*.06+3.: off.append(col.map(func(v): return int(minf(v,9999.))))
+	ok(title+": the road to the objects is the same from every base",not pads.is_empty() and off.is_empty(),str(roads.map(func(row): return row.map(func(v): return int(minf(v,9999.))))))
 	if gates: short_cuts(title,gates)
 	# 4. room for eight buildings
 	var room=[]

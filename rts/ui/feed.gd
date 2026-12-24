@@ -43,13 +43,17 @@ static func live(raw:Dictionary,sim,selection,controls)->Dictionary:
 		if not q.has("icon") and list: q.icon="hull_"+list[0].body.hull_type if list[0].c else list[0].kind
 		groups.append(q)
 	s.groups=groups
+	s.objects=preload("res://rts/ui/objects.gd").read(sim.objects,selection.team,s.friends)
+	# a message about a capture carries the sign of what was taken
+	if sim.objects and "объект" in str(s.get("message","")).to_lower():
+		for id in sim.objects.cfg.buffs: if sim.objects.cfg.buffs[id].title in s.message: s.objects.told=id
 	preload("res://rts/ui/economy_feed.gd").fill(s,sim,selection,controls)
 	return complete(s)
 
 static func complete(s:Dictionary)->Dictionary:
 	s.merge({"selected":[],"own":false,"subgroup":"","types":[],"commands":[],"mode":"","mode_text":"","groups":[],"alerts":[],
 		"minerals":0,"elements":0,"tier":1,"energy":null,"raw":null,"clock":0.,"winner":-1,"paused":false,"message":"","warning":"",
-		"build":null,"factory":null,"hq":null,"works":null,"deposit":null,"summary":null,"care":[],"player":0,"friends":[0]})
+		"build":null,"factory":null,"hq":null,"works":null,"deposit":null,"summary":null,"care":[],"player":0,"friends":[0],"objects":{"places":[],"works":[]}})
 	var e=s.energy
 	if s.warning=="" and e and e.used>e.supply: s.warning="Не хватает %d энергии: заводы и сепараторы стоят"%(e.used-e.supply)
 	var lead=active(s)

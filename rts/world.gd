@@ -1,5 +1,6 @@
 extends "res://main.gd"
 # The stage of the duel: the map, the effects and the warm-up. Used by the game and by the checks.
+const Perks=preload("res://rts/perk_parts.gd")
 const Match=preload("res://rts/match.gd")
 const Maps=preload("res://rts/maps.gd")
 const Burn=preload("res://rts/burn.gd")
@@ -109,6 +110,7 @@ func fetch_paint():
 				for mod in 4:
 					var file="res://assets/textures/%s/%s/%s_m%d.png"%[kind,id,side.faction,mod]
 					if ResourceLoader.exists(file) and ResourceLoader.load_threaded_request(file)==OK: paint.append(file)
+	for file in Perks.files(): if ResourceLoader.load_threaded_request(file)==OK: paint.append(file)
 
 func factions(land:Dictionary,control:Dictionary)->Array:
 	return crew.map(func(f): return {"faction":f}) if crew else Maps.sides(land,control)
@@ -136,6 +138,10 @@ func warm():
 			t.setup(Tank.HULLS[i%7],Tank.TURRETS[i%10],side.faction,floori(i/7.)%4,floori(i/10.))
 			t.position=Vector3((i%8-4)*3.,20.,(floori(i/8.)-2)*3.)
 			cast.append(t)
+	# the drawings of the perks
+	for t in Perks.warm(self,crews[0].faction):
+		t.position=Vector3((cast.size()%10-5)*3.,20.,-12.)
+		cast.append(t)
 	# buildings, their smoke and scraps: loaded and compiled now, not when the first one goes up
 	var n=0
 	for type in ["separator","powerplant","factory","laboratory"]:

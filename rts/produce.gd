@@ -162,8 +162,8 @@ func stop_factory(b):
 func step(dt:float):
 	for team in sim.sides.size():
 		var r=sim.works.research[team]
-		if r!=null and not sim.defeated(team):
-			r.left-=dt
+		if r!=null and not sim.out(team):
+			r.left-=dt*sim.objects.mult(team,"research")
 			if r.left<=0.:
 				sim.purses[team].tier=r.tier
 				sim.works.research[team]=null
@@ -171,7 +171,7 @@ func step(dt:float):
 	if rescue:
 		for team in sim.sides.size(): way_out(team)
 	for b in sim.units.values():
-		if not b.building() or b.progress<1. or sim.defeated(b.team): continue
+		if not b.building() or b.progress<1. or sim.out(b.team): continue
 		if sim.works.tech.refitting(b): sim.works.tech.rebuild(b,dt)
 		if b.kind=="hq": headquarters(b,dt)
 		elif b.kind=="laboratory":
@@ -187,7 +187,7 @@ func urgent(b)->bool:
 func way_out(team:int):
 	while rescued.size()<=team: rescued.append(false)
 	var hq=sim.bases[team]
-	if rescued[team] or hq==null or not hq.alive or sim.defeated(team): return
+	if rescued[team] or hq==null or not hq.alive or sim.out(team): return
 	if has_builder(team) or not sim.works.finished(team,"factory").is_empty(): return
 	rescued[team]=true
 	var q=worker_item("builder",0.)
@@ -200,7 +200,7 @@ func way_out(team:int):
 func headquarters(b,dt:float):
 	var queue=b.job.queue
 	if queue.is_empty(): return
-	queue[0].left-=dt
+	queue[0].left-=dt*sim.objects.mult(b.team,"production")
 	if queue[0].left<=0.: turn_out(b)
 
 # The finished worker comes out beside the gate, not in the way of the tanks, and goes to its work.
@@ -227,7 +227,7 @@ func factory(b,dt:float):
 	var tech=sim.works.tech
 	# rebuilt: nothing new is begun or goes on, only a tank already in the gate drives out
 	if tech.refitting(b) and j.phase in ["idle","assemble","make"]: return
-	j.left-=dt*tech.speed(b)/tech.belt(b) if j.phase=="make" else dt
+	j.left-=dt*tech.speed(b)/tech.belt(b)*sim.objects.mult(b.team,"production") if j.phase=="make" else dt
 	match j.phase:
 		"idle":
 			if j.queue.is_empty(): return
@@ -235,7 +235,7 @@ func factory(b,dt:float):
 			j.left=j.queue[0].time-GATE
 			b.body.start_production()
 		"assemble":      # a worker: no gate run, it appears outside when ready
-			j.queue[0].left-=dt*tech.speed(b)
+			j.queue[0].left-=dt*tech.speed(b)*sim.objects.mult(b.team,"production")
 			if j.queue[0].left>0.: return
 			b.body.finish_production()
 			j.phase="idle"
@@ -263,9 +263,13 @@ func factory(b,dt:float):
 			var m=j.mover
 			j.tank.tick(dt)          # the gun keeps cooling, springs settle
 			var out=b.at+f*GATE_RUN
-			# blocked for long: whoever stands there gets moved on
-			if Crawl.crawl(sim.fleet,m,out,minf(4.,m.top*.7),dt) or j.left<-20.:
+			var clear:bool=Crawl.crawl(sim.fleet,m,out,minf(4.,m.top*.7),dt)
+			# blocked for long: it is set down at the nearest free place outside, inside the walls it would stand for ever
+			if clear or j.left<-20.:
 				Crawl.release(m)
+				if not clear:
+					m.p=sim.field.settle(out,m.keep+.5)
+					sim.fleet.place(m)
 				roll_out(b)
 
 func roll_out(b):
@@ -281,3 +285,13 @@ func roll_out(b):
 	sim.works.log_once(b.team,"first tank")
 	if j.rally.is_finite(): sim.orders.issue(b.team,[u],{"type":"move","point":j.rally},false)
 	elif sim.stands(b.team): sim.drill.start(u,{"type":"hold"})
+	else: off_the_gate(b,u)
+
+# Nobody has called it anywhere: it drives a little way off by itself, else a crowd at the gate holds up all the next ones.
+func off_the_gate(b,u):
+	var f:Vector2=sim.works.build.front(b.job.yaw)
+	for far in [22.,17.,13.]:
+		var to:Vector2=sim.field.settle(b.at+f*far,u.m.keep)
+		if sim.field.straight(b.at+f*GATE_RUN,to,u.m.keep):
+			sim.orders.issue(b.team,[u],{"type":"move","point":to},false)
+			return

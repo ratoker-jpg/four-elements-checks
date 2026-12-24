@@ -1,8 +1,10 @@
 extends Node3D
-# The building under the cursor before it is ordered: green where it may stand, yellow where not, cell by cell.
+# The building under the cursor before it is ordered: green where it may stand, yellow where not, cell by cell,
+# grey while the ground is still being asked.
 # The same, faint, marks the places already ordered.
 const GREEN=Color("5bf06a")
 const YELLOW=Color("ffd23a")
+const GREY=Color("c6d0d6")
 var sim
 var selection
 var controls
@@ -66,11 +68,11 @@ func update():
 	var g=controls.ghost(controls.mouse) if controls.mode=="place" else {}
 	for type in models: models[type].node.visible=g and type==controls.place_type
 	for n in tiles: n.visible=not g.is_empty()
-	arrow.visible=g and not controls.place_type in ["powerplant","laboratory"]
+	arrow.visible=g and not g.has("waiting") and not controls.place_type in ["powerplant","laboratory"]
 	if g:
 		var build=sim.works.build
 		var at:Vector2=build.centre(g.cell)
-		var ink=GREEN if g.reason=="" else YELLOW
+		var ink=GREY if g.has("waiting") else (GREEN if g.reason=="" else YELLOW)
 		var m=models[controls.place_type]
 		m.node.position=sim.stage.place(at)
 		m.node.rotation_degrees.y=g.yaw
@@ -79,8 +81,8 @@ func update():
 			var p=at+Vector2(i%2*4.-2.,i/2*4.-2.)
 			tiles[i].position=sim.stage.place(p)+Vector3.UP*.25
 			# a cell that spoils the place by itself shows it
-			var bad=build.ground_reason(build.rect_at(p,1.9))!=""
-			tiles[i].material_override.albedo_color=Color(YELLOW if bad or g.reason!="" else GREEN,.55 if bad else .3)
+			var bad=not g.has("waiting") and build.ground_reason(build.rect_at(p,1.9))!=""
+			tiles[i].material_override.albedo_color=Color(YELLOW if bad else ink,.55 if bad else .3)
 		var f=build.front(g.yaw)
 		arrow.position=sim.stage.place(at+f*5.4)+Vector3.UP*.4
 		arrow.rotation=Vector3(-PI*.5,atan2(-f.x,-f.y),0)

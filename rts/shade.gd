@@ -71,6 +71,8 @@ func near(cell:Vector2i)->PackedInt32Array:
 
 # Rows hidden by a tree at this offset, given in half metres.
 func wedge(ox:int,oy:int)->PackedInt64Array:
+	# the last metre past the farthest eyes: such a tree hides only what nobody asks for, and the table has no place for it
+	if absi(ox)>R*2 or absi(oy)>R*2: return PackedInt64Array()
 	var k=(oy+R*2)*N+ox+R*2
 	var have=_wedges[k]
 	if have==null:

@@ -175,7 +175,10 @@ func factory():
 		b.position.y+=push*1.5
 		sheet(b,KEY+2,Color(0,.02,.03,.34))
 		rim(b,KEY+2,Color(Look.ENERGY,.8) if lack else Look.LINE,Color(Look.ENERGY,.45) if lack else Look.HAIR,1.4)
-		say(q.get("reason","") if q.get("reason","") else "Собрать",b.get_center().x,b.get_center().y,15,Look.ENERGY if lack else Look.DIM,700,.5,240)
+		# the figures are in the hint
+		var why:String=q.get("reason","")
+		if why.begins_with("Нет энергии"): why="Мало энергии"
+		say(why if why else "Собрать",b.get_center().x,b.get_center().y,15,Look.ENERGY if lack else Look.DIM,700,.5,240)
 	else:
 		b=main_face(b,KEY+2,id)
 		var ink=Look.ink(Look.me)

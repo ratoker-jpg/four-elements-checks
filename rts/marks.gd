@@ -15,6 +15,9 @@ var materials=[]
 var cursors={}
 var cursor=""
 var hover=null
+var nets={}               # unit -> node: the frame of a site that nobody works at
+var nets_left=0.
+const Look=preload("res://rts/ui/skin.gd")
 
 func start(match_,selection_,controls_,camera_):
 	sim=match_
@@ -86,6 +89,62 @@ func settle(u,n):
 	var side=up.cross(Vector3.BACK).normalized()
 	n.transform=Transform3D(Basis(side,up,side.cross(up)),u.body.global_position+up*.16)
 
+# A begun building without its builder looks nearly whole: it stands in a cage of the colour of its side.
+func cage(half:float,tall:float)->ArrayMesh:
+	var key=["cage",half,tall]
+	if meshes.has(key): return meshes[key]
+	var st=SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r=half+.5
+	var rod=func(a:Vector3,b:Vector3,w:float):
+		var box=BoxMesh.new()
+		box.size=(b-a).abs()+Vector3.ONE*w
+		st.append_from(box,0,Transform3D(Basis.IDENTITY,(a+b)*.5))
+	for i in 5:
+		var at=lerpf(-r,r,i/4.)
+		var w=.16 if i in [0,4] else .05
+		for side in [-r,r]:
+			rod.call(Vector3(at,0,side),Vector3(at,tall,side),w)
+			if i in [1,2,3]: rod.call(Vector3(side,0,at),Vector3(side,tall,at),w)
+	for i in 4:
+		var y=tall*(i+1)/4.
+		var w=.16 if i==3 else .05
+		for side in [-r,r]:
+			rod.call(Vector3(-r,y,side),Vector3(r,y,side),w)
+			rod.call(Vector3(side,y,-r),Vector3(side,y,r),w)
+	meshes[key]=st.commit()
+	return meshes[key]
+func fence(dt:float):
+	nets_left-=dt
+	if nets_left>0.: return
+	nets_left=.2
+	var want={}
+	for u in sim.units.values():
+		if u.building() and u.progress>0. and u.progress<1. and u.alive and u.body.visible and sim.visible_to(selection.team,u) and not sim.works.build.at_work(u): want[u]=true
+	for u in nets.keys():
+		if want.has(u): continue
+		nets[u].queue_free()
+		nets.erase(u)
+	for u in want:
+		if nets.has(u): continue
+		var n=MeshInstance3D.new()
+		n.mesh=cage(u.half,u.tall)
+		n.material_override=flat(Color(sim.ink(u.team).lightened(.3),.85))
+		n.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(n)
+		n.position=u.body.global_position
+		n.rotation.y=u.body.rotation.y
+		nets[u]=n
+# How far it is, over its bar.
+func share_of_site(u,top:Vector2,k:float):
+	var words="Не достроено, %d %%"%int(u.progress*100.)
+	var f=Look.font(700)
+	var size:=int(15.*k)
+	var wide:=f.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	var at:=Vector2(roundf(top.x-wide*.5),roundf(top.y-12.*k))
+	canvas.draw_string_outline(f,at,words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,int(5.*k),Color(0,.03,.04,.8))
+	canvas.draw_string(f,at,words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Look.ENERGY)
+
 func ping(p:Vector2,kind:String):
 	var n=MeshInstance3D.new()
 	n.mesh=band(1.3,.24)
@@ -101,6 +160,7 @@ func ping(p:Vector2,kind:String):
 
 func update(dt:float):
 	for u in rings: if u.alive: settle(u,rings[u])
+	fence(dt)
 	for i in range(pings.size()-1,-1,-1):
 		var p=pings[i]
 		p[1]+=dt
@@ -128,10 +188,13 @@ func draw():
 		# the cheap questions first: most of them are whole and need no bar
 		if not u.alive or not u.body.visible: continue
 		var share:float=u.hp()/u.max_hp()
-		if not (share<.999 or u==hover or rings.has(u)): continue
+		if not (share<.999 or u==hover or rings.has(u) or nets.has(u)): continue
 		if not sim.on_screen(u.pos()) or not sim.visible_to(selection.team,u): continue
 		var top=cam.project(u.body.global_position+Vector3.UP*(u.tall+.6 if u.building() else 2.5))
 		if not screen.has_point(top): continue
+		if nets.has(u):
+			top=cam.project(u.body.global_position+Vector3.UP*(u.tall+2.6))      # over the cage
+			if not sim.hostile(selection.team,u.team): share_of_site(u,top,k)
 		var w=clampf(radius(u)*34./cam.size*30.,30.,160.)*k
 		var h=clampf(w*.09,3.,6.)*k
 		canvas.draw_rect(Rect2(top-Vector2(w*.5+1,h+1),Vector2(w+2,h+2)),Color(0,0,0,.65))

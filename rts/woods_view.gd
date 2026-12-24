@@ -20,6 +20,15 @@ var stumps:MultiMeshInstance3D
 var stump_of={}          # tree id -> number
 var free_stumps=[]
 var rng=RandomNumberGenerator.new()
+# The match knows what stands, the picture shows what the watching side has seen: a tree that fell or grew out of its
+# sight, or a bush crushed there, changes on the screen only when the place is seen again. Otherwise the wood would tell
+# where the enemy drives.
+var late={}              # trees whose picture is behind the truth
+var late_bushes={}
+var looked=-1            # the count of the fog the pictures were last compared with
+func seen(p:Vector2)->bool:
+	var v=woods.sim.vision
+	return v==null or v.lit(woods.sim.player,p)>0
 
 func _init(woods_):
 	woods=woods_
@@ -82,19 +91,24 @@ func own(i:int)->MultiMeshInstance3D:
 	return node
 
 func shake(i:int,way:Vector2):
-	if moving.has(i) or not woods.sim.on_screen(woods.list[i].at): return
+	if moving.has(i) or late.has(i) or not seen(woods.list[i].at) or not woods.sim.on_screen(woods.list[i].at): return
 	var node=own(i)
 	if node: moving[i]={"node":node,"way":way,"t":0.,"shake":true}
 	if woods.list[i].kind<woods.DRY: burst(node,way,4,.5)
 
 func fall(i:int,way:Vector2):
+	if late.has(i) or not seen(woods.list[i].at):
+		late[i]=true
+		return
 	if moving.has(i): moving[i].node.queue_free()
 	moving.erase(i)
 	var node=own(i)
 	if node==null: return
 	moving[i]={"node":node,"way":way,"t":0.,"shake":false,"landed":false}
 	if woods.list[i].kind<woods.DRY: burst(node,way,9,.8)
-	if woods.list[i].kind!=woods.STUMP and free_stumps:
+	cut(i)
+func cut(i:int):
+	if woods.list[i].kind!=woods.STUMP and free_stumps and not stump_of.has(i):
 		var k=free_stumps.pop_back()
 		stump_of[i]=k
 		stumps.multimesh.visible_instance_count=maxi(stumps.multimesh.visible_instance_count,k+1)
@@ -105,6 +119,9 @@ func pose(node,i:int,way:Vector2,angle:float,sink:float):
 	node.transform=Transform3D(Basis(axis,angle)*home[i].basis,home[i].origin+Vector3.DOWN*sink)
 
 func sprout(i:int):
+	if late.has(i) or not seen(woods.list[i].at): late[i]=true
+	else: shoot(i)
+func shoot(i:int):
 	if moving.has(i): moving[i].node.queue_free()
 	moving.erase(i)
 	var node=own(i)
@@ -112,12 +129,44 @@ func sprout(i:int):
 		young[i]=node
 		node.transform=home[i].scaled_local(Vector3.ONE*.02)
 func stand(i:int):
+	if late.has(i) or not seen(woods.list[i].at): late[i]=true
+	else: put_up(i)
+func put_up(i:int):
 	if young.has(i): young[i].queue_free()
 	young.erase(i)
 	var q=stage.map.trees[i]
 	var to=batch(q)
 	if to and home.has(i): to.set_instance_transform(q[4],home[i])
 	uproot(i)
+# The place is seen again: the picture is what is there, with nothing played over.
+func catch_up():
+	var v=woods.sim.vision
+	if v==null or v.serial==looked: return
+	looked=v.serial
+	for i in late.keys():
+		if not seen(woods.list[i].at): continue
+		late.erase(i)
+		for old in [moving.get(i,{}).get("node"),young.get(i)]: if old: old.queue_free()
+		moving.erase(i)
+		young.erase(i)
+		if woods.stands(i):
+			put_up(i)
+			continue
+		var node=own(i)
+		if node: node.queue_free()
+		cut(i)
+		if woods.list[i].state==woods.GROWS: shoot(i)
+	for i in late_bushes.keys():
+		if not seen(woods.bushes[i].at): continue
+		late_bushes.erase(i)
+		var q=stage.map.bushes[i]
+		var mm=batch(q)
+		if mm==null: continue
+		if not bush_home.has(i): bush_home[i]=mm.get_instance_transform(q[4])
+		pressed=pressed.filter(func(p): return p[0]!=i)
+		var down:bool=woods.bushes[i].back>0.
+		mm.set_instance_transform(q[4],Transform3D(bush_home[i].basis.scaled(Vector3.ONE*.0001),bush_home[i].origin) if down else bush_home[i])
+
 func uproot(i:int):
 	if not stump_of.has(i): return
 	stumps.multimesh.set_instance_transform(stump_of[i],GONE)
@@ -126,6 +175,7 @@ func uproot(i:int):
 
 func animate(dt:float):
 	if dt<=0.: return
+	catch_up()
 	for i in moving.keys():
 		var a=moving[i]
 		a.t+=dt
@@ -135,7 +185,7 @@ func animate(dt:float):
 			if a.t>.6:
 				a.node.queue_free()
 				moving.erase(i)
-				stand(i)
+				put_up(i)
 			continue
 		var t:float=a.t
 		var lean:=1.43 if woods.list[i].kind<woods.DRY else 1.5
@@ -149,6 +199,7 @@ func animate(dt:float):
 			a.node.queue_free()
 			moving.erase(i)
 	for i in young:
+		if not seen(woods.list[i].at): continue
 		var g:float=woods.grown(i)
 		var k:=1.-pow(1.-g,2.2)
 		if g>.25: uproot(i)
@@ -233,6 +284,9 @@ func fly(dt:float):
 
 # ---------- bushes ----------
 func crush(i:int,v:Vector2):
+	if late_bushes.has(i) or not seen(woods.bushes[i].at):
+		late_bushes[i]=true
+		return
 	var q=stage.map.bushes[i]
 	var mm=batch(q)
 	if mm==null: return
@@ -245,7 +299,9 @@ func crush(i:int,v:Vector2):
 		var a=rng.randf()*TAU
 		var out=Vector2.from_angle(a)*rng.randf_range(1.5,3.6)+way*rng.randf_range(.5,2.5)
 		leaf(p+Vector3(cos(a)*.5,rng.randf_range(.2,.8),sin(a)*.5),Vector3(out.x,rng.randf_range(1.8,4.2),out.y),rng.randf()<.5)
-func bush_back(i:int): if bush_home.has(i): pressed.append([i,0.,true])
+func bush_back(i:int):
+	if late_bushes.has(i) or not seen(woods.bushes[i].at): late_bushes[i]=true
+	elif bush_home.has(i): pressed.append([i,0.,true])
 
 func finish():
 	for a in moving.values(): a.node.queue_free()

@@ -16,6 +16,7 @@ const Works=preload("res://rts/works.gd")
 const Water=preload("res://rts/water.gd")
 const Traits=preload("res://rts/traits.gd")
 const Maps=preload("res://rts/maps.gd")
+const Names=preload("res://rts/names.gd")
 
 var book=JSON.parse_string(FileAccess.get_file_as_string("res://rts/rules.json")).control
 var units={}               # id -> unit
@@ -39,6 +40,8 @@ var purses=[]              # money, energy and level of each side (economy.gd)
 var works
 var woods                  # trees that fall and grow, bushes (woods.gd)
 var drones                 # the repair drones of the headquarters (drones.gd)
+var objects                # objects with buffs on the flanks (objects.gd)
+var defend                 # tanks without orders answer for their own (defend.gd)
 var traits                 # what differs between the factions (traits.gd)
 var territory              # painted ground, set together with the fog (senses.gd)
 # the fog tells where buildings may go: func(team,point)->bool, empty means everywhere
@@ -139,6 +142,10 @@ func start(main,run:String,seed_add:=0):
 	woods=preload("res://rts/woods.gd").new(self)
 	fleet.woods=woods
 	parts.append(woods)
+	objects=preload("res://rts/objects.gd").new(self)
+	parts.append(objects)
+	defend=preload("res://rts/defend.gd").new(self)
+	parts.append(defend)
 	setup()
 	for team in sides.size():
 		if not lost[team]: works.deposits.ranked(team)      # here, not in the middle of a fight
@@ -201,10 +208,13 @@ func allies(team:int)->Array: return range(sides.size()).filter(func(n): return 
 func stands(team:int)->bool: return sides[team].get("stance","")=="hold"
 func color(team:int)->int: return book.factions.find(sides[team].faction)      # the colour index of the models
 func ink(team:int)->Color: return Color(str(book.ink[sides[team].faction]))
-# Out of the game: every headquarters of the alliance is down. While an ally holds out, the side plays on with what it has.
+# Every headquarters of the alliance is down: the match is lost for all of it.
 func defeated(team:int)->bool:
 	for n in lost.size(): if camps[n]==camps[team] and not lost[n]: return false
 	return true
+# Out of the game: a side goes with its own headquarters, an ally or not; the alliance wins or loses all the same.
+# With "each" off in rules.json, "out", it plays on with what it has while an ally holds out.
+func out(team:int)->bool: return lost[team] and book.out.each or defeated(team)
 func won(team:int)->bool: return winner>=0 and not hostile(winner,team)
 # A side of the only alliance that still has a headquarters, -1 while several have. Without `groups` every side is alone.
 static func last_standing(out:Array,groups:=[])->int:
@@ -215,14 +225,18 @@ static func last_standing(out:Array,groups:=[])->int:
 		elif groups.is_empty() or groups[n]!=groups[left]: return -1
 	return left
 
-# A headquarters is down. The last one of an alliance stops the whole alliance; the match goes on while two are left.
+# A headquarters is down: its side is out, the last one of an alliance ends the match for all of it. The match goes on
+# while two alliances are left.
 func defeat(team:int):
-	var out=lost.duplicate()
-	out[team]=true
-	var gone_=allies(team).all(func(n): return out[n])
-	if gone_:
-		for n in allies(team): orders.issue(n,units_of(n),{"type":"stop"},false)
+	var after=lost.duplicate()
+	after[team]=true
+	var gone_=allies(team).all(func(n): return after[n])
+	# an ally that fell before has been seen to in its time
+	var leaving=[team] if book.out.each else allies(team) if gone_ else []
+	for n in leaving: orders.issue(n,units_of(n),{"type":"stop"},false)
+	if book.out.blow_up and leaving: condemn(leaving)
 	lost[team]=true
+	if leaving and not gone_: objects.forsake(team)
 	# the energy of a headquarters and whatever it was studying go down with it
 	purses[team].hq=0
 	works.research[team]=null
@@ -232,14 +246,38 @@ func defeat(team:int):
 		over.emit(winner)
 		return
 	for n in sides.size():
-		if n==team: note.emit(n,"Ваш штаб пал" if gone_ else "Ваш штаб пал: командуй тем, что осталось")
+		if n==team: note.emit(n,"Ваш штаб пал" if gone_ else ALONE if book.out.each else "Ваш штаб пал: командуй тем, что осталось")
 		elif not hostile(n,team): note.emit(n,"Штаб союзника пал")
-		else: note.emit(n,"Фракция выбыла из боя" if gone_ else "Штаб противника снесён")
+		else: note.emit(n,"Фракция выбыла из боя" if out(team) else "Штаб противника снесён")
+
+# Said to a side that is out while its ally fights on, and kept on the screen (ui_state.gd).
+const ALONE="Твой штаб снесли. Союзник ещё держится"
+
+# What a side out of the game leaves behind blows up, one after another over a few seconds. Till its turn comes
+# it is dead weight: it harms nobody and nobody earns anything by shooting it (see duel_fight.gd and hurt()).
+var doomed=[]            # [when, unit id], the soonest first
+func condemn(teams:Array):
+	var all=units.values().filter(func(u): return u.alive and u.team in teams)
+	all.sort_custom(func(a,b): return a.id<b.id)
+	var step_s:float=float(book.out.seconds)/maxi(1,all.size())
+	for i in all.size(): doomed.append([clock+step_s*(i+1),all[i].id])
+	doomed.sort_custom(func(a,b): return a[0]<b[0])
+func written_off(team:int)->bool: return book.out.blow_up and out(team)
+func blow_up():
+	while not doomed.is_empty() and doomed[0][0]<=clock:
+		var u=units.get(doomed.pop_front()[1])
+		if u==null or not u.alive: continue
+		if not u.combat(): fall(u)
+		else:
+			# the way a machine dies in battle: the fight takes its crew out on the next step
+			u.body.hp=0.
+			u.body.alive=false
 
 # Machines a player sits down to are not left on the "hold" the empty seat gave them.
 func release(team:int):
 	var held=units_of(team).filter(func(u): return u.combat() and u.order.type=="hold")
 	if held: orders.issue(team,held,{"type":"stop"},false)
+	for u in held: u.order.erase("stay")          # nobody told them so: they answer for their own
 
 # What an army is worth: the prices of its machines, their levels and the health they have left.
 func army_of(team:int)->float:
@@ -251,10 +289,9 @@ func army_of(team:int)->float:
 func outmatched(team:int,share:float)->bool:
 	var strongest=0.
 	for n in sides.size():
-		if hostile(team,n) and not defeated(n): strongest=maxf(strongest,army_of(n))
+		if hostile(team,n) and not out(n): strongest=maxf(strongest,army_of(n))
 	if army_of(team)>=strongest*share: return false
-	# an ally that has lost its headquarters still fights with what it has
-	return not allies(team).any(func(n): return n!=team and army_of(n)>=strongest*share)
+	return not allies(team).any(func(n): return n!=team and not out(n) and army_of(n)>=strongest*share)
 
 # A side that sees no way back blows its own base up: everything it built falls, the headquarters last.
 signal surrendered(team:int)
@@ -357,13 +394,15 @@ func height_damage(from:Vector2,to:Vector2)->float:
 # Workers and buildings take damage through this door; a headquarters down ends the match. Returns what was taken.
 func hurt(u,value:float,by=null)->float:
 	if not u.alive or value<=0. or u.combat(): return 0.
+	if by and u.kind!="tree" and (written_off(u.team) or written_off(by.team)): return 0.
 	if u.kind=="drone": return drones.hurt(u,value)
 	if u.kind=="tree": return woods.hurt(u,value,by)
 	u.hit_at=clock
-	if by: value*=height_damage(by.m.p,u.pos())
+	if by: value*=height_damage(by.m.p,u.pos())*objects.mult(by.team,"damage")
 	value=minf(value,u.hp_left)
 	u.hp_left-=value
 	if by:
+		defend.struck(u,by)
 		var k=float(econ.xp.building if u.building() else econ.xp.worker)
 		var shooter=unit_of(by.tank)
 		if shooter: shooter.xp+=value*k
@@ -400,9 +439,10 @@ func manage(dt:float):
 	for u in units.values():
 		drill.tick(u,dt)
 		var now:float=u.hp()
-		if now<u.seen_hp-.01: alarm.emit(u.team,u.pos(),"Нас атакуют")
+		if now<u.seen_hp-.01: alarm.emit(u.team,u.pos(),Names.alarm(u.kind))
 		u.seen_hp=now
 	t=lap("orders and healing",t)
+	blow_up()
 	for part in parts: part.step(dt)
 
 # What stands in the picture, with a margin: the rest is animated a few times a second.
@@ -484,6 +524,11 @@ var lag=.5               # one frame, in steps: a step takes two frames, the pic
 func frame(dt:float):
 	if paused: return
 	var left:float=minf(dt,.1)*rate
+	ride(left)
+	if not blind: enliven(left)
+
+# The steps that are due, and the machines and shells drawn on their way between them.
+func ride(left:float):
 	owed_time+=left
 	if not half_done: tick=length()
 	var fast:=left<=tick*.75
@@ -512,7 +557,11 @@ func frame(dt:float):
 	# drawn a step and a frame behind: by then the next place is always known. While a step is half done its time counts too
 	lag=lerpf(lag,left/tick,.1)
 	var ahead:float=owed_time/tick+float(half_done)
-	glide.pose(1. if left>SLOW else (clampf(ahead-lag,0.,1.) if fast else clampf(ahead,0.,1.)))
+	var shell:=1. if left>SLOW else clampf(owed_time/tick,0.,1.)
+	glide.pose(1. if left>SLOW else (clampf(ahead-lag,0.,1.) if fast else clampf(ahead,0.,1.)),shell)
+
+# What moves with every frame and is no part of the match.
+func enliven(left:float):
 	var u=Time.get_ticks_usec()
 	flames(left)
 	u=lap("explosions",u)

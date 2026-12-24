@@ -95,7 +95,7 @@ func step()->bool:
 	var p=view.purse
 	# the next level of the headquarters comes first when its time is near
 	var kept=0.
-	if view.hq().alive and p.tier<bot.tier_target() and sim.works.research[bot.team]==null: kept=float(sim.econ.tier.research[str(p.tier+1)].elements)
+	if p.tier<bot.tier_target() and sim.works.research[bot.team]==null: kept=float(sim.econ.tier.research[str(p.tier+1)].elements)
 	var line=tech.ordered(bot.team)
 	for id in wishes():
 		if not tech.book.has(id) or tech.known(bot.team,id) or line.has(id): continue

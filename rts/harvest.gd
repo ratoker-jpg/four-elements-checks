@@ -78,7 +78,7 @@ func step(u,dt:float):
 			if not sim.works.deposits.alive(j.dep):
 				stop_digging(u)
 				return
-			j.t+=dt
+			j.t+=dt*sim.objects.mult(u.team,"mining")
 			if j.t<float(cfg.scoop_time): return
 			j.t-=float(cfg.scoop_time)
 			if j.dep.endless: j.rich=true
@@ -110,7 +110,7 @@ func step(u,dt:float):
 			elif stuck(u,dt,20.): give_up(u)
 		"dump":
 			if not dock_alive(u): return
-			j.t+=dt
+			j.t+=dt*sim.objects.mult(u.team,"mining")
 			if j.t<float(cfg.dump_time): return
 			deliver(u)
 			j.state="leave"

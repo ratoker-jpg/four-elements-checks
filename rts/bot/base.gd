@@ -11,6 +11,9 @@ var energy_hold=0         # energy the army must leave free for a building
 var worker_hold=0         # and for the workers that keep the side alive
 var picked={}             # type -> cell found, ordered on the next decision
 var tried={}              # cell -> plans given for it: a place that keeps coming to nothing is left alone
+var sent={}               # site id -> [builders sent to it in vain, since when, how far the walls have got]
+const GIVE_UP=4           # after so many goes without a brick laid
+const PATIENCE=20.        # and no sooner than this
 
 const Spots=preload("res://rts/bot/spots.gd")
 
@@ -24,10 +27,9 @@ func step():
 	saving=0.
 	energy_hold=0
 	var hq=view.hq()
-	if hq==null: return
+	if hq==null or not hq.alive: return
 	if workers(hq): return
-	# without a headquarters the workers go on and a begun site is finished; a level or a new building cannot be had
-	if hq.alive and research(hq): return
+	if research(hq): return
 	construct()
 
 # ---------- workers ----------
@@ -43,7 +45,7 @@ func workers(_hq)->bool:
 	var harvesters=view.of("harvester").size()+queued("harvester")
 	var gates=view.done("factory")
 	# nobody digs: the money for a harvester (and for the factory that makes it) is taken back from wherever it went
-	if harvesters==0 and (_hq.alive or count("factory")>0):
+	if harvesters==0:
 		var need=p.price("harvester")+(p.price("factory") if count("factory")==0 else 0.)
 		if p.minerals<need and raise_money(): return true
 	# tanks share the line and the grid: the energy of the workers that keep the side alive is not theirs
@@ -136,15 +138,26 @@ func free_builder():
 				stuck.erase(u.id)
 	return null
 
+# A site nobody can drive up to takes every order and grows by nothing: it is cancelled for the refund and the
+# household goes on, elsewhere.
+func resume(builder,site):
+	var q:Array=sent.get(site.id,[0,view.now(),-1.])
+	if site.progress>q[2]+.001: q=[0,view.now(),site.progress]
+	sent[site.id]=q
+	if q[0]>=GIVE_UP and view.now()-q[1]>=PATIENCE:
+		var cell:Vector2i=sim.works.build.cell_of(site.at)
+		if bot.order([site],{"type":"cancel"}).done.is_empty(): return
+		spots.bad[cell]=true
+		sent.erase(site.id)
+	elif not bot.order([builder],{"type":"build","target":site}).done.is_empty(): q[0]+=1
+
 func construct():
 	var builder=free_builder()
 	# a started site without a builder is finished first
 	for b in view.buildings():
 		if b.progress<1. and builder!=null and not view.of("builder").any(func(u): return u.order.get("target")==b or u.queue.any(func(o): return o.get("target")==b)):
-			bot.order([builder],{"type":"build","target":b})
+			resume(builder,b)
 			return
-	var hq=view.hq()
-	if not hq.alive: return
 	var type=next_type()
 	if type=="" or bot.view.now()<no_room.get(type,0.): return
 	var p=view.purse

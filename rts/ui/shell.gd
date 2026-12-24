@@ -46,6 +46,7 @@ func start(stage,on_owner_screen:=false):
 	if play:
 		options.load_file()
 		profile.load_file()
+		if options.novice() and profile.matches==0: go_easy()
 	options.saving=play
 	profile.saving=play
 	lobby.set_faction(0,options.faction)
@@ -66,6 +67,11 @@ func start(stage,on_owner_screen:=false):
 	layer.add_child(screens)
 	apply()
 	open_menu()
+
+# The very first match opens against the easy bot.
+func go_easy():
+	lobby.level="easy"
+	lobby.preset("1x1")
 
 # ---------- menu ----------
 func open_menu():
@@ -147,6 +153,12 @@ func begin():
 		if team!=session.sim.player and session.sim.bases[team]!=null: Bot.join(session.sim,team,str(seats[team].level),randi())
 	if slow: await piece(world.PACE.hud,"Включаю приборы")
 	hud=Hud.new()
+	hud.guide=options.goals and options.novice() and kind=="duel"
+	hud.goals.closed.connect(func():
+		options.goals=false
+		options.save()
+		hud.guide=false
+		hud.refresh())
 	add_child(hud)
 	hud.start(session,sight.view)
 	hud.podium.ready_picture.connect(screens.queue_redraw)
@@ -273,6 +285,7 @@ func finish(won:bool,text:String):
 	var rows=preload("res://rts/ui/economy_feed.gd").rows(session.sim,order)
 	var columns=order.map(func(n): return {"team":n,"name":title(n),"winner":session.sim.won(n)})
 	screens.result={"won":won,"text":text,"time":clock(),"rows":rows,"history":history,"best":best,"sides":columns}
+	options.goals=false
 	options.last="%s, %d:%02d"%["победа" if won else "поражение",int(clock())/60,int(clock())%60]
 	options.save()
 	screens.result.trophies=profile.record(deed(won)).map(func(t): return Profile.title(t))

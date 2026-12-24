@@ -20,10 +20,10 @@ var defended=0.
 var threat_at=Vector2.INF
 var attacks=[]           # [time, machines] of every launch
 var home=Vector2.INF
-var home_of=null          # the headquarters that gather point belongs to
 var aim=-1               # the side the last wave was aimed at
 var chosen=-1
 var sieges=0
+var grab                  # the detachment for the objects with buffs (grab.gd)
 var posts={}             # id -> place it holds in a blockade
 var sieged=-999.         # when the last one began
 var hunted=0.            # when an enemy digger was last seen during it
@@ -34,13 +34,12 @@ func _init(bot_):
 	bot=bot_
 	sim=bot.sim
 	view=bot.view
+	grab=preload("res://rts/bot/grab.gd").new(self)
 
 # A free patch in front of the base, off the lane of the harvesters.
 func gather_point()->Vector2:
+	if home.is_finite(): return home
 	var hq=view.home()
-	# the own one fell: the army moves to the ally's
-	if home.is_finite() and hq==home_of: return home
-	home_of=hq
 	var front:Vector2=hq.get_meta("front")
 	var inward=hq.at.direction_to(Vector2.ZERO)
 	for turn in [0.,.3,-.3,.6,-.6,1.,-1.,1.5,-1.5]:
@@ -54,9 +53,11 @@ func gather_point()->Vector2:
 	home=sim.field.settle(hq.at+front*30.,3.)
 	return home
 
-# The ways down from a base: the feet of the ramps by it, the nearest to the other side first. A map without
-# ramps there: the point where the road to the other base leaves it.
+# The ways out of a base: the feet of the ramps by it, the nearest to the other side first. A flat base has no ramps:
+# there the road to the other base is followed, and then the one that is left when the first way out is shut.
 const NEAR=70.
+const LEAVES=45.          # metres of road from the base to the way out
+const APART=26.           # so far from the first one is the second
 func exits(of_base:Vector2,towards:Vector2)->Array:
 	var key=[of_base,towards]
 	if exits_.has(key): return exits_[key]
@@ -71,21 +72,37 @@ func exits(of_base:Vector2,towards:Vector2)->Array:
 		# down and away from the base: a ramp inside it leads nowhere out
 		if foot.distance_to(of_base)<c.distance_to(of_base): continue
 		if not out.any(func(o): return o.distance_to(foot)<25.): out.append(foot)
-	if out.is_empty():
-		var line=sim.field.route(of_base+of_base.direction_to(towards)*14.,towards+towards.direction_to(of_base)*14.)
-		var run=0.
-		for i in line.size()-1:
-			run+=line[i].distance_to(line[i+1])
-			if run>=45.:
-				out.append(line[i+1])
-				break
+	var plain=way_out(of_base,towards,[])
+	if out.is_empty() and plain: out.append(sim.field.settle(plain[0],2.5))
+	if out.size()==1 and plain:
+		var wall=[]
+		var r=int(APART*.5)
+		for x in range(-r,r+1):
+			for y in range(-r,r+1): if x*x+y*y<=r*r: wall.append(out[0]+Vector2(x,y)*2.)
+		var other=way_out(of_base,towards,wall)
+		# a road all round the map is no way out worth guarding
+		if other and other[1]<plain[1]*2.:
+			var p:Vector2=sim.field.settle(other[0],2.5)
+			if p.distance_to(out[0])>=APART-4.: out.append(p)
 	out.sort_custom(func(a,b): return a.distance_squared_to(towards)<b.distance_squared_to(towards))
 	exits_[key]=out
 	return out
 
-func drive(list:Array,type:String,p:Vector2)->bool:
+# Where the road between two bases leaves the first one, and how long the road is; [] when there is none.
+func way_out(a:Vector2,b:Vector2,shut:Array)->Array:
+	var line=sim.field.route(a+a.direction_to(b)*14.,b+b.direction_to(a)*14.,shut)
+	# the net gives the nearest it can get to when the way is closed
+	if line.is_empty() or line[-1].distance_to(b)>40.: return []
+	var run=0.
+	var at=null
+	for i in line.size()-1:
+		run+=line[i].distance_to(line[i+1])
+		if at==null and run>=LEAVES: at=line[i+1]
+	return [at,run] if at!=null else []
+
+func drive(list:Array,type:String,p:Vector2,stay:=false)->bool:
 	if list.is_empty(): return false
-	return not bot.order(list,{"type":type,"point":sim.field.settle(p,2.5)}).done.is_empty()
+	return not bot.order(list,{"type":type,"point":sim.field.settle(p,2.5),"stay":stay}).done.is_empty()
 
 # Those who are not already going there.
 func astray(list:Array,p:Vector2,slack:float)->Array:
@@ -99,12 +116,16 @@ func power(list:Array)->float:
 	for u in list: sum+=view.value(u)
 	return sum
 
-func tanks()->Array: return view.of("tank").filter(func(u): return u.id!=scout and not raiders.has(u.id))
+func tanks()->Array: return view.of("tank").filter(func(u): return u.id!=scout and not raiders.has(u.id) and not grab.has(u.id))
 
 # ---------- one decision ----------
 func step():
 	if view.home()==null: return
-	if defend(): return
+	if defend():
+		# the step ends here: the detachment is called off now, or it turns back when the enemy slips out of sight
+		if grab.pad>=0: grab.dismiss(10.)
+		return
+	grab.step()
 	if state=="hold": hold()
 	elif state=="siege": siege()
 	elif state=="attack": attack()
@@ -205,10 +226,12 @@ func siege():
 		return
 	var ways=exits(p,view.home().at)
 	var places=ways.slice(0,clampi(out.size()/PACK,1,ways.size()))
-	# the rich place nobody can dig dry, when there are machines to spare
-	if out.size()>=(places.size()+1)*PACK:
-		for d in sim.works.deposits.list:
-			if d.endless: places.append(d.at+d.at.direction_to(view.home().at)*(d.r+6.))
+	# the rich places nobody can dig dry, the nearest to that base first, while there are machines to spare: some maps
+	# have three of them, and with all three taken nobody was left for the main way
+	var rich=sim.works.deposits.list.filter(func(d): return d.endless)
+	rich.sort_custom(func(a,b): return a.at.distance_squared_to(p)<b.at.distance_squared_to(p))
+	for d in rich:
+		if out.size()>=(places.size()+1)*PACK: places.append(d.at+d.at.direction_to(view.home().at)*(d.r+6.))
 	for g in view.ghosts.values():
 		if g.kind=="harvester" and view.now()-g.time<5.: hunted=view.now()
 	if view.now()-since>SIEGE or view.now()-since>DRY_SIEGE and view.now()-hunted>DRY_SIEGE:
@@ -269,7 +292,7 @@ func hold():
 		if choke: siege()
 		else: attack()
 		return
-	var late=list.filter(func(u): return not ambush.has(u.id) and u.order.type=="idle" and u.pos().distance_to(g)>18.)
+	var late=list.filter(func(u): return not ambush.has(u.id) and u.order.type=="idle" and not u.order.has("help") and u.pos().distance_to(g)>18.)
 	if late: drive(late,"attack_move",g)
 
 # A third of those at home, three at most, stands behind trees by the road to the base. Long guns and medics do not.
@@ -287,7 +310,7 @@ func lie_in_wait()->bool:
 	var list=astray(fit.filter(func(u): return ambush.has(u.id)),p,3.)
 	if list.is_empty(): return false
 	lain+=1
-	return drive(list,"move",p)
+	return drive(list,"move",p,true)
 
 func launch_now(list:Array)->bool:
 	var n=list.size()
@@ -473,7 +496,7 @@ func scouting()->bool:
 	if view.now()<60. or starts.is_empty() or mine.size()<1: return false
 	var old=starts.filter(func(s): return view.now()-maxf(scouted.get(s.team,-999.),sent.get(s.team,-999.))>(float(bot.cfg.night.news) if view.daylight()<.5 else 150.))
 	if old.is_empty(): return false
-	var fast=mine.filter(func(u): return u.body.hull_type in ["wasp","hornet"] and u.body.turret_type!="railgun")
+	var fast=mine.filter(func(u): return not grab.has(u.id) and u.body.hull_type in ["wasp","hornet"] and u.body.turret_type!="railgun")
 	if fast.is_empty(): return false
 	var s=old[0]
 	if drive([fast[0]],"move",s.pos.move_toward(view.home().at,20.)):

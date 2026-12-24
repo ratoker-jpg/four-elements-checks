@@ -1,7 +1,7 @@
 extends "res://rts/tests/kit.gd"
 # Modes: 1x1, 2x2, 1x2, every side for itself. auto/run.ps1 check_modes [part]
 #   rules          alliances, shared sight, no harm to friends, defeat and victory
-#   orphan         a bot whose own headquarters fell fights on beside its ally
+#   fallen         a side whose headquarters fell is out at once, whole base and army, and its ally fights on
 #   game.<map>.<preset>[.<faction>]   bots on every seat, from the start to a victory, no picture
 # Without a part: all of them, two at a time.
 const Lobby=preload("res://rts/ui/lobby.gd")
@@ -17,7 +17,7 @@ func go():
 	var args=OS.get_cmdline_user_args()
 	var part=args[0] if args.size()>0 and args[0]!="" else "rules"
 	if part=="rules": await rules()
-	elif part=="orphan": await orphan()
+	elif part=="fallen": await fallen()
 	else:
 		var q=part.split(".")
 		await game(q[1],q[2],q[3] if q.size()>3 else "green")
@@ -132,14 +132,13 @@ func endings():
 	var supply=purse(0).supply()
 	fell(0)
 	go_on(1.)
-	ok("my headquarters down, the ally holds: the match goes on and I am not out",sim.lost[0] and not sim.defeated(0) and sim.winner<0 and won[0]<0)
-	var tanks=of("tank",0)
-	var r=sim.orders.issue(0,tanks,{"type":"move","point":sim.bases[1].at+Vector2(10,10)},false)
-	ok("I still command what is left",r.done.size()==tanks.size() and tanks.size()>0,r.reason)
+	ok("my headquarters down, the ally holds: I am out, the match is not lost",sim.lost[0] and sim.out(0) and not sim.defeated(0) and not sim.out(1) and sim.winner<0 and won[0]<0)
+	var r=sim.orders.issue(0,of("tank",0)+of("harvester",0),{"type":"move","point":sim.bases[1].at+Vector2(10,10)},false)
+	ok("no order is taken from a side that is out, and it is told why",r.done.is_empty() and r.reason!="",r.reason)
 	ok("the energy of the fallen headquarters went with it",purse(0).supply()<supply or supply==0,"%d -> %d"%[supply,purse(0).supply()])
 	go_on(20.)
-	ok("a side without a headquarters lives on",of("harvester",0).size()>0 and sim.winner<0)
-	ok("and still sees with the ally",sim.vision.sees(0,sim.bases[1].at))
+	ok("nothing of it is left, its ally is whole",mine(0).is_empty() and of("harvester",1).size()>0 and sim.winner<0,"%d left"%mine(0).size())
+	ok("and it still sees with the ally",sim.vision.sees(0,sim.bases[1].at))
 	fell(1)
 	ok("both headquarters of the team down: out, and the others have not won yet only if two camps stand",sim.defeated(0) and sim.defeated(1) and sim.winner>=2 and sim.won(2) and sim.won(3) and not sim.won(0),str(sim.winner))
 	ok("the signal names a winner of the other team",won[0]==sim.winner)
@@ -162,33 +161,231 @@ func endings():
 	fell(2)
 	ok("both fall: the one wins",sim.won(0),str(sim.winner))
 	await close()
+	await leftovers()
 
-# As endings(), but with bots on every seat: the match keeps the side in the game, so must the one who plays it.
-func orphan():
-	await put_map("four")
-	begin(lobby("four","2x2").sides(),"duel",3,true)
+# Every side for itself: what a side out of the game leaves behind blows up, and hurts nobody.
+func mine(team:int)->Array: return sim.units_of(team).filter(func(u): return u.alive)
+func leftovers():
+	var runs=[]
+	for again in 2:
+		begin(lobby("four","ffa").sides(),"duel",3,true)
+		go_on(2.)
+		# tanks of side 1 and a tank of side 0 face to face, a worker of side 0 beside them
+		var h=of("harvester",0)[0]
+		var at:Vector2=hq(0).at+hq(0).get_meta("front")*30.
+		var three=[]
+		for i in 3: three.append(sim.spawn_tank(1,["hunter","smoky",1,1],sim.field.settle(at+Vector2(i*5-5,14),2.),Vector2.UP))
+		for i in 40: sim.spawn_tank(1,["wasp","smoky",0,0],sim.field.settle(hq(1).at+hq(1).get_meta("front")*(22.+i/8*4.)+Vector2(i%8*4.-14.,0),2.),Vector2.UP)
+		# a base of side 1: two finished buildings and one begun
+		for type in ["powerplant","separator"]: put(1,type,cell(type,1))
+		works.raise_building(1,"powerplant",works.build.centre(cell("powerplant",1)),0.,35.)
+		var had:int=mine(1).size()
+		var kills:int=works.stats[0].killed
+		var lost_tanks:int=works.stats[0].lost
+		var taken:float=h.hp_left
+		var watcher=sim.spawn_tank(0,["mammoth","smoky",0,0],sim.field.settle(at,3.),Vector2.DOWN)
+		var whole:float=watcher.hp()
+		var xp:float=watcher.xp
+		fell(1)
+		var buildings:int=mine(1).filter(func(u): return u.building()).size()
+		var blows=[]
+		var began:float=sim.clock
+		var gone_at=func(u): if u.team==1: blows.append(snappedf(sim.clock-began,.01))
+		sim.unit_gone.connect(gone_at)
+		go_on(5.)
+		var left=mine(1).size()
+		var crews=sim.fight.crews.filter(func(c): return c.team==1 and c.tank.alive).size()
+		if again==0:
+			ok("five seconds after a side is out it has no machine and no building left",buildings==3 and left==0 and crews==0,"of %d (%d buildings besides the headquarters): %d units, %d crews"%[had,buildings,left,crews])
+			ok("they blow up one after another, not all at once",blows.size()>=40 and blows[-1]-blows[0]>2.5 and blows[-1]<=4.,"%d blasts from %.2f to %.2f s"%[blows.size(),blows[0] if blows else 0.,blows[-1] if blows else 0.])
+			ok("nobody else is hurt by it and nobody earns by it",watcher.hp()==whole and h.hp_left==taken and watcher.xp==xp and works.stats[0].killed==kills and works.stats[0].lost==lost_tanks,"the tank %d -> %d, experience %.1f -> %.1f"%[int(whole),int(watcher.hp()),xp,watcher.xp])
+			ok("the other three play on",sim.winner<0 and [0,2,3].all(func(n): return mine(n).size()>0 and not sim.defeated(n)))
+		go_on(20.)
+		runs.append([snappedf(sim.clock,.01),blows,mine(0).size(),mine(2).size(),mine(3).size(),int(watcher.hp())])
+		await close()
+	ok("and the match stays repeatable",runs[0]==runs[1],str(runs[0].slice(2)))
+
+# ---------- one of a team is out ----------
+# Bots on the seats, a base worth the name and an army for every side.
+func four(preset:String,seed_:int,warm:=60.,idle:=[])->Array:
+	begin(lobby("four",preset).sides(),"duel",seed_,true)
 	var bots=[]
-	for team in 4: bots.append(Bot.join(sim,team,"medium",3+team,"economy"))
-	go_on(150.)
-	# money, energy and machines enough: nothing but the bot itself can be the reason to stand still
-	for i in 3: put(2,"powerplant",cell("powerplant",2))
-	rich(2)
-	var front=hq(2).at+hq(2).get_meta("front")*30.
-	for i in 6: sim.spawn_tank(2,["hunter","smoky",1,1],sim.field.settle(front+Vector2(i%3*5.,i/3*5.),2.5),Vector2.DOWN)
-	go_on(2.)
+	for team in sim.sides.size():
+		bots.append(null if team in idle else Bot.join(sim,team,"medium",seed_+team,"economy"))
+	for team in sim.sides.size():
+		for type in ["powerplant","separator","factory"]: put(team,type,cell(type,team))
+		var front=hq(team).at+hq(team).get_meta("front")*30.
+		for i in 6: sim.spawn_tank(team,["hunter","smoky",1,1],sim.field.settle(front+Vector2(i%3*5.,i/3*5.),2.5),Vector2.DOWN)
+	go_on(warm)
+	return bots
+
+# What the match looks like, to the last digit.
+func trace()->Array:
+	var out=[snappedf(sim.clock,.01),sim.winner,sim.lost.duplicate()]
+	for u in sim.units.values(): out.append([u.id,u.team,u.kind,u.alive,u.pos(),u.hp_left if u.building() else u.hp() if u.combat() else u.hp_left])
+	for n in sim.sides.size(): out.append([purse(n).minerals,purse(n).elements])
+	return out
+
+func fallen():
+	await put_map("four")
+	await player_out()
+	await ally_out()
+	await rival_out()
+	await both_out()
+	await no_waste()
+	await old_way()
+	for preset in ["1x1","ffa"]: await untouched(preset)
+
+# The seat of the player: nobody plays it here, the ally is a bot.
+func player_out():
+	var bots=four("2x2",3,60.,[0])
+	rich(0)
+	# a tank in the line, a site begun, a line of study, an object taken and what it gave
+	var works_=of("factory",0)
+	issue(works_,{"type":"produce","hull":"wasp","gun":"smoky"})
+	issue(of("hq",0),{"type":"research"})
+	works.raise_building(0,"powerplant",works.build.centre(cell("powerplant",0)),0.,35.)
+	var things=sim.objects
+	var pads:bool=things.pads.size()>1
+	if pads:
+		things.pads[0].owner=0
+		things.pads[0].wait=60.
+		things.pads[1].holder=0
+		things.pads[1].hold=1.
+	var ids=things.cfg.buffs.keys().filter(func(k): return things.cfg.buffs[k].has("effect"))
+	var good=ids.filter(func(k): return not things.cfg.buffs[k].get("enemy",false))
+	var bad=ids.filter(func(k): return things.cfg.buffs[k].get("enemy",false))
+	things.give(0,good[0])
+	things.give(1,good[0])
+	if bad: things.give(0,bad[0])
+	var running:int=things.effects.size()
+	var notes=[]
+	sim.note.connect(func(team,t): if team==0: notes.append(t))
+	var over=[false]
+	sim.over.connect(func(_w): over[0]=true)
+	var mate:int=mine(1).size()
+	var had:int=mine(0).size()
+	var orders:int=bots[1].count
+	var blows=[]
+	var began:float=sim.clock
+	sim.unit_gone.connect(func(u): if u.team==0: blows.append(snappedf(sim.clock-began,.01)))
+	fell(0)
+	ok("the player is out, the alliance is not: no end of the match",sim.out(0) and not sim.defeated(0) and sim.winner<0 and not over[0])
+	ok("in plain words",notes.has(sim.ALONE) and s.ui.state.message==sim.ALONE,str(notes))
+	ok("no order for what still stands, no tank, no building",issue(of("tank",0),{"type":"stop"}).done.is_empty() and issue(of("factory",0),{"type":"train","what":"harvester"}).done.is_empty() and issue(of("builder",0),{"type":"build","what":"separator","cell":cell("separator",0)}).done.is_empty())
+	ok("what it held and what it had set going is gone, the ally's stays",things.pads.all(func(p): return p.owner!=0 and p.holder!=0) and things.effects.size()>0 and things.effects.all(func(e): return e.team==1 and e.by==1),"%d effects of %d, objects %s"%[things.effects.size(),running,str(pads)])
+	things.paint()             # an object that is shut and nobody's
+	go_on(1.)
+	ok("the blasts go one after another",blows.size()>0 and mine(0).size()>0,"%d gone, %d wait"%[blows.size(),mine(0).size()])
+	go_on(4.)
+	ok("five seconds later nothing of the player is left",mine(0).is_empty() and sim.doomed.is_empty() and blows[-1]<=4.,"%d units, %d blasts, the last at %.2f s"%[had,blows.size(),blows[-1]])
+	ok("the ally's base stands",mine(1).size()>=mate-2 and sim.bases[1].alive,"%d -> %d"%[mate,mine(1).size()])
+	go_on(60.)
+	s.ui.refresh()
+	ok("the ally plays on",bots[1].count>orders and sim.winner<0 and mine(0).is_empty(),"%d orders"%(bots[1].count-orders))
+	ok("the words stay on the screen and the end of the match is not shown",s.ui.state.message==sim.ALONE and not s.ui.state.defeated and s.ui.state.summary=="",s.ui.state.message)
+	ok("the player looks with the ally's eyes",mine(1).all(func(u): return sim.visible_to(0,u)))
+	# the ally wins: so does the player
 	fell(2)
-	ok("the side stays in the match: the ally holds",sim.lost[2] and not sim.defeated(2) and sim.winner<0 and sim.bases[3].alive)
-	var orders=bots.map(func(b): return b.count)
-	var made:int=works.stats[2].tanks
-	var at={}
-	for u in of("tank",2): at[u.id]=u.pos()
-	go_on(120.)
-	var moved=of("tank",2).filter(func(u): return at.has(u.id) and at[u.id].distance_to(u.pos())>12.).size()+at.keys().filter(func(id): return not sim.units.has(id)).size()
-	ok("its bot goes on giving orders",bots[2].count-orders[2]>=5,"%d in two minutes, the others %s"%[bots[2].count-orders[2],str([0,1,3].map(func(n): return bots[n].count-orders[n]))])
-	ok("its factories go on",works.stats[2].tanks>made,"%d tanks more, %d minerals"%[works.stats[2].tanks-made,purse(2).minerals])
-	ok("its tanks do not stand where they stood",moved>=at.size()/2,"%d of %d"%[moved,at.size()])
-	ok("no order goes against the ally",not of("tank",2).any(func(u): return u.order.type=="attack" and not sim.hostile(2,u.order.target.team)))
+	fell(3)
+	ok("the ally won: both won",over[0] and sim.won(0) and sim.won(1) and not sim.won(2),str(sim.winner))
 	await close()
+
+func ally_out():
+	var bots=four("2x2",4,60.,[0])
+	var own:int=mine(0).size()
+	fell(1)
+	var orders:int=bots[1].count
+	go_on(30.)
+	ok("the ally of the player is out: its things are gone, the player's stand",sim.out(1) and not sim.out(0) and not sim.defeated(1) and mine(1).is_empty() and mine(0).size()>=own-2,"%d and %d of %d"%[mine(1).size(),mine(0).size(),own])
+	ok("its bot is silent",bots[1].count==orders,"%d orders"%(bots[1].count-orders))
+	ok("the player still commands and nothing is written on the screen for good",not issue(of("tank",0),{"type":"stop"}).done.is_empty() and s.ui.words()!=sim.ALONE)
+	fell(0)
+	ok("then the player's falls: lost",sim.defeated(0) and sim.defeated(1) and sim.won(2) and sim.won(3) and not sim.won(0),str(sim.winner))
+	await close()
+
+func rival_out():
+	var bots=four("2x2",5,60.,[0])
+	var mate:int=mine(3).size()
+	fell(2)
+	go_on(30.)
+	ok("one of the rivals is out: its things are gone, the other one fights on",sim.out(2) and not sim.defeated(2) and mine(2).is_empty() and mine(3).size()>=mate-2 and sim.winner<0,"%d and %d of %d"%[mine(2).size(),mine(3).size(),mate])
+	ok("the bots of the others go on, and none aims at what is gone",bots[1].count>0 and bots[3].count>0 and bots[1].war.chosen!=2 and bots[1].view.ghosts.values().all(func(g): return g.team!=2))
+	ok("a side that is out holds nobody from giving up",sim.outmatched(3,1e6))
+	fell(3)
+	ok("the second falls: victory",sim.won(0) and sim.won(1),str(sim.winner))
+	await close()
+
+# Not one step of the match between the two.
+func both_out():
+	four("2x2",6,20.)
+	var over=[]
+	sim.over.connect(func(w): over.append(w))
+	var had:int=mine(2).size()+mine(3).size()-2
+	fell(2)
+	fell(3)
+	ok("both headquarters of a team in one tick: one end of the match, the others won",over.size()==1 and sim.won(0) and sim.won(1) and sim.defeated(2) and sim.defeated(3),str(over))
+	ok("everything of both waits for its blast once",sim.doomed.size()==had and sim.doomed.map(func(q): return q[1]).all(func(id): return sim.doomed.filter(func(q): return q[1]==id).size()==1),"%d of %d"%[sim.doomed.size(),had])
+	await close()
+	# one from either team
+	four("2x2",7,20.)
+	fell(0)
+	fell(2)
+	go_on(6.)
+	ok("one of each team in one tick: both are gone, the other two play on",mine(0).is_empty() and mine(2).is_empty() and mine(1).size()>0 and mine(3).size()>0 and sim.winner<0)
+	await close()
+
+# A gun with a tank of a side that is out near by and one of its living ally farther off.
+func no_waste():
+	four("2x2",11,2.,[0,1,2,3])
+	var at:Vector2=sim.field.settle(hq(2).at+hq(2).get_meta("front")*34.,4.)
+	var gun=sim.spawn_tank(2,["mammoth","smoky",0,0],at,Vector2.DOWN)
+	var living=sim.spawn_tank(1,["mammoth","smoky",0,0],sim.field.settle(at+Vector2(0,15),2.5),Vector2.UP)
+	var near=sim.spawn_tank(0,["mammoth","smoky",0,0],sim.field.settle(at+Vector2(7,0),2.5),Vector2.UP)
+	for u in [gun,living,near]:
+		u.body.max_hp=1e6
+		u.body.hp=1e6
+		sim.drill.start(u,{"type":"hold"})
+	# nobody else has a say in it
+	for u in sim.units.values(): if u.combat() and not u in [gun,living,near]: sim.fall(u)
+	go_on(1.5)
+	ok("before: the gun is on the nearest one",gun.c.foe==near.body)
+	fell(0)
+	go_on(.6)
+	var on=[0,0,0]
+	for i in 40:
+		sim.step(STEP)
+		if not near.alive: break
+		on[0]+=1
+		if gun.c.foe==near.body: on[1]+=1
+		if gun.c.foe==living.body: on[2]+=1
+	ok("no gun wastes its shells on what waits for the blast: it turns to the living",on[0]>10 and on[1]==0 and on[2]>0,"%d steps, %d at the fallen, %d at the living"%on)
+	await close()
+
+func old_way():
+	four("2x2",8,5.)
+	sim.book.out.each=false
+	fell(0)
+	go_on(5.)
+	ok("the switch off: a side with an ally keeps what it has, as before",mine(0).size()>0 and sim.doomed.is_empty() and not sim.out(0) and not issue(of("tank",0),{"type":"stop"}).done.is_empty())
+	sim.book.out.each=true
+	await close()
+
+# A duel and every side for itself: the same match to the last digit, the rule on or off.
+func untouched(preset:String):
+	var runs=[]
+	for each in [true,true,false]:            # the first match of a process differs a little: not compared
+		four(preset,9,40.)
+		sim.book.out.each=each
+		var last:int=sim.sides.size()-1
+		sim.hurt(sim.bases[last],1e9)
+		for i in 50: sim.step(STEP)           # in a duel this is the end, the blasts go on after it
+		var at=trace()
+		for i in (1500 if sim.winner<0 else 100): sim.step(STEP)
+		runs.append([at,trace()])
+		sim.book.out.each=true
+		await close()
+	ok("%s: the rule changes nothing"%preset,runs[1]==runs[2],"%d units"%runs[1][0].size())
 
 # Seats nobody took are free ground, the taken ones stay walls.
 func seats():

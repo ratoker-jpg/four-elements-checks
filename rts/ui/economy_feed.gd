@@ -86,7 +86,7 @@ static func cost(b:Dictionary,purse,econ)->Dictionary:
 static func care(sim,team:int)->Array:
 	var works=sim.works
 	var e=sim.purses[team]
-	var found={"factory":[],"builder":[],"harvester":[],"ready":[],"separator":[],"laboratory":[]}
+	var found={"factory":[],"builder":[],"harvester":[],"ready":[],"separator":[],"laboratory":[],"site":works.build.forsaken(team).map(func(b): return b.id)}
 	var tech=works.get("tech")
 	var ripe=tech.view(team).items.values().filter(func(it): return it.state=="ready").size() if tech else 0
 	for u in sim.units_of(team):
@@ -100,9 +100,9 @@ static func care(sim,team:int)->Array:
 			if u.idle() and (u.kind=="builder" or u.job.get("state","")=="idle"): found[u.kind].append(u.id)
 		elif u.kind=="tank" and works.pending(u)>0: found.ready.append(u.id)
 	var out=[]
-	for q in [["factory","factory","Завод стоит","Завод без заказов","Клик выберет его"],["builder","builder","Строитель ждёт","Строитель без дела","Клик выберет его: дальше B — строить"],["harvester","harvester","Сборщик ждёт","Сборщик без дела","Клик выберет его: дальше правый клик по кристаллам"],["ready","ready","Улучшить","Танки набрали опыт","Клик выберет их: дальше Z — корпус, X — пушка"],["separator","separator","Сырьё копится","Сепаратор не успевает","Строй ещё сепаратор" if not e.deficit() else "Не хватает энергии: нужна электростанция"],["laboratory","laboratory","Лаборатория ждёт","Лаборатория свободна","Клик выберет её: можно изучить %d"%ripe]]:
+	for q in [["site","build","Стройка брошена","Здание недостроено","Клик покажет её. Выбери строителя и щёлкни по ней правой кнопкой"],["factory","factory","Завод стоит","Завод без заказов","Клик выберет его"],["builder","builder","Строитель ждёт","Строитель без дела","Клик выберет его: дальше B — строить"],["harvester","harvester","Сборщик ждёт","Сборщик без дела","Клик выберет его: дальше правый клик по кристаллам"],["ready","ready","Улучшить","Танки набрали опыт","Клик выберет их: дальше Z — корпус, X — пушка"],["separator","separator","Сырьё копится","Сепаратор не успевает","Строй ещё сепаратор" if not e.deficit() else "Не хватает энергии: нужна электростанция"],["laboratory","laboratory","Лаборатория ждёт","Лаборатория свободна","Клик выберет её: можно изучить %d"%ripe]]:
 		var list=found[q[0]]
-		if list: out.append({"id":q[0],"icon":q[1],"text":q[2],"count":list.size(),"title":q[3],"more":q[4],"units":list,"urgent":q[0]=="separator"})
+		if list: out.append({"id":q[0],"icon":q[1],"text":q[2],"count":list.size(),"title":q[3],"more":q[4],"units":list,"urgent":q[0] in ["separator","site"]})
 	return out
 
 # Every order of a line can be taken back by itself.

@@ -12,6 +12,9 @@ var sim
 var build
 var shown={}             # {type, cell, yaw, reason}: the last whole answer
 var asked=[]             # team, type, cell, yaw of the search under way or finished
+var told=[]              # what the shown answer was given to
+var waits=0              # frames the search for another one has taken since then
+const PATIENT=4          # and this many of them nobody notices
 var number=0             # of the search: an older one that wakes up sees that it is over
 var busy=false
 var done_at=0
@@ -37,9 +40,12 @@ func ask(team:int,type:String,cell:Vector2i,yaw:float)->Dictionary:
 		share=1<<60
 		go_on.emit()
 	return shown
+# Nothing to show yet, or what is shown belongs to a place the pointer has left: then a grey one stands under it.
+func waiting()->bool: return busy and told!=asked and (shown.is_empty() or waits>PATIENT)
 # Once a frame.
 func step():
 	if not busy: return
+	if told!=asked: waits+=1
 	from_=Time.get_ticks_usec()
 	share=BUDGET
 	go_on.emit()
@@ -49,6 +55,8 @@ func stop():
 	busy=false
 	shown={}
 	asked=[]
+	told=[]
+	waits=0
 	go_on.emit()         # whoever still waits sees that it is over and leaves
 func start():
 	number+=1
@@ -95,6 +103,8 @@ func seek(me:int):
 	else: answer(want,yaw,first)
 func answer(cell:Vector2i,yaw:float,reason:String):
 	shown={"type":asked[1],"cell":cell,"yaw":yaw if yaw>=0. else maxf(0.,build.auto_yaw(asked[0],asked[1],cell)),"reason":reason}
+	told=asked
+	waits=0
 	busy=false
 	done_at=Time.get_ticks_msec()
 

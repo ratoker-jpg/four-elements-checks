@@ -30,7 +30,7 @@ func issue(team:int,list:Array,order:Dictionary,queued:=false)->Dictionary:
 	if not type in TYPES:
 		result.reason="Неизвестный приказ"
 		return result
-	if sim.defeated(team):
+	if sim.out(team):
 		result.reason="Штаб снесён: эта сторона выбыла"
 		return result
 	var mine=[]
@@ -78,6 +78,7 @@ func issue(team:int,list:Array,order:Dictionary,queued:=false)->Dictionary:
 	for i in mine.size():
 		var u=mine[i]
 		var o={"type":type}
+		if order.get("stay",false): o.stay=true      # it waits where it is sent, whatever happens near (an ambush)
 		if type=="attack_move" and u.worker(): o.type="move"
 		if type in POINT:
 			o.point=places[i]
@@ -119,6 +120,18 @@ func work(team:int,mine:Array,order:Dictionary,queued:bool,result:Dictionary)->D
 				var y=b.queue.size()+int(b.order.type=="build")
 				return x<y or (x==y and a.pos().distance_squared_to(at)<b.pos().distance_squared_to(at)))
 			var u=builders[0]
+			# too little energy now, but a station stands in somebody's line: it goes behind that one
+			var need:int=sim.purses[team].energy_of(str(order.get("what","")))
+			var more=0
+			if not order.has("target") and sim.purses[team].no_energy(need)!="":
+				for b in builders:
+					var add:int=works.build.promised(b)
+					more=maxi(more,add)
+					if sim.purses[team].no_energy(need,add)=="":
+						u=b
+						more=add
+						queued=true
+						break
 			var o={"type":"build"}
 			if order.has("target"):
 				var t=order.target
@@ -133,7 +146,7 @@ func work(team:int,mine:Array,order:Dictionary,queued:bool,result:Dictionary)->D
 				var what:String=order.get("what","")
 				var cell:Vector2i=order.get("cell",Vector2i.ZERO)
 				if what in works.build.TYPES: cell=works.build.nearby(team,what,cell,order.get("yaw",-1.))
-				var placed=works.build.place(team,what,cell,order.get("yaw",-1.))
+				var placed=works.build.place(team,what,cell,order.get("yaw",-1.),more)
 				if placed.reason!="":
 					result.reason=placed.reason
 					return result

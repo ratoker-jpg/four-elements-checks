@@ -6,6 +6,7 @@ const Traits=preload("res://rts/traits.gd")
 const TOP=352.
 const STEP=112.
 const WIDE=1130.
+const WARNS={"medium":"Средний нападает рано: первые танки к третьей минуте","easy":"Лёгкий первые семь минут большим отрядом не ходит"}
 
 static func left(p)->float: return 130.+p.left()
 static func map_at(p)->Vector2: return Vector2(1312+p.left(),232)
@@ -25,6 +26,10 @@ static func draw(p):
 	for i in 4: seat(p,i,Rect2(x,TOP+i*STEP,WIDE,STEP-12))
 	var why=l.reason()
 	var y=TOP+4*STEP+36
+	# what the levels are like, in one honest line under their buttons
+	var levels=l.playing().slice(1).map(func(q): return q.who)
+	var told=WARNS.get("medium" if "medium" in levels else ("easy" if "easy" in levels else ""),"")
+	if told: p.say(told,x+282,TOP+4*STEP+8,15,Look.DIM,600,0.,456)
 	p.button(Rect2(x,y,300,62),"start","Начать",22,why!="")
 	p.link(x+344,y+31,"back","Назад")
 	if why:

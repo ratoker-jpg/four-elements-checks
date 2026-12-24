@@ -1,5 +1,5 @@
 extends SceneTree
-# Perk parts on tanks: auto/run.ps1 perks show     all twelve, close, two turns
+# Perks on tanks: auto/run.ps1 perks show     bare and both halves of every pair on M0-M3, and M3 from behind -> RTS_RUN_DIR/perks/p_*.png
 #   auto/run.ps1 perks measure   three views of every gun and hull with a grid of 0.2 -> RTS_RUN_DIR/perks
 const Perks=preload("res://rts/perk_parts.gd")
 var folder=""
@@ -72,26 +72,19 @@ func measure():
 		t.queue_free()
 		await process_frame
 
-func tank_with(id:String,level:int,side:String,at:Vector3,turn:float)->Tank:
-	var who=Perks.owner(id)
-	var gun=who in Tank.TURRETS
-	var t=Tank.new()
-	root.add_child(t)
-	t.setup("hunter" if gun else who,who if gun else "smoky",side,level,level)
-	t.set_process(false)
-	t.set_physics_process(false)
-	t.position=at
-	t.rotation_degrees.y=turn
-	Perks.on(t,id)
-	return t
-
 func show():
-	var ids=Perks.all()
-	cam.rotation_degrees=Vector3(-35,45,0)
-	cam.size=4.6
-	for turn in [[-60.,"a"],[130.,"b"]]:
-		for i in ids.size():
-			var t=tank_with(ids[i],[0,1,2,3][i%4],["green","cyan","yellow","purple"][(i/2)%4],Vector3.ZERO,turn[0])
-			cam.position=Vector3(0,.75,0)+cam.basis.z*20.
-			await save("show_%s_%02d"%[turn[1],i])
-			t.free()
+	cam.rotation_degrees=Vector3(-42,45,0)
+	cam.size=3.5
+	for who in Perks.PAIRS: for id in ["",Perks.PAIRS[who][0],Perks.PAIRS[who][1]]: for v in 5:
+		var gun=who in Tank.TURRETS
+		var m=[0,1,2,3,3][v]
+		var t=Tank.new()
+		root.add_child(t)
+		t.setup("viking" if gun else who,who if gun else "smoky",["green","cyan","yellow","purple","green"][v],m,m)
+		t.set_process(false)
+		t.set_physics_process(false)
+		t.rotation_degrees.y=150. if v==4 else -50.
+		if id!="" and not Perks.on(t,id): print("BAD ",id)
+		cam.position=(t.turret.global_transform*Vector3(0,20,-60) if gun else t.visual.global_transform*Vector3(0,60,0))+cam.basis.z*20.
+		await save("p_%s_%d"%[who if id=="" else id,v])
+		t.free()

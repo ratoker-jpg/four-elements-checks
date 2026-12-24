@@ -51,10 +51,12 @@ func shortage(cost:float,elements_cost:=0.)->String:
 	if minerals<cost-.001: return "Не хватает %d минералов"%ceili(cost-minerals-.001)
 	if elements<elements_cost-.001: return "Не хватает %d элементов"%ceili(elements_cost-elements-.001)
 	return ""
-func no_energy(amount:int)->String:
-	if amount<=0 or amount<=spare(): return ""
+# "more": what stations paid for and standing in front of it in the same line will add.
+func no_energy(amount:int,more:=0)->String:
+	var free=spare()+more
+	if amount<=0 or amount<=free: return ""
 	var tail="нужна электростанция" if supply()<cap() else "достигнут потолок уровня"
-	return "Нет энергии: нужно %d, свободно %d, %s"%[amount,maxi(0,spare()),tail]
+	return "Нет энергии: нужно %d, свободно %d, %s"%[amount,maxi(0,free),tail]
 func pay(cost:float,elements_cost:=0.)->bool:
 	if shortage(cost,elements_cost)!="": return false
 	minerals-=cost

@@ -18,6 +18,7 @@ void fragment(){
     float coat=smoothstep(.19,.48,texel.r)*smoothstep(.20,.45,texel.b/max(texel.r,.02));
     vec3 sheet=mix(texel.rgb+max(vec3(0.),vec3(.99,.95,.812)-texel.rgb)*coat*.756,paint,mask);
     sheet*=mix(.42,1.,ao);
+    sheet*=1.-.33*mask*max(-mood,0.);        // held back: the stripes of the side fade by a third
     float v=clamp(texel.r,0.,1.);
     float power=clamp(glow,0.,1.2);
     power*=mix(1.+max(mood,0.)*(.30+.26*sin(TIME*4.4)),.20+.07*sin(TIME*.8),max(-mood,0.));

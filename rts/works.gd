@@ -238,7 +238,7 @@ func step(dt:float):
 	build.sweep()
 	tech.tick(dt)
 	for u in sim.units.values():
-		if sim.defeated(u.team): continue
+		if sim.out(u.team): continue
 		if u.kind=="harvester":
 			var t:=Time.get_ticks_usec()
 			harvest.step(u,dt)
@@ -251,7 +251,7 @@ func step(dt:float):
 	produce.step(dt)
 	if Time.get_ticks_usec()-from>3000: cost("factories",from)
 	for u in sim.units.values():
-		if u.kind=="separator" and u.progress>=1. and not sim.defeated(u.team): separate(u,dt)
+		if u.kind=="separator" and u.progress>=1. and not sim.out(u.team): separate(u,dt)
 	veterans()
 
 func separate(b,dt:float):

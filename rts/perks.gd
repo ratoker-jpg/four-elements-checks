@@ -148,7 +148,7 @@ func charge(c)->bool:
 # ---------- back on its tracks ----------
 # A tank fell near an Isida that knows how: it lies as a wreck and then drives again. `u` is out of the match already.
 func fallen(u):
-	if half(u.team,"isida")!="isida_revive": return
+	if half(u.team,"isida")!="isida_revive" or sim.written_off(u.team): return
 	var q=cfg.revive
 	var now:float=sim.fight.clock
 	var best=pow(float(q.radius),2.)
@@ -182,7 +182,7 @@ func step(dt:float):
 	for i in range(lying.size()-1,-1,-1):
 		var q=lying[i]
 		q.left-=dt
-		var gone:bool=not q.medic.tank.alive or sim.defeated(q.team)
+		var gone:bool=not q.medic.tank.alive or sim.out(q.team)
 		if q.left>0. and not gone: continue
 		lying.remove_at(i)
 		sim.purses[q.team].release("r%d"%q.id)

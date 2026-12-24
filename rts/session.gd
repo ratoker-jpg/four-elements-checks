@@ -41,6 +41,7 @@ func start(main,kind:String,seed_add:=0,sides:=[]):
 		var spots=preload("res://rts/contact.gd").new()
 		add_child(spots)
 		spots.start(sim)
+		preload("res://rts/perk_parts.gd").listen(sim)      # what the halves of the laboratory look like on the tanks
 	selection=Selection.new(sim,sim.player)
 	controls=Controls.new()
 	add_child(controls)
@@ -106,6 +107,7 @@ func _notification(what):
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and controls: controls.release()
 
 func finish():
+	preload("res://rts/perk_parts.gd").deaf()
 	set_process(false)          # what it moves is freed below, a last frame must not touch it
 	if controls and controls.siting: controls.siting.stop()
 	if sky: sky.finish()

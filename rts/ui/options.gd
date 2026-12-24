@@ -22,7 +22,8 @@ var gun="thunder"
 var mod=3
 var faction="green"
 var last=""
-const CHOICES={"full":[true,false],"motion":[true,false],"glass":[true,false],"film":[true,false],"quality":[0,1,2],"shadows":[0,1,2],"fps":[60,120,144,165,0],"screen":[-1,0,1,2,3],"vsync":[true,false],
+var goals=true                   # the three lines of the first match; off for good once a match is over or by their cross
+const CHOICES={"goals":[true,false],"full":[true,false],"motion":[true,false],"glass":[true,false],"film":[true,false],"quality":[0,1,2],"shadows":[0,1,2],"fps":[60,120,144,165,0],"screen":[-1,0,1,2,3],"vsync":[true,false],
 	"hull":["wasp","hornet","hunter","viking","dictator","titan","mammoth"],"gun":["smoky","railgun","flamethrower","freeze","thunder","isida","twins","ricochet","shotgun","vulcan"],"mod":[0,1,2,3],"faction":["cyan","green","yellow","purple"]}
 var saving=true                  # checks do not touch the player's file
 
@@ -34,6 +35,8 @@ func load_file():
 		var v=c.get_value("game",n,get(n))
 		if v in CHOICES[n]: set(n,v)
 	last=str(c.get_value("game","last",last))
+# Nobody has finished a match here yet.
+func novice()->bool: return last==""
 func save():
 	if not saving: return
 	var c=ConfigFile.new()

@@ -99,6 +99,7 @@ static func art(name:String,wide:int)->Texture2D:
 # with a sharp filter; the card itself would only smear it.
 static var command_atlas:Image
 static var perk_atlas:Image           # the halves of the pairs, larger
+static var buff_atlas:Image           # the signs of the buffs on the objects, tools/icons/objects.py
 static var command_places={}
 const COMMAND_NAMES={"back":"deliver","energy":"energy_low"}
 static func drawn(name:String,wide:int)->Texture2D:
@@ -110,13 +111,17 @@ static func drawn(name:String,wide:int)->Texture2D:
 		perk_atlas.load_png_from_buffer(FileAccess.get_file_as_bytes(HERE+"commands/perks.png"))
 		var more=JSON.parse_string(FileAccess.get_file_as_string(HERE+"commands/perks.json")).at
 		for n in more: command_places[n]=more[n]+[1]
+		buff_atlas=Image.new()
+		buff_atlas.load_png_from_buffer(FileAccess.get_file_as_bytes(HERE+"commands/objects.png"))
+		more=JSON.parse_string(FileAccess.get_file_as_string(HERE+"commands/objects.json")).at
+		for n in more: command_places[n]=more[n]+[2]
 	name=COMMAND_NAMES.get(name,name)
 	if not command_places.has(name): name+="_"+sides[me]
 	if not command_places.has(name): return null
 	var key="drawn/"+name+str(wide)
 	if not pictures.has(key):
 		var at=command_places[name]
-		var im=(perk_atlas if at.size()>4 else command_atlas).get_region(Rect2i(at[0],at[1],at[2],at[3]))
+		var im=(command_atlas if at.size()<5 else [perk_atlas,buff_atlas][at[4]-1]).get_region(Rect2i(at[0],at[1],at[2],at[3]))
 		im.premultiply_alpha()
 		im.resize(wide,wide,Image.INTERPOLATE_LANCZOS)
 		for y in wide:

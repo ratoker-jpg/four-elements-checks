@@ -41,6 +41,11 @@ func go():
 	works.built.connect(func(u): sides[u.team].built.append([u.kind,snappedf(sim.clock,.1)]))
 	var gave=[-1]
 	sim.surrendered.connect(func(t): gave[0]=t)
+	# with several rivals: seconds of the decisive phase by how many attack one and the same side at once, the lowest
+	# every headquarters stood at, what the drones mended on it, and when a side fell
+	var against=[0,0,0,0]
+	var walls=levels.map(func(_l): return {"low":1e9,"mended":0,"fell":-1})
+	var had=sim.bases.map(func(b): return b.hp_left if b else 0.)
 	var tier=levels.map(func(_l): return 1)
 	var earned=levels.map(func(_l): return 0.)
 	var next=1.
@@ -51,6 +56,17 @@ func go():
 		sim.step(STEP)
 		if sim.clock<next: continue
 		next+=1.
+		var on={}
+		for team in sides.size():
+			if sim.lost[team]:
+				if walls[team].fell<0: walls[team].fell=int(sim.clock)
+				continue
+			var hp:float=sim.bases[team].hp_left
+			walls[team].low=int(minf(walls[team].low,hp))
+			walls[team].mended+=int(roundf(maxf(0.,hp-had[team])))
+			had[team]=hp
+			if bots[team].war.state=="attack" and bots[team].war.chosen>=0 and sim.clock>600.: on[bots[team].war.chosen]=on.get(bots[team].war.chosen,0)+1
+		if sim.clock>600.: against[mini(3,on.values().max()) if on else 0]+=1
 		for team in sides.size():
 			var p=sim.purses[team]
 			var s=sides[team]
@@ -79,7 +95,7 @@ func go():
 	wall=(Time.get_ticks_msec()-wall)/1000.
 	print("COST orders ",bots.map(func(b): return b.by_order))
 	print("COST sim us/step ",sim.prof.keys().map(func(k): return [k,sim.prof[k]/maxi(1,sim.ticks)])," peaks ",bots.map(func(b): return b.peaks)," costs ",works.costs)
-	var out={"factions":sim.sides.map(func(q): return q.faction),"seed":seed_,"levels":levels,"winner":sim.winner,"seconds":snappedf(sim.clock,.1),"surrendered":gave[0],"wall":wall,"sides":sides}
+	var out={"factions":sim.sides.map(func(q): return q.faction),"seed":seed_,"levels":levels,"winner":sim.winner,"seconds":snappedf(sim.clock,.1),"surrendered":gave[0],"wall":wall,"against":against,"walls":walls,"objects":sim.objects.log,"sides":sides}
 	for team in sides.size():
 		var s=sides[team]
 		var bot=bots[team]

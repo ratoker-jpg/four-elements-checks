@@ -19,8 +19,10 @@ func character(c):
 
 # Fog comes later: what a side does not see it does not shoot at.
 func spotted(c,u)->bool:
+	if sim.written_off(c.team): return false
 	var target=sim.unit_of(u.tank)
-	if target and not sim.visible_to(c.team,target): return false
+	# nor at what only waits for its blast: a shell there does no harm, and the living get a rest meanwhile
+	if target and (sim.written_off(target.team) or not sim.visible_to(c.team,target)): return false
 	return super.spotted(c,u)
 
 # In a duel the enemy base is the goal.
@@ -42,7 +44,7 @@ func reach_to(c,u)->float: return c.m.p.distance_to(edge(u,c.m.p))
 # An explicit order first; else, with no enemy tank that can be shot: the workers, then the buildings.
 func pick_siege(c):
 	var me=sim.unit_of(c.tank)
-	if me==null: return null
+	if me==null or sim.written_off(c.team): return null
 	var o=me.order
 	if o.type=="fell": return sim.woods.mark(o.tree) if sim.woods.stands(o.tree) else null
 	if o.type=="attack":
@@ -53,7 +55,7 @@ func pick_siege(c):
 	var best=INF
 	var pick=null
 	for u in sim.units.values():
-		if not sim.hostile(c.team,u.team) or u.combat() or not u.alive or not sim.visible_to(c.team,u): continue
+		if not sim.hostile(c.team,u.team) or u.combat() or not u.alive or sim.written_off(u.team) or not sim.visible_to(c.team,u): continue
 		var d=reach_to(c,u)
 		if d>limit: continue
 		var score=d+(1000. if u.building() else 0.)-(3. if aims.get(c)==u else 0.)
@@ -63,7 +65,7 @@ func pick_siege(c):
 	# the short guns reach for the repair drones as well
 	if sim.drones.short_gun(c.tank.turret_type):
 		for d in sim.drones.list:
-			if not sim.hostile(c.team,d.team) or not sim.visible_to(c.team,d): continue
+			if not sim.hostile(c.team,d.team) or sim.written_off(d.team) or not sim.visible_to(c.team,d): continue
 			var far=reach_to(c,d)
 			if far>limit or far>=best or not in_sight(c,d): continue
 			best=far
@@ -162,10 +164,12 @@ var ramming:=false       # this blow is of the hull, not of the gun
 var covering:=false      # this one was meant for a neighbour
 func damage(t:Tank,value:float,by:Crew):
 	var c=of.get(t)
+	# a side that is out neither harms nor is harmed: what is left of it blows up by itself
+	if by and c and (sim.written_off(c.team) or sim.written_off(by.team)): return
 	var foe:bool=by!=null and c!=null and sim.hostile(by.team,c.team)
 	var tech=sim.works.tech
 	if foe and not covering:
-		value*=sim.height_damage(by.m.p,c.m.p)
+		value*=sim.height_damage(by.m.p,c.m.p)*sim.objects.mult(by.team,"damage")*sim.objects.mult(c.team,"exposed")
 		value=tech.perks.soften(by,c,value)
 		var shield_=tech.perks.guard(c)
 		if shield_:
@@ -182,6 +186,8 @@ func damage(t:Tank,value:float,by:Crew):
 	if not foe:
 		by.dealt-=taken
 		return
+	var struck=sim.unit_of(t)
+	if struck: sim.defend.struck(struck,by)
 	if not ramming: tech.gather(by.team,by.tank.turret_type,taken)
 	tech.gather(c.team,t.hull_type,taken)
 	if c.hull_half=="titan_return" and by.tank.alive: super.damage(by.tank,taken*float(tech.perks.gives("titan_return").share),null)      # nobody's achievement

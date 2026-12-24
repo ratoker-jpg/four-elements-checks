@@ -7,6 +7,16 @@
   "limit": 1800,
   "tail": []
  },
+ "check_guard": {
+  "script": "rts/tests/guard_test.gd",
+  "parts": [
+   "corner,hold,bait,grab",
+   "hill,gate",
+   "town"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
  "check_roles": {
   "script": "auto/roles_test.gd",
   "parts": [
@@ -49,7 +59,7 @@
   "script": "rts/tests/modes_test.gd",
   "parts": [
    "rules",
-   "orphan",
+   "fallen",
    "game.duel.1x1",
    "game.canyon.1x1.cyan",
    "game.delta.1x1.yellow",
@@ -123,7 +133,9 @@
    "styles,deadlocks",
    "standing,novice",
    "surrender,blockade",
-   "orphan"
+   "site",
+   "blockade.wasteland,blockade.rift,blockade.thicket",
+   "blockade.icering,blockade.blackridge"
   ],
   "limit": 1800,
   "tail": []
@@ -208,8 +220,44 @@
   "limit": 1800,
   "tail": []
  },
+ "check_objectives": {
+  "script": "rts/tests/objects_test.gd",
+  "parts": [
+   "rules",
+   "look",
+   "road.0",
+   "road.1",
+   "road.2"
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_screen": {
+  "script": "rts/tests/screen100_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
  "check_ui": {
   "script": "rts/tests/ui_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_shell": {
+  "script": "rts/tests/shell_test.gd",
+  "parts": [
+   ""
+  ],
+  "limit": 1800,
+  "tail": []
+ },
+ "check_repeat": {
+  "script": "rts/tests/repeat_test.gd",
   "parts": [
    ""
   ],

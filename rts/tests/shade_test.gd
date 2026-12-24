@@ -48,6 +48,13 @@ func lonely(ground:=10.)->Dictionary:
 func sees(p:Vector2,team:=0)->bool: return sim.vision.sees(team,p)
 
 func rule_():
+	# the farthest eyes with trees at the very rim, on every side: one half metre too far used to fall out of the table
+	var rim=Shade.new({})
+	for i in 720: rim.add(Vector2.from_angle(TAU*i/720.)*(31.+i%5*.24),0.)
+	var bare=Shade.new({})
+	for r in [30.5,31.]:
+		var rows=rim.dark(Vector2.ZERO,r,0.)
+		ok("eyes of %.1f m with trees at the rim"%r,rows is PackedInt64Array and rows.size()==Shade.SIDE and rows[Shade.R]==bare.dark(Vector2.ZERO,r,0.)[Shade.R])
 	begin()
 	var q=lonely()
 	ok("a tree in the open",not q.is_empty())

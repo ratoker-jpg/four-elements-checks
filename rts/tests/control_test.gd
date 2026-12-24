@@ -22,7 +22,7 @@ func go():
 	root.add_child(world)
 	await world.build()
 	var args=OS.get_cmdline_user_args()
-	var parts=["start","refusals","queue","groups","picking","mouse","camera","through","pace","hold","attack_move","attack","stop","patrol","bridge","death"]
+	var parts=["start","refusals","queue","groups","picking","mouse","camera","through","pace","hold","attack_move","attack","cliff","stop","patrol","bridge","death"]
 	if args.size()>0 and args[0]!="": parts=Array(args[0].split(","))
 	for name in parts:
 		var t=Time.get_ticks_msec()
@@ -484,6 +484,128 @@ func test_attack():
 	far.body.hp=0.
 	run(1.)
 	ok("target dead: the order is over",a.idle())
+
+# The plateau of the "Duel" base. PIT: a strip under its cliff with no road to it. The other place, "under", is found on the map:
+# low ground with a road to it, near the edge, not seen from the top. Tanks told to attack there used to stand for good.
+const EDGE=Vector2(-78,-43)
+const PIT=Vector2(-77,-36.5)
+var top=Vector2.INF
+var under=Vector2.INF
+func road(a:Vector2,b:Vector2)->float:
+	var line=sim.field.route(a,b)
+	if line.is_empty() or line[-1].distance_to(b)>3.: return INF
+	var sum=0.
+	for i in range(1,line.size()): sum+=line[i].distance_to(line[i-1])
+	return sum
+func find_cliff(open_:=false)->bool:          # open_: the same, but the top does see it
+	var map=sim.field.map
+	var home:Vector2=sim.bases[0].at
+	# the nearest first: a tank that is closer than .6 of its range used to take itself for arrived
+	for far in ([13.,17.,20.] if open_ else [9.,11.,13.]):
+		for x in range(-60,61,2):
+			for y in range(-60,61,2):
+				var h:Vector2=((home+Vector2(x,y))*.5).round()*2.
+				if map.height_at(h)<3.8 or sim.field.space(h)<2.5: continue
+				for i in 16:
+					var l:Vector2=((h+Vector2.RIGHT.rotated(TAU*i/16.)*far)*.5).round()*2.
+					if map.height_at(l)>.5 or map.height_at(l)<-.2 or sim.field.space(l)<2. or sim.field.paths.is_point_solid(Vector2i(l*.5)): continue
+					if sim.field.blocked(Vector3(h.x,map.height_at(h)+(1.1 if open_ else 2.),h.y),Vector3(l.x,map.height_at(l)+(.7 if open_ else 1.4),l.y)).is_finite()==open_: continue
+					var way=road(h,l)
+					if way<22. or way>120.: continue
+					top=h
+					under=l
+					print("  cliff: from ",h," to ",l,", ",snappedf(h.distance_to(l),.1)," m, by road ",snappedf(way,.1))
+					return true
+	return false
+func dummy(at:Vector2,hull:="mammoth"):
+	var e=sim.spawn_tank(1,[hull,"smoky",0,0],at,Vector2.DOWN)
+	e.c.look=1e9            # a target that neither shoots nor moves
+	e.body.max_hp=100000.
+	e.body.hp=100000.
+	return e
+func squad(guns:Array,place=top)->Array:
+	var out=[]
+	for i in guns.size(): out.append(sim.spawn_tank(0,["hornet",guns[i],0,0],sim.field.settle(place+[Vector2.ZERO,Vector2(4,0),Vector2(0,4),Vector2(-4,0)][i],1.5),Vector2.DOWN))
+	return out
+func away(list:Array):
+	for u in list:
+		u.body.alive=false
+		u.body.hp=0.
+	run(.5)
+func dealt_by(list:Array)->Array: return list.map(func(u): return roundi(u.c.dealt))
+func test_cliff():
+	var map=sim.field.map
+	var found=find_cliff()
+	ok("a road leads down to where the top does not see",found)
+	if not found: return
+	for guns in [["smoky","smoky","smoky","smoky"],["railgun","twins","thunder","freeze"],["flamethrower","isida","shotgun","vulcan"],["ricochet","smoky","railgun","twins"]]:
+		var e=dummy(under)
+		var group=squad(guns)
+		order(group,"attack",null,false,e)
+		var first=[-1.]
+		var t0=sim.clock
+		run(30.,Callable(),func(_dt): if first[0]<0. and e.body.hp<e.body.max_hp: first[0]=sim.clock-t0)
+		var dealt=dealt_by(group)
+		ok("attack under the cliff, %s: all four shoot"%", ".join(guns),first[0]>=0. and dealt.all(func(d): return d>0),"first hit after %.1f s, dealt %s"%[first[0],dealt])
+		away(group+[e])
+	# the point of attack-move is the enemy itself
+	var e=dummy(under)
+	var group=squad(["smoky","smoky","smoky","smoky"])
+	order(group,"attack_move",under)
+	run(30.)
+	ok("attack-move to it: they shoot as well",dealt_by(group).count(0)==0,str(dealt_by(group)))
+	away(group+[e])
+	# a worker and a building down there
+	var w=sim.spawn_worker(1,"builder",under,Vector2.DOWN)
+	group=squad(["smoky","twins"])
+	order(group,"attack",null,false,w)
+	run(30.,func(): return not w.alive)
+	ok("a worker under the cliff is shot",not w.alive)
+	away(group)
+	# from above where there is a line: nobody drives away from it
+	found=find_cliff(true)
+	ok("a place that the top does see",found)
+	for gun in ["smoky","railgun","thunder","vulcan"]:
+		# a fresh field: the wreck of the one before lies on the very place
+		s.finish()
+		open("bare")
+		var one=sim.spawn_tank(0,["hornet",gun,0,0],top,top.direction_to(under))
+		var far=dummy(under)
+		order([one],"attack",null,false,far)
+		var shot=[INF,-1.]
+		var from=sim.clock
+		run(12.,func(): return shot[0]<INF,func(_dt):
+			if shot[0]==INF and one.c.dealt>0.:
+				shot[0]=sim.clock-from
+				shot[1]=map.height_at(one.pos()))
+		ok("from above, %s: where there is a line it fires from the top"%gun,shot[0]<8. and shot[1]>3.,"after %.1f s at the height %.1f, %.1f m from the start"%[shot[0],shot[1],one.pos().distance_to(top)])
+		away([one,far])
+	# the target drives on while it is hunted: the hunter goes on as well and does not take back its word
+	s.finish()
+	open("bare")
+	found=find_cliff()
+	var hunter=squad(["smoky"])[0]
+	var prey=sim.spawn_tank(1,["hunter","smoky",0,0],under,Vector2.DOWN)
+	prey.body.max_hp=100000.
+	prey.body.hp=100000.
+	prey.c.look=1e9
+	var said=[0]
+	sim.note.connect(func(_team,_text): said[0]+=1)
+	order([hunter],"attack",null,false,prey)
+	sim.orders.issue(1,[prey],{"type":"patrol","point":sim.field.settle(under+under.direction_to(Vector2.ZERO)*30.,1.5)})
+	run(60.)
+	ok("a target on the move is hunted and hit",hunter.c.dealt>0. and said[0]==0 and hunter.order.type in ["attack","attack_move"],"dealt %d, order %s, refusals %d"%[hunter.c.dealt,hunter.order.type,said[0]])
+	# no road and no line: the order ends and says why, nobody stands there silently
+	e=dummy(PIT)
+	var last=squad(["smoky","railgun"],EDGE)
+	var notes=[]
+	var hear=func(team,text): notes.append([team,text])
+	sim.note.connect(hear)
+	order(last,"attack",null,false,e)
+	run(6.)
+	sim.note.disconnect(hear)
+	ok("no way to it: the order ends and says why",last.all(func(u): return u.idle()) and notes.size()==2 and notes.all(func(q): return q[0]==0 and "не достать" in q[1]),str(notes))
+	away(last+[e])
 
 func test_stop():
 	var a=tank(0,-15,0)

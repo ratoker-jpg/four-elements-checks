@@ -77,6 +77,7 @@ func ground_rows(r:Rect2,from:int,to:int,so_far:Dictionary)->String:
 func ground_rest(r:Rect2,so_far:Dictionary)->String:
 	for d in sim.works.deposits.list:
 		if not d.dead and d.at.distance_to(d.at.clamp(r.position,r.end))<d.r: return "Здесь залежь"
+	if sim.objects and sim.objects.holds(r): return "Здесь объект"
 	if so_far.high-so_far.low>.4: return "Нужна ровная площадка, тут склон"
 	if so_far.steep: return "Сюда не подъехать: склон или край"
 	return ""
@@ -196,18 +197,75 @@ func nearby(team:int,type:String,cell:Vector2i,yaw:=-1.)->Vector2i:
 	return cell
 
 # "" when a building may be put here, else the reason in words. yaw<0: any side will do for the gate.
-func can_build(team:int,type:String,cell:Vector2i,yaw:=-1.,paying:=true)->String:
+func can_build(team:int,type:String,cell:Vector2i,yaw:=-1.,paying:=true,more:=0)->String:
 	var others=taken()
 	var half=float(cfg.size.get(type,[4.])[0])
 	var reason=plainly_no(team,type,cell,others)
 	if reason=="": reason=ground_reason(rect_at(centre(cell),half))
 	if reason=="": reason=too_close(team,type,cell,yaw,others)
 	if reason=="" and not approachable(team,centre(cell),half): reason="Строителю не подъехать к площадке"
-	return reason if reason!="" or not paying else unpaid(team,type)
-func unpaid(team:int,type:String)->String:
+	return reason if reason!="" or not paying else unpaid(team,type,more)
+func unpaid(team:int,type:String,more:=0)->String:
 	var purse=sim.purses[team]
 	var reason=purse.shortage(purse.price(type))
-	return reason if reason!="" else purse.no_energy(purse.energy_of(type))
+	return reason if reason!="" else purse.no_energy(purse.energy_of(type),more)
+
+# ---------- a building behind its own power plant ----------
+# Energy that the stations in the line of this builder will add before he gets to the next order, less what already
+# waits for it. A building ordered on that promise takes its energy only when its turn comes.
+func promised(u)->int:
+	var n=0
+	for o in [u.order]+u.queue:
+		if is_station(o): n+=1
+	if n==0: return 0
+	var purse=sim.purses[u.team]
+	var more=mini(purse.cap(),purse.supply()+n*int(cfg.energy.plant))-purse.supply()
+	for p in plans: if p.team==u.team and p.has("waits"): more-=purse.energy_of(p.type)
+	return maxi(0,more)
+func credit(list:Array)->int: return list.reduce(func(a,u): return maxi(a,promised(u)) if u.kind=="builder" else a,0)
+# An order to put up a station, or to finish one.
+func is_station(o:Dictionary)->bool:
+	return o.type=="build" and o.get("what","")=="powerplant" and (o.get("plan") in plans or (o.has("target") and o.target.alive and o.target.progress<1.))
+# Will this builder get to a station by himself? Behind a patrol or a post nobody ever gets to anything.
+func brings_station(v)->bool:
+	for o in [v.order]+v.queue:
+		if is_station(o): return true
+		if o.type in ["patrol","hold"]: return false
+	return false
+# The turn of a building that was ordered on a promise. True when it may start. Otherwise he never just stands: he takes
+# a station that lies further on in his own line or was left half done, waits for the one of another builder and says so,
+# or gives the building up with its money back and says what is missing.
+func settled(u,p:Dictionary)->bool:
+	if not p.has("waits"): return true
+	var purse=sim.purses[u.team]
+	var need:int=purse.energy_of(p.type)
+	var lack:String=purse.no_energy(need)
+	if lack=="":
+		purse.reserve("s%d"%p.id,need)
+		p.erase("waits")
+		return true
+	if purse.supply()<purse.cap():
+		var own=u.queue.filter(is_station)
+		var left=forsaken(u.team).filter(func(b): return b.kind=="powerplant" and sim.clock-float(b.get_meta("shut",-1e9))>30.)
+		if own or left:
+			var first={"type":"build","target":left[0],"what":"powerplant","point":left[0].at} if own.is_empty() else own[0]
+			u.queue.erase(first)
+			u.queue.push_front(u.order)
+			sim.drill.start(u,first)
+			tell(u.team,p,"%s подождёт: сначала станция")
+			return false
+		if sim.units.values().any(func(v): return v!=u and v.team==u.team and v.kind=="builder" and v.alive and brings_station(v)):
+			tell(u.team,p,"%s ждёт станцию другого строителя")
+			return false
+	drop_plan(p)
+	p.erase("told")
+	tell(u.team,p,"%s: стройка снята, минералы вернулись. "+lack.replace("%","%%"))
+	return false
+func tell(team:int,p:Dictionary,words:String):
+	if p.has("told"): return
+	p.told=true
+	sim.note_at=centre(p.cell)
+	sim.note.emit(team,words%NAMES[p.type])
 # The parts of the answer, the cheap ones first; siting.gd asks them one at a time.
 func plainly_no(team:int,type:String,cell:Vector2i,others:Array)->String:
 	if type=="hq": return "Второй штаб строить нельзя"
@@ -242,15 +300,16 @@ func too_close(team:int,type:String,cell:Vector2i,yaw:float,others:Array)->Strin
 	return ""
 
 # Pays and reserves; the building appears when a builder gets there.
-func place(team:int,type:String,cell:Vector2i,yaw:=-1.)->Dictionary:
-	var reason=can_build(team,type,cell,yaw)
+func place(team:int,type:String,cell:Vector2i,yaw:=-1.,more:=0)->Dictionary:
+	var reason=can_build(team,type,cell,yaw,true,more)
 	if reason!="": return {"reason":reason}
 	if yaw<0.: yaw=auto_yaw(team,type,cell)
 	var purse=sim.purses[team]
 	var p={"id":next_plan,"team":team,"type":type,"cell":cell,"yaw":yaw,"rect":rect_at(centre(cell),float(cfg.size[type][0])),"cost":purse.price(type)}
 	next_plan+=1
 	purse.pay(p.cost)
-	purse.reserve("s%d"%p.id,purse.energy_of(type))
+	if purse.no_energy(purse.energy_of(type))!="": p.waits=true
+	else: purse.reserve("s%d"%p.id,purse.energy_of(type))
 	plans.append(p)
 	return {"reason":"","plan":p}
 
@@ -285,6 +344,27 @@ func leave(u):
 	j.state="idle"
 	j.still=0.
 	j.t=0.
+
+# Begun and left: nobody is on the way to it or has it in his line.
+func forsaken(team:int)->Array:
+	var busy={}
+	var out=[]
+	for u in sim.units.values():
+		if u.team!=team or not u.alive: continue
+		if u.kind=="builder":
+			for o in [u.order]+u.queue: if o.type=="build" and o.has("target"): busy[o.target]=true
+		elif u.building() and u.progress<1.: out.append(u)
+	return out.filter(func(b): return not busy.has(b))
+# The one a builder who has just finished goes back to by itself: the nearest, not under fire, not one it could not
+# drive up to a moment ago. The computer's side sees to that with orders of its own (bot/base.gd).
+func unfinished(u):
+	var rule=sim.traits.rule("builder")
+	if not rule.get("resume",false) or sim.works.deposits.bold.has(u.team): return null
+	var list=forsaken(u.team).filter(func(b): return sim.clock-b.hit_at>float(rule.resume_calm) and sim.clock-float(b.get_meta("shut",-1e9))>30.)
+	list.sort_custom(func(a,b): return a.at.distance_squared_to(u.pos())<b.at.distance_squared_to(u.pos()))
+	return list[0] if list else null
+# Somebody prints at it right now: the machine shows the work by itself.
+func at_work(b)->bool: return sim.units.values().any(func(u): return u.kind=="builder" and u.team==b.team and u.order.get("target")==b and u.job.state=="build")
 
 func reachable(from:Vector2,to:Vector2)->bool:
 	var path=sim.field.route(from,to)
@@ -387,6 +467,7 @@ func build(u,dt:float):
 	var type:String=o.what
 	match j.state:
 		"idle":
+			if target==null and not settled(u,o.plan): return
 			var c=target.at if target!=null else centre(o.plan.cell)
 			var half=float(cfg.size[type][0])
 			# somebody else is already on it: wait beside it
@@ -395,6 +476,7 @@ func build(u,dt:float):
 			if not berth(u,c,half,target.body if target!=null else null):
 				sim.note_at=u.pos()
 				sim.note.emit(u.team,"Строителю не подъехать к площадке")
+				if target!=null: target.set_meta("shut",sim.clock)
 				leave(u)
 				sim.drill.next(u)
 				return
@@ -429,7 +511,7 @@ func build(u,dt:float):
 				j.state="build"
 				if not sim.blind: u.body.rig.raise(target.body,float(cfg.time[target.kind]))
 		"build":
-			if advance(target,dt):
+			if advance(target,dt*sim.objects.mult(u.team,"construction")):
 				if u.body.rig.action!="": u.body.rig.stop()
 				j.state="leave"
 				j.still=0.
@@ -475,14 +557,15 @@ func out_of(r:Rect2,p:Vector2,extra:float)->Vector2:
 
 func shoo(v,r:Rect2):
 	var to=sim.field.settle(out_of(r,v.pos(),v.m.keep+2.),v.m.keep+.5)
-	var held=v.order.type=="hold"
 	if v.kind=="harvester":
 		sim.works.harvest.leave(v)
 		v.m.go(to,1.)
 		return
-	v.queue.clear()
-	sim.drill.start(v,{"type":"move","point":to,"click":to,"arrive":1.,"pace":v.m.top,"group":[v]})
-	if held: v.queue.append({"type":"hold"})
+	# out of the way first, then on with what it was told: its order and its line stay behind the drive
+	var rest:Array=[] if v.order.type=="idle" or v.order.has("aside") else [{"type":"hold"} if v.order.type=="hold" else v.order]
+	rest+=v.queue
+	sim.drill.start(v,{"type":"move","point":to,"click":to,"arrive":1.,"pace":v.m.top,"group":[v],"aside":true})
+	v.queue=rest
 
 # True when finished.
 func advance(b,dt:float)->bool:

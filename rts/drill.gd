@@ -2,14 +2,22 @@ extends RefCounted
 # Carries orders out. tick() every step for everybody, think() when a tank looks around (a few times a second).
 # The order is the boss: the character of the tank (fight.gd) is let in only on attack-move, patrol and attack.
 const LOOK=.36
+const Vantage=preload("res://rts/vantage.gd")
+const Traits=preload("res://rts/traits.gd")
+const BLIND=1.1               # so long it may be without a line before it looks for another place
+var vantage
 var sim
 var cfg
 var stance
+var push:Dictionary          # rules.json, "push": "attack" does not stand in the way of its own
+var pushed:=0                # times a tank drove on for that, for the checks
 
 func _init(match_):
 	sim=match_
 	cfg=sim.book.move
 	stance=sim.book.stance
+	vantage=Vantage.new(match_)
+	push=Traits.rule("push")
 
 func start(u,o:Dictionary):
 	u.order=o
@@ -56,7 +64,7 @@ func start(u,o:Dictionary):
 			m.anchored=true
 			m.stake=m.p
 	if o.type=="stop":
-		u.order={"type":"idle"}
+		u.order={"type":"idle","stay":true}       # told to stop: it does not run off to help (defend.gd)
 		# a queued stop is a pause between two drives, not the end of the list
 		if u.queue: next(u)
 
@@ -78,8 +86,14 @@ func go(u,p:Vector2,close:float):
 func next(u):
 	if u.queue: start(u,u.queue.pop_front())
 	else:
+		# a builder whose work is over goes back to what was begun and left
+		var left=sim.works.build.unfinished(u) if u.kind=="builder" and u.order.type=="build" else null
+		if left!=null:
+			start(u,{"type":"build","target":left,"what":left.kind,"point":left.at})
+			return
 		var place=u.anchor
-		start(u,{"type":"idle"})
+		var stay:bool=u.order.get("stay",false)
+		start(u,{"type":"idle","stay":true} if stay else {"type":"idle"})
 		# the post is the place it was sent to; if that stayed taken, the post is where it got
 		if u.m.p.distance_to(place)<=stance.idle_return*.8: u.anchor=place
 
@@ -128,7 +142,7 @@ func tick(u,dt:float):
 func pace(u,o:Dictionary):
 	var m=u.m
 	var common:float=o.pace
-	if common>=m.top or o.group.size()<2:
+	if common>=m.top or o.group.size()<2 or o.get("through",0.)>sim.clock:
 		m.slow=1.
 		return
 	var mine=m.p.distance_to(o.point)
@@ -179,14 +193,38 @@ func think(c):
 			var foe=c.foe
 			var engaged=foe!=null and foe.alive and fleet_has(foe) and (c.clear or m.p.distance_to(sim.fleet.of[foe].p)<t.weapon_range*stance.engage_reach)
 			var siege=fight.aims.get(c)
+			# whom it cannot hit from anywhere it leaves alone and drives on
+			if siege and o.get("skip")==siege: siege=null
+			if engaged and not c.clear and o.get("skip")==foe: engaged=false
+			if o.type=="attack_move" and push.on and sim.mode!="bare":
+				# whoever cannot shoot from here, or only has a building, lets its own by; whoever is shooting at a tank
+				# gives way only out of a tight place, and only to one who has come to a stand behind it
+				var shooting:bool=engaged and c.clear
+				if (engaged or siege or o.fighting) and m.p.distance_to(o.point)>float(push.near) and (not shooting or sim.field.space(m.p)<float(push.narrow)) and corks(u,o,shooting):
+					if o.get("through",0.)<=sim.clock: pushed+=1
+					o.through=sim.clock+float(push.hold)
+				if o.get("through",0.)>sim.clock:
+					if o.has("post"):
+						arrived_at_post(o)
+						go(u,o.point,o.arrive)
+					engaged=false
+					siege=null
+					o.quiet=stance.calm
 			if siege and siege.alive and not engaged:
 				o.quiet=0.
 				if not o.fighting:
 					o.fighting=true
 					c.committed=false
 					m.halt()
-				close_in(c,u,siege)
+				if not close_in(c,u,siege): o.skip=siege
 				return
+			if engaged and not c.clear and m.p.distance_to(sim.fleet.of[foe].p)<=t.weapon_range*.95:
+				o.dark=o.get("dark",0.)+LOOK
+				if o.dark>BLIND*2.:
+					var it=sim.unit_of(foe)
+					if it!=null and seek(c,u,it): return
+					o.skip=foe
+			elif engaged: o.dark=0.
 			if engaged: o.quiet=0.
 			else: o.quiet+=LOOK
 			if engaged or (o.fighting and o.quiet<stance.calm and foe!=null and foe.alive):
@@ -208,12 +246,18 @@ func think(c):
 		"attack":
 			if not o.target.alive: return
 			if not o.target.combat():
-				close_in(c,u,o.target)
+				if not close_in(c,u,o.target): give_up(u)
 				return
 			var goal=sim.fleet.of.get(o.target.body)
 			if goal==null: return
 			var d=m.p.distance_to(goal.p)
-			if d>t.weapon_range*.95 or not c.clear:
+			var near=d<=t.weapon_range*.95
+			var sure=near and c.clear and bends(o,c,fight.body(o.target.body))
+			if sure: arrived_at_post(o)
+			elif near or o.has("post"):
+				if not seek(c,u,o.target): give_up(u)
+				return
+			if not sure:
 				m.slow=1.
 				go(u,o.seen,maxf(2.,t.weapon_range*stance.chase_stop))
 				m.why="chase"
@@ -223,25 +267,83 @@ func think(c):
 					m.why=""
 				fight.character(c)
 
-# Up to a worker or a building: near enough and with a clear line it stands and fires.
-func close_in(c,u,target):
+# Somebody of the same order is close behind and still on the way: standing here, this one is in the road.
+func corks(u,o:Dictionary,stuck_only:=false)->bool:
+	var here:Vector2=u.m.p
+	var mine:=here.distance_to(o.point)
+	for other in o.group:
+		if other==u or not other.alive or other.order.get("type")!=o.type: continue
+		# somebody who has a clear shot from where he is does not need the road
+		if other.c==null or (other.c.foe!=null and other.c.clear): continue
+		if stuck_only and other.m.v.length()>.5: continue
+		var p:Vector2=other.pos()
+		if p.distance_to(here)<=float(push.behind) and p.distance_to(o.point)>mine+2.: return true
+	return false
+
+# ---------- a place to shoot from ----------
+# A clear line is not enough when the barrel does not bend that low. A bump under the tracks is not a reason to drive away.
+func bends(o:Dictionary,c,end:Vector3)->bool:
+	o.steep=0. if vantage.level(c,end) else o.get("steep",0.)+LOOK
+	return o.steep<=BLIND
+func arrived_at_post(o:Dictionary):
+	for k in ["post","post_for","bad","blind"]: o.erase(k)
+# Near the target and no line to it: drives to where there is one (vantage.gd). False: there is no such place.
+func seek(c,u,target)->bool:
+	var o=u.order
+	var m=u.m
+	var there:Vector2=target.pos()
+	# it has moved on: the old places mean nothing any more
+	if o.has("post_for") and o.post_for.distance_to(there)>4.: arrived_at_post(o)
+	if o.has("post"):
+		if m.p.distance_to(o.post)<=1.5 or (m.arrived and m.p.distance_to(o.post)<4.):
+			# it is there: the next look or two have to tell whether the gun reaches
+			o.blind=o.get("blind",0.)+LOOK
+			if o.blind<=BLIND: return true
+			if not o.has("bad"): o.bad=[]
+			o.bad.append(o.post)
+			o.erase("post")
+			if o.bad.size()>4: return false
+	if not o.has("post"):
+		var q:Vector2=vantage.find(c,target,o.get("bad",[]))
+		if not q.is_finite(): return false
+		o.merge({"post":q,"post_for":there,"blind":0.,"steep":0.},true)
+	c.committed=true
+	m.slow=1.
+	m.face=Vector2.ZERO
+	go(u,o.post,1.)
+	m.why="chase"
+	return true
+func give_up(u):
+	sim.note_at=u.order.target.pos()
+	sim.note.emit(u.team,"Цель не достать: нет ни дороги к ней, ни места для выстрела")
+	u.anchor=u.m.p
+	next(u)
+
+# Up to a worker or a building: near enough and with a clear line it stands and fires. False: it will never hit it.
+func close_in(c,u,target)->bool:
 	var m=u.m
 	var fight=sim.fight
 	c.committed=true
 	m.slow=1.
 	m.face=Vector2.ZERO
 	var p:Vector2=fight.edge(target,m.p)
-	if m.p.distance_to(p)>c.tank.weapon_range*.9 or not fight.in_sight(c,target):
+	var near=m.p.distance_to(p)<=c.tank.weapon_range*.9
+	var sure=near and fight.in_sight(c,target) and (target.building() or bends(u.order,c,fight.aim_point(c,target)))
+	if sure: arrived_at_post(u.order)
+	elif (near or u.order.has("post")) and target.kind!="tree": return seek(c,u,target)
+	if not sure:
 		go(u,p+p.direction_to(m.p)*maxf(2.,c.tank.weapon_range*stance.chase_stop),2.)
 		m.why="chase"
 	elif m.why=="chase" or not m.arrived:
 		m.halt()
 		m.why=""
+	return true
 
 func fleet_has(t)->bool: return sim.fleet.of.has(t)
 
 # Standing: answers back, goes a few steps for a target and returns. Never leaves the post for good.
 func guard(c,u):
+	if u.order.has("help") and sim.defend.act(c,u): return
 	var m=u.m
 	var t=c.tank
 	c.committed=true

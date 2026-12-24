@@ -111,6 +111,13 @@ func renew(night:float,day_light:Color):
 	for d in sim.works.deposits.list:
 		if d.dead or d.at.distance_squared_to(middle)>near*near: continue
 		put(d.at-org,Vector2.RIGHT,d.r+3.2,d.r+3.2,map.ground(d.at),0.,blue,ore.power*night*(1. if d.endless else .45+.55*d.left/d.full))
+	# the objects with buffs: their own light on the landing, the lighthouse turns its beam
+	var objects=sim.objects.picture if sim.objects else null
+	if objects:
+		for q in objects.lights():
+			if q[0].distance_squared_to(middle)>near*near: continue
+			put(q[0]-org,Vector2.RIGHT,q[1],q[1],map.ground(q[0]),0.,q[2],q[3]*.62*night)
+			if q[4]!=Vector2.ZERO: put(q[5]-org,q[4],24.,5.,map.ground(q[5])+1.,1.,q[2],q[3]*.55*night)
 	light.push(data,data.size()/SHAPE,day_light)
 	spent=Time.get_ticks_usec()-from
 

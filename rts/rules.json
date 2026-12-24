@@ -25,6 +25,7 @@
         ["viking", "freeze", 1, 1], ["titan", "thunder", 1, 1], ["mammoth", "vulcan", 1, 1], ["dictator", "shotgun", 1, 1]
       ]
     },
+    "out": {"blow_up": true, "seconds": 3.5, "each": true},
     "hq": {"hp": 3000, "half": 6.0, "height": 8.0},
     "worker": {"hp": {"builder": 140, "harvester": 200}, "mass": {"builder": 1850, "harvester": 2800}},
     "move": {
@@ -70,8 +71,10 @@
   "trees": {"on": true, "hp": 150, "dead": 0.4, "blast": 0.25, "ram": ["titan", "mammoth", "dictator"], "pace": 0.5, "touch": 1.0, "slow": 0.8,
     "regrow": 300, "grow": 14},
   "height": {"on": true, "down": 1.15, "up": 0.85},
-  "builder": {"on": true, "max": 3, "respawn": 20, "off_floor": 0.5, "fade": 40},
+  "builder": {"on": true, "resume": true, "resume_calm": 8, "max": 3, "respawn": 20, "off_floor": 0.5, "fade": 40},
   "build_zone": {"on": true, "floor_margin": 2, "near_builder": 8, "search": 6},
+  "push": {"on": true, "behind": 16, "narrow": 6, "near": 10, "hold": 1.5},
+  "defend": {"on": true, "radius": 30, "leash": 45, "lost": 5, "quiet": 8, "margin": 1.5, "least": 2, "every": 0.4, "same": 8, "most": 2},
   "demolish": {"on": true, "share": 0.5, "hold": 1.0},
   "drones": {"on": true, "count": 2, "repair": 0.01, "radius": 8, "calm": 6, "hp": 60, "respawn": 40, "speed": 9, "lift": 2.6,
     "guns": ["flamethrower", "freeze", "isida", "twins", "shotgun"]},
@@ -137,5 +140,20 @@
     "flee_calm": 6.0,
     "brave": 12.0,
     "xp": {"steps": [250, 600, 1200, 2000, 3000, 4200], "worker": 2.0, "building": 0.5}
+  },
+  "objects": {
+    "on": true,
+    "look": "a",
+    "capture": 12, "pause": 180, "radius": 9, "clear": 18,
+    "buffs": {
+      "klad":     {"title": "Клад", "about": "80 минералов сразу на склад", "give": "minerals", "amount": 80},
+      "zhila":    {"title": "Жила", "about": "15 элементов сразу", "give": "elements", "amount": 15},
+      "opyt":     {"title": "Опыт", "about": "трём танкам по 400 опыта", "give": "xp", "tanks": 3, "amount": 400},
+      "hospital": {"title": "Полевой госпиталь", "about": "все свои танки чинятся разом", "give": "repair"},
+      "assembly": {"title": "Ударный конвейер", "about": "танки и рабочие собираются быстрее", "effect": "production", "mult": 2.0, "time": 60},
+      "mining":   {"title": "Ударная добыча", "about": "сборщики копают и разгружаются быстрее", "effect": "mining", "mult": 2.0, "time": 60},
+      "fury":     {"title": "Ярость", "about": "танки наносят на 25 % больше урона", "effect": "damage", "mult": 1.25, "time": 30},
+      "mark":     {"title": "Метка", "about": "танки врага получают на 25 % больше урона", "effect": "exposed", "mult": 1.25, "time": 45, "enemy": true}
+    }
   }
 }
