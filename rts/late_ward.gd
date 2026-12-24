@@ -1,0 +1,96 @@
+extends RefCounted
+# The shield generator. The player names the tanks, a charged generator gives each a store of strength over its hull. It is not
+# mended, it goes when it is used up or its time is over. Then the generator gathers strength for the next time.
+const Shield=preload("res://rts/shield.gd")
+var late
+var sim
+var cfg:Dictionary
+var on={}                  # crew -> {"left","full","till"}
+var worn={}                # crews whose shield has been hit while the hull stayed whole: they are not "untouched" any more
+
+func _init(late_):
+	late=late_
+	sim=late.sim
+	cfg=late.cfg.shield
+
+# Untouched: a whole hull and, if it has a shield, a whole shield. A shield that was shot off leaves it touched.
+func whole(c)->bool: return c.tank.hp>=c.tank.max_hp-.01 and not worn.has(c)
+# The generator's pair: one tank more, or a stronger shield.
+func tanks_of(b)->int: return int(cfg.tanks)+int(sim.works.tech.built_gain(b,"tanks"))
+func strength_of(b)->float: return float(cfg.strength)*(1.+sim.works.tech.built_gain(b,"strength"))
+func share(u)->float:
+	var q=on.get(u.c) if u.c else null
+	return q.left/q.full if q else 0.
+func ready(team:int)->Array: return late.standing(team,"shield").filter(func(b): return b.job.get("rest",0.)<=0.)
+func rest(team:int)->float:
+	var list=late.standing(team,"shield").map(func(b): return b.job.get("rest",0.)/sim.works.tech.speed(b))
+	return list.min() if list else INF
+
+func can(team:int)->String:
+	if not cfg.on or late.standing(team,"shield").is_empty(): return "Нужен генератор щита"
+	if sim.purses[team].deficit(): return "Нет энергии: генератор стоит"
+	if ready(team).is_empty(): return "Генератор набирает силу: ещё %d с"%ceili(rest(team))
+	return ""
+
+# Too many named: the dearest ones get it. `only`: generators the player has selected.
+func give(team:int,tanks:Array,only:=[])->Dictionary:
+	var out={"done":[],"reason":can(team)}
+	if out.reason!="": return out
+	var gens=ready(team).filter(func(b): return only.is_empty() or b in only)
+	if gens.is_empty():
+		out.reason="Этот генератор ещё набирает силу"
+		return out
+	var list=tanks.filter(func(u): return u.alive and u.combat() and u.team==team and not on.has(u.c))
+	if list.is_empty():
+		out.reason="Щит у них уже есть" if tanks.any(func(u): return u.combat()) else "Щит дают танкам"
+		return out
+	var worth=func(u): return sim.purses[team].tank_price(u.body.hull_type,u.body.turret_type)*(1.+.12*(u.body.hull_mod+u.body.turret_mod))
+	list.sort_custom(func(a,b):
+		var x=worth.call(a)
+		var y=worth.call(b)
+		return x>y or (x==y and a.id<b.id))
+	# the one that gives the most to those named: a generator with the stronger half before a plain one
+	var gives=func(b): return strength_of(b)*mini(tanks_of(b),list.size())
+	var g=gens[0]
+	for b in gens: if gives.call(b)>gives.call(g): g=b
+	g.job.rest=float(cfg.pause)
+	if not sim.blind: g.body.give()
+	var full:=strength_of(g)
+	for u in list.slice(0,tanks_of(g)):
+		on[u.c]={"left":full,"full":full,"till":sim.clock+float(cfg.life)}
+		worn.erase(u.c)
+		if not sim.blind: Shield.on(u.body,sim.color(team))
+		out.done.append(u)
+	late.event.emit(team,"warded",g)
+	return out
+
+# duel_fight.gd, damage(): what is left of a blow for the hull.
+func soak(c,value:float,by)->float:
+	var q=on.get(c)
+	if q==null or value<=0.: return value
+	var took=minf(value,q.left)
+	q.left-=took
+	worn[c]=true
+	if not sim.blind:
+		var s=Shield.of(c.tank)
+		var from:Vector3=by.tank.global_position if by else c.tank.global_position+Vector3.UP*4.
+		if s: s.hit(c.tank.global_position+c.tank.global_position.direction_to(from)*1.5+Vector3.UP*.8,q.left/q.full)
+	if q.left<=.001: on.erase(c)
+	return value-took
+func removed(c):
+	on.erase(c)
+	worn.erase(c)
+
+func step(dt:float):
+	for b in sim.units.values():
+		if b.kind=="shield" and b.job.get("rest",0.)>0. and late.works(b): b.job.rest=maxf(0.,b.job.rest-dt*sim.works.tech.speed(b))
+	for c in on.keys():
+		if sim.clock<on[c].till: continue
+		on.erase(c)
+		worn.erase(c)          # it went by itself, the hull under it is as it was
+		if not sim.blind and is_instance_valid(c.tank) and Shield.of(c.tank): Shield.of(c.tank).pop()
+
+func view(u)->Dictionary:
+	var left_:float=u.job.get("rest",0.)
+	return {"kind":"shield","rest":left_/sim.works.tech.speed(u),"share":1.-left_/float(cfg.pause),"tanks":tanks_of(u),"strength":roundi(strength_of(u)),"life":int(cfg.life),
+		"worn":on.keys().filter(func(c): return c.team==u.team).size()}
