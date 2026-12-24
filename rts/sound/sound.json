@@ -1,0 +1,85 @@
+{
+ "about": "Numbers of the sound (brief 85). db: level over the file; prio: who stays when all voices are busy; max: voices of one event at once; merge_ms: the same event closer than this is one voice; pitch: random spread.",
+ "voices": {"match": 28, "interface": 4},
+ "hearing": {"margin_m": 10, "rim": 0.35, "mid_size": 34, "zoom_low": 0.6, "zoom_high": 1.25, "move_speed": 0.8, "stream_hold": 0.35, "hit_damage": 3.0, "attack_every_s": 10, "night": 0.45},
+ "combat": {"near_m": 14, "falloff": 0.26, "floor": 0.55},
+ "work": {"near_m": 14, "falloff": 2.4, "floor": 0.0, "duck": 0.28, "hold_s": 0.48},
+ "quiet_notes": ["поставлена", "записана", "Держи, чтобы"],
+ "music": {
+  "about": "Brief 88. Gains bring every track to -28 LUFS. A fight is on when damage came in need_seconds different seconds of the last window and need_damage in sum; calm returns after hold_s of quiet.",
+  "db": 0, "fade_s": 3.0, "out_s": 3.0,
+  "gap_chance": 0.5, "gap_s": [10, 30],
+  "duck": {"from": 6, "full": 18, "to": 0.6},
+  "fight": {"window_s": 8, "need_seconds": 3, "need_damage": 120, "hold_s": 18, "near_m": 40},
+  "calm": [
+   {"file": "Stay the Course", "db": -6.6},
+   {"file": "Limit 70", "db": -10.3},
+   {"file": "Sincerely", "db": -14.8},
+   {"file": "Galactic Rap", "db": -10.1}
+  ],
+  "battle": [
+   {"file": "The Complex", "db": -15.3},
+   {"file": "The Descent", "db": -14.2},
+   {"file": "Undaunted", "db": -9.9},
+   {"file": "Urban Gauntlet", "db": -11.3},
+   {"file": "Exit the Premises", "db": -17.4},
+   {"file": "Full On", "db": -10.8}
+  ]
+ },
+ "events": {
+  "shot_smoky":    {"db": -4,  "prio": 5, "max": 5, "merge_ms": 45, "pitch": 0},
+  "shot_thunder":  {"db": -4,  "prio": 6, "max": 4, "merge_ms": 60, "pitch": 0},
+  "shot_railgun":  {"db": -4,  "prio": 6, "max": 4, "merge_ms": 60, "pitch": 0},
+  "shot_shotgun":  {"db": -4,  "prio": 5, "max": 4, "merge_ms": 45, "pitch": 0},
+  "shot_twins":    {"db": -4,  "prio": 4, "max": 4, "merge_ms": 60, "pitch": 0},
+  "shot_ricochet": {"db": -4,  "prio": 4, "max": 4, "merge_ms": 55, "pitch": 0},
+  "rail_charge":   {"db": -11,  "prio": 4, "max": 3, "merge_ms": 80, "pitch": 0},
+  "vulcan_start":  {"db": -10, "prio": 4, "max": 2, "merge_ms": 80, "pitch": 0},
+  "vulcan_loop":   {"db": -9,  "prio": 5, "max": 3, "loop": true},
+  "vulcan_end":    {"db": -10, "prio": 3, "max": 2, "merge_ms": 80, "pitch": 0},
+  "flame_start":   {"db": -9,  "prio": 4, "max": 2, "merge_ms": 80, "pitch": 0},
+  "flame_loop":    {"db": -8,  "prio": 5, "max": 3, "loop": true},
+  "flame_end":     {"db": -10, "prio": 3, "max": 2, "merge_ms": 80, "pitch": 0},
+  "freeze_start":  {"db": -9,  "prio": 4, "max": 2, "merge_ms": 80, "pitch": 0},
+  "freeze_loop":   {"db": -10, "prio": 5, "max": 3, "loop": true},
+  "freeze_end":    {"db": -10, "prio": 3, "max": 2, "merge_ms": 80, "pitch": 0},
+  "isida_start":   {"db": -10, "prio": 4, "max": 2, "merge_ms": 80, "pitch": 0},
+  "isida_loop":    {"db": -11, "prio": 5, "max": 3, "loop": true},
+  "isida_end":     {"db": -18, "prio": 3, "max": 2, "merge_ms": 80, "pitch": 0},
+
+  "hit_armor":     {"db": -18, "prio": 3, "max": 5, "merge_ms": 55, "pitch": 0, "files": ["hit_armor_1", "hit_armor_2", "hit_armor_3"]},
+  "hit_ground":    {"db": -20, "prio": 2, "max": 3, "merge_ms": 80, "pitch": 0, "files": ["hit_ground_1", "hit_ground_2"]},
+  "hit_building":  {"db": -19, "prio": 3, "max": 3, "merge_ms": 90, "pitch": 0},
+  "ping":          {"db": -19, "prio": 2, "max": 2, "merge_ms": 150, "pitch": 0},
+  "splash":        {"db": -24, "prio": 2, "max": 2, "merge_ms": 150, "pitch": 0},
+
+  "boom_small":    {"db": -13,  "prio": 7, "max": 3, "merge_ms": 80, "pitch": 0},
+  "boom_tank":     {"db": -10,  "prio": 8, "max": 4, "merge_ms": 80, "pitch": 0},
+  "boom_building": {"db": -9,  "prio": 9, "max": 3, "merge_ms": 120, "pitch": 0},
+  "boom_hq":       {"db": -7,   "prio": 10, "max": 2, "merge_ms": 300, "pitch": 0},
+  "tree_fall":     {"db": -25,  "prio": 2, "max": 3, "merge_ms": 120, "pitch": 0},
+
+  "harvester_move": {"prio": 3, "max": 1, "loop": true, "db": -9, "files": ["01_sborshchik_A"]},
+  "builder_move": {"prio": 3, "max": 1, "loop": true, "db": -10, "files": ["04_stroitel_A"]},
+  "lab_loop": {"prio": 3, "max": 1, "loop": true, "db": -13, "files": ["lab_A"]},
+  "hq_research": {"prio": 3, "max": 1, "loop": true, "db": -19, "files": ["lab_A"]},
+  "separator_loop": {"prio": 3, "max": 1, "loop": true, "db": -10, "files": ["09_separator_A"]},
+  "engine_light":  {"db": -17, "prio": 4, "max": 1, "loop": true},
+  "engine_heavy":  {"db": -18, "prio": 4, "max": 1, "loop": true},
+  "dig_loop": {"db": -9, "prio": 3, "max": 1, "loop": true, "files": ["02_kopka_A"]},
+  "dump": {"db": -8, "prio": 3, "max": 2, "merge_ms": 150, "pitch": 0, "files": ["03_sypet_A"]},
+  "weld_loop": {"db": -12, "prio": 3, "max": 1, "loop": true, "files": ["07_remont_A"]},
+  "print_loop": {"db": -8, "prio": 3, "max": 1, "loop": true, "files": ["05_printer_A"]},
+  "build_done": {"db": -8, "prio": 7, "max": 2, "merge_ms": 300, "pitch": 0, "files": ["06_gotovo_B"]},
+  "demolish":      {"db": -5,  "prio": 7, "max": 2, "merge_ms": 200, "pitch": 0},
+  "factory_out":   {"db": -14,  "prio": 6, "max": 2, "merge_ms": 300, "pitch": 0},
+
+  "water_loop":    {"db": -46, "prio": 4, "max": 1, "loop": true},
+  "wind_loop":     {"db": -49, "prio": 4, "max": 1, "loop": true},
+
+  "ui_hover":      {"db": -39, "prio": 1, "max": 1, "merge_ms": 60, "pitch": 0, "interface": true},
+  "ui_press":      {"db": -28,  "prio": 5, "max": 2, "merge_ms": 40, "pitch": 0, "interface": true},
+  "ui_refuse":     {"db": -28,  "prio": 7, "max": 1, "merge_ms": 250, "pitch": 0, "interface": true},
+  "alarm": {"db": -10, "prio": 9, "max": 1, "merge_ms": 500, "pitch": 0, "interface": true, "files": ["alarm_horn"]}
+ }
+}
