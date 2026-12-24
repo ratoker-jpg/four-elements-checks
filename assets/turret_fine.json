@@ -1,0 +1,690 @@
+{
+ "pools": [
+  [
+   2.2,
+   0.03,
+   0.0,
+   1.5
+  ],
+  [
+   0.0,
+   0.03,
+   -2.2,
+   1.5
+  ],
+  [
+   -2.2,
+   0.03,
+   -0.0,
+   1.5
+  ],
+  [
+   0.0,
+   0.03,
+   2.2,
+   1.5
+  ]
+ ],
+ "fires": [
+  [
+   0.0,
+   1.07,
+   1.35
+  ],
+  [
+   1.35,
+   1.07,
+   0.0
+  ],
+  [
+   0.0,
+   1.07,
+   -1.35
+  ],
+  [
+   -1.35,
+   1.07,
+   0.0
+  ],
+  [
+   0.0,
+   2.87,
+   -1.16
+  ],
+  [
+   0.0,
+   2.72,
+   0.17
+  ]
+ ],
+ "fine": true,
+ "cells": [
+  1,
+  1
+ ],
+ "cell": 4.0,
+ "stages": [
+  "foundation",
+  "ring",
+  "plates",
+  "neck",
+  "gun"
+ ],
+ "floor": true,
+ "states": [
+  [
+   "Shell",
+   "FrontA",
+   "FrontB",
+   "HeadB",
+   "Neck",
+   "GunL",
+   "GunR"
+  ],
+  [
+   "Shell",
+   "FrontA",
+   "FrontB",
+   "HeadA",
+   "GunA"
+  ]
+ ],
+ "levels": [
+  {
+   "joint": [
+    0,
+    1.92,
+    0
+   ],
+   "pitch": [
+    -6,
+    32
+   ],
+   "muzzles": [
+    [
+     0,
+     0.06,
+     2.08
+    ]
+   ]
+  },
+  {
+   "joint": [
+    0,
+    4.5,
+    0
+   ],
+   "pitch": [
+    -14,
+    40
+   ],
+   "muzzles": [
+    [
+     -0.4,
+     0.06,
+     2.02
+    ],
+    [
+     0.4,
+     0.06,
+     2.02
+    ]
+   ]
+  }
+ ],
+ "about": "joint: from the middle of the building, metres, y up. muzzles: from the joint, the gun looks to +z. pitch: degrees.",
+ "triangles": 6874,
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 8,
+   "dynamic": false
+  },
+  {
+   "name": "Foot",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 32,
+   "dynamic": false
+  },
+  {
+   "name": "Skirt",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 96,
+   "dynamic": false
+  },
+  {
+   "name": "Ring",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    1.08,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 180,
+   "dynamic": false
+  },
+  {
+   "name": "Fold0",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    1.181,
+    0,
+    1.181
+   ],
+   "turn": 45,
+   "off": [
+    0.283,
+    0,
+    0.283
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "Toe0",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    1.188,
+    0,
+    1.188
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 22,
+   "dynamic": false
+  },
+  {
+   "name": "Slot0",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.697,
+    1.19,
+    0.697
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 32,
+   "dynamic": false
+  },
+  {
+   "name": "Box1",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    1.7,
+    0,
+    0.0
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 129,
+   "dynamic": false
+  },
+  {
+   "name": "Fold2",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    1.181,
+    0,
+    -1.181
+   ],
+   "turn": 135,
+   "off": [
+    0.283,
+    0,
+    -0.283
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "Toe2",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    1.188,
+    0,
+    -1.188
+   ],
+   "turn": 135,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 22,
+   "dynamic": false
+  },
+  {
+   "name": "Slot2",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.697,
+    1.19,
+    -0.697
+   ],
+   "turn": 135,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 32,
+   "dynamic": false
+  },
+  {
+   "name": "Box3",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0,
+    -1.7
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 129,
+   "dynamic": false
+  },
+  {
+   "name": "Fold4",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -1.181,
+    0,
+    -1.181
+   ],
+   "turn": 225,
+   "off": [
+    -0.283,
+    0,
+    -0.283
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "Toe4",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -1.188,
+    0,
+    -1.188
+   ],
+   "turn": 225,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 22,
+   "dynamic": false
+  },
+  {
+   "name": "Slot4",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.697,
+    1.19,
+    -0.697
+   ],
+   "turn": 225,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 32,
+   "dynamic": false
+  },
+  {
+   "name": "Box5",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -1.7,
+    0,
+    -0.0
+   ],
+   "turn": 270,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 129,
+   "dynamic": false
+  },
+  {
+   "name": "Fold6",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -1.181,
+    0,
+    1.181
+   ],
+   "turn": 315,
+   "off": [
+    -0.283,
+    0,
+    0.283
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "Toe6",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -1.188,
+    0,
+    1.188
+   ],
+   "turn": 315,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 22,
+   "dynamic": false
+  },
+  {
+   "name": "Slot6",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.697,
+    1.19,
+    0.697
+   ],
+   "turn": 315,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 32,
+   "dynamic": false
+  },
+  {
+   "name": "Box7",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -0.0,
+    0,
+    1.7
+   ],
+   "turn": 360,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 129,
+   "dynamic": false
+  },
+  {
+   "name": "HeadA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1034,
+   "dynamic": true
+  },
+  {
+   "name": "HeadB",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    4.5,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1142,
+   "dynamic": true
+  },
+  {
+   "name": "Shell",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 954,
+   "dynamic": true
+  },
+  {
+   "name": "FrontA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 80,
+   "dynamic": true
+  },
+  {
+   "name": "FrontB",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 188,
+   "dynamic": true
+  },
+  {
+   "name": "Neck",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.38,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1030,
+   "dynamic": true
+  },
+  {
+   "name": "GunA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.98,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 354,
+   "dynamic": true
+  },
+  {
+   "name": "GunL",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.4,
+    4.56,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 354,
+   "dynamic": true
+  },
+  {
+   "name": "GunR",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.4,
+    4.56,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 354,
+   "dynamic": true
+  }
+ ]
+}
