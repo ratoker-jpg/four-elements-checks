@@ -1,0 +1,687 @@
+class_name Tank
+extends Node3D
+# Hull + turret assembly.
+#   socket    = "TurretSocket" node inside the hull GLB (built from the donor hull manifests)
+#   pivot     = turret GLB origin (turret_pivot_manifest anchor is already subtracted from vertices)
+#   shot from = "MuzzleSocket" node inside the turret GLB
+
+const HULLS := ["wasp", "hornet", "hunter", "viking", "dictator", "titan", "mammoth"]
+const TURRETS := ["smoky", "railgun", "flamethrower", "freeze", "thunder", "isida", "twins", "ricochet", "shotgun", "vulcan"]
+const COLORS := {
+	"cyan": Color(0.25, 0.85, 1.0), "yellow": Color(1.0, 0.85, 0.2),
+	"green": Color(0.24, 0.84, 0.26), "purple": Color(0.62, 0.25, 0.97),
+}
+
+static var debug_muzzle := false
+static var _debug_mat: StandardMaterial3D
+var lean: Node3D
+var lean_rate := 0.0
+var lean_kept := 0.0   # the nod of the hull while the match is reckoned without it (rts/glide.gd)
+var dust_credit := 0.0
+var track_distance := 0.0
+var hit_handler := Callable()
+var vfx_weapon: String
+var tracer_wait := 0.0
+var hit_radius := 1.3
+var debug_nodes: Array[MeshInstance3D] = []
+var max_hp := 100.0
+var hp := 100.0
+var weapon_range := 12.0
+var damage := 13.0
+var alive := true
+var respawn_left := 0.0
+static var rules:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://guns.json"))
+var stats:Dictionary={}
+var heat:=0.
+var burn_rate:=0.
+var source_id:=0
+var reserve:=1.
+var empty_lock:=false
+var shells:=0
+var burst:=0.
+var crit:=0.
+
+func equip():
+	var spec=rules.types[turret_type]
+	stats=spec.levels[turret_mod]
+	var ref=spec.levels[3]
+	weapon_range=rules.scale*ref.get("range_min_damage",ref.get("range",0.))+spec.adjust
+	damage=stats.get("damage_per_sec",stats.get("damage_per_shot",0.))
+	if stats.has("damage_min"): damage=(stats.damage_min+stats.damage_max)*.5
+	gun=gun.duplicate()
+	gun.turret_turn_speed=deg_to_rad(stats.turret_turn_speed)
+	gun.turretTurnAcceleration=deg_to_rad(stats.turret_turn_accel)
+	if stats.has("reload"): gun.reload=1000.*stats.reload
+	match turret_type:
+		"railgun":
+			gun.chargingTimeMsec=stats.shot_delay*1000.
+			gun.reload=stats.charge*1000.
+		"shotgun":
+			shells=int(stats.clip_size)
+			gun.pellets=stats.pellets
+		"ricochet":
+			gun.energyCapacity=stats.energy_capacity
+			gun.energyPerShot=stats.energy_per_shot
+			gun.energyRechargeSpeed=stats.energy_recharge
+			energy=stats.energy_capacity
+		"vulcan":
+			gun.spinup=stats.spinup
+			gun.spindown=stats.spindown
+			gun.slowdown=stats.turret_slowdown_pct/100.
+		"smoky": crit=stats.crit_chance_pct
+
+func temperature()->float: return heat
+func mobility()->float: return lerpf(1.,rules.min_speed,maxf(0.,-heat))
+func ammo()->float:
+	match turret_type:
+		"ricochet": return energy/stats.energy_capacity
+		"shotgun": return shells/stats.clip_size if shells else clampf(1.-cooldown/stats.charge,0.,1.)
+		"smoky","railgun","thunder": return clampf(1.-cooldown/(gun.reload*.001),0.,1.)
+	return reserve
+
+func time_to_ready()->float:
+	if empty_lock: return maxf(0.,(rules.restart-reserve)*stats.reload)
+	if turret_type=="ricochet": return maxf(cooldown,(stats.energy_per_shot-energy)/stats.energy_recharge)
+	if turret_type=="vulcan": return (1.-spin)*stats.spinup
+	return maxf(0.,maxf(cooldown,charge))
+
+func can_fire()->bool: return alive and not down and time_to_ready()<=.0000001
+
+func stream_time(held:bool,heal:bool,dt:float)->float:
+	if held and not empty_lock and not down:
+		var drain:float=stats.get("energy_drain",stats.get("energy_drain_heal" if heal else "energy_drain_attack"))/stats.energy_capacity
+		var active=minf(dt,reserve/drain)
+		reserve=maxf(0.,reserve-active*drain)
+		empty_lock=reserve<=.0000001
+		return active
+	reserve=minf(1.,reserve+dt/stats.reload)
+	if reserve>=rules.restart: empty_lock=false
+	return 0.
+
+func falloff(d:float)->float:
+	if d>weapon_range: return 0.
+	if turret_type=="railgun":
+		return lerpf(1.,rules.rail_edge,clampf(inverse_lerp(rules.rail_full,weapon_range,d),0.,1.))
+	if not stats.has("range_min_damage"): return 1.
+	var full:float=weapon_range*stats.range_max_damage/stats.range_min_damage
+	return lerpf(1.,stats.weak_damage_pct/100.,clampf(inverse_lerp(full,weapon_range,d),0.,1.))
+
+var target: Tank = null
+var retarget_left := 0.0
+var goal_left := 0.0
+var heal_left := 0.0
+var heal_target: Tank = null
+var _muzzle_anchor: Node3D = null
+var _status_anchor: Node3D = null
+var hull_height := 1.0  # top of the hull above the ground, metres
+
+static var _scenes := {}
+static var _materials := {}
+var hull_type := "hunter"
+var turret_type := "smoky"
+var hull_mod := 0
+var turret_mod := 0
+var hull_file := ""
+var turret_file := ""
+var faction_color := "cyan"
+
+var visual: Node3D
+var turret: Node3D
+var muzzle: Node3D
+var muzzle_local := Vector3.ZERO  # barrel end, in turret model units
+var meshes: Array[MeshInstance3D] = []
+
+var muzzle_side := 1.0
+
+func setup(p_hull: String, p_turret: String, p_color: String, level := 3, gun_level := 3) -> void:
+	hull_type = p_hull
+	turret_type = p_turret
+	faction_color = p_color
+	hull_mod = level
+	turret_mod = gun_level
+	var body_id := "hornet" if hull_type=="hornet_xt" else hull_type
+	hull_file = body_id+"_0123"
+	if body_id=="dictator": hull_file = "dictator_3" if level==3 else "dictator_012"
+	var skin: String = cfg.visuals.get(turret_type,turret_type)
+	turret_file = skin+"_0123"
+	match skin:
+		"railgun","firebird": turret_file = skin+("_3" if gun_level==3 else "_012")
+		"smoky": turret_file = skin+("_23" if gun_level>=2 else "_01")
+		"twins": turret_file = skin+("_01" if gun_level<2 else "_"+str(gun_level))
+	visual = Node3D.new()
+	visual.scale = Vector3.ONE * float(cfg.scale)
+	lean = Node3D.new()
+	add_child(lean)
+	lean.add_child(visual)
+	vfx_weapon = skin
+
+	var hull := _instance("hulls", hull_file)
+	visual.add_child(hull)
+	var socket := hull.find_child("TurretSocket", true, false) as Node3D
+	assert(socket != null, "TurretSocket missing: " + hull_type)
+
+	turret = Node3D.new()
+	turret.position = socket.position
+	visual.add_child(turret)
+	var model := _instance("turrets", turret_file)
+	turret.add_child(model)
+	muzzle = model.find_child("MuzzleSocket", true, false) as Node3D
+	assert(muzzle != null, "MuzzleSocket missing: " + turret_type)
+
+	muzzle_local = muzzle.position
+	if cfg.muzzles.has(skin):
+		muzzle_local = Vector3(0,cfg.muzzles[skin][0],cfg.muzzles[skin][1])
+	_configure()
+	hull_height = height
+	hit_radius = width
+	_paint(hull, _hull_material(body_id), body_id)
+	_paint(model, _coat(_material("turrets", skin, turret_mod),1.))
+	if has_meta("perks"): load("res://rts/perk_parts.gd").dress(self)      # what it wears stays on
+
+static var _paints := {}
+func _hull_material(id:String) -> Material:
+	return _coat(_material("hulls",id,hull_mod),0.)
+# White armour takes a wash of the team colour: from the game height the small panels alone do not tell the sides apart.
+func _coat(src: StandardMaterial3D, gun: float) -> Material:
+	if not _paints.has(src):
+		var paint := ShaderMaterial.new()
+		paint.shader=preload("res://vfx/wet.gdshader")
+		paint.set_shader_parameter("paint",src.albedo_texture)
+		paint.set_shader_parameter("team",COLORS[faction_color])
+		paint.set_shader_parameter("gun",gun)
+		_paints[src]=paint
+	return _paints[src]
+
+func _instance(kind: String, id: String) -> Node3D:
+	var path := "res://assets/models/%s/%s.glb" % [kind, id]
+	if not _scenes.has(path):
+		_scenes[path] = load(path)
+	return _scenes[path].instantiate()
+
+# One shared material per (model, colour), so identical tanks batch together.
+func _material(kind: String, id: String, mod: int) -> StandardMaterial3D:
+	var path := "res://assets/textures/%s/%s/%s_m%d.png" % [kind, id, faction_color, mod]
+	if not _materials.has(path):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = load(path)
+		mat.roughness = 0.75
+		mat.metallic = 0.1
+		_materials[path] = mat
+	return _materials[path]
+
+# Atlas U per metre measured on the flat contact patch, V bounds,
+# then (start pixel, seamless strip width) for M0..M3 in the 1024px atlas.
+const TREADS := {
+	"dictator": [0.164468, 0.868352, 0.081412, [[718,88],[600,60],[742,76]]],
+	"hornet": [0.153922, 0.702431, 0.050765, [[396,146],[554,60],[216,76],[70,93]]],
+	"hunter": [0.149770, 0.795116, 0.059311, [[367,88],[219,60],[349,76],[350,116]]],
+	"mammoth": [0.163271, 0.718232, 0.122989, [[297,88],[219,60],[354,76],[482,47]]],
+	"titan": [0.151240, 0.802353, 0.059894, [[278,88],[631,60],[613,132],[503,95]]],
+	"viking": [0.132275, 0.715308, 0.067033, [[454,88],[381,60],[504,56],[397,93]]],
+	"wasp": [0.155176, 0.809513, 0.046087, [[58,88],[219,60],[174,134],[469,49]]],
+}
+static var _belts := {}
+var belt_mesh: MeshInstance3D
+var belt_phase := Vector2.ZERO
+var belt_cycles_per_m := 0.0
+
+# Each longitudinal station has two edges, often with duplicate vertices
+# and different imported normals. Use the same bend normal across the width.
+static func _belt_profile(mesh: Mesh, surface: int) -> PackedVector3Array:
+	var arrays := mesh.surface_get_arrays(surface)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var stations := {}
+	for i in vertices.size():
+		var p := vertices[i]
+		if p.x > 0:
+			stations[snappedf(uv[i].x,0.001)] = Vector2(p.y,p.z)
+	var keys := stations.keys()
+	keys.sort()
+	assert(keys.size() <= 16)
+	var profile := PackedVector3Array()
+	for i in keys.size():
+		var point: Vector2 = stations[keys[i]]
+		var incoming: Vector2 = point - stations[keys[maxi(0,i-1)]]
+		var outgoing: Vector2 = stations[keys[mini(i+1,keys.size()-1)]] - point
+		var tangent := (incoming.normalized()+outgoing.normalized()).normalized()
+		profile.append(Vector3(keys[i],tangent.y,-tangent.x))
+	profile.resize(16)
+	return profile
+
+func _belt_material(id: String, surface: int) -> ShaderMaterial:
+	var spec: Array = TREADS[id]
+	# Dictator M3 has a plain rubber strip. Use M2 links with M3 UVs.
+	var level := mini(hull_mod, spec[3].size()-1)
+	var strip: Array = spec[3][level]
+	# Keep one complete shoe including both shoulders. Its texels must
+	# cover the same distance across the belt and along its travel.
+	var top := roundi(spec[1]*1024)+1
+	var height_px := roundi((spec[1]+spec[2])*1024)-1-top
+	var margin := 0
+	if level == 3:
+		margin = roundi(height_px * (0.06 if id == "wasp" else 0.15))
+	var rows := height_px - 2*margin
+	if level == 2:
+		rows = 2 * roundi(height_px * 0.43)
+	var repeats: float = (rows-1) / (spec[2] * strip[1])
+	belt_cycles_per_m = spec[0] * repeats
+	var key := hull_file + str(hull_mod)
+	if not _belts.has(key):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://vfx/tracks.gdshader")
+		mat.set_shader_parameter("profile", _belt_profile(belt_mesh.mesh,surface))
+		var v: float = 0.905417 if hull_file == "dictator_3" else spec[1]
+		mat.set_shader_parameter("mapping", Vector3(repeats, v, 1.0/spec[2]))
+		# Ramp correction = segment length in metres * contact U/m - original delta U.
+		match hull_file:
+			"titan_0123":
+				mat.set_shader_parameter("ramps", Vector4(0.266013,0.655305,0.012441,0.009743))
+			"dictator_012":
+				mat.set_shader_parameter("ramps", Vector4(0.296746,0.654959,-0.001443,-0.000301))
+			"dictator_3":
+				mat.set_shader_parameter("ramps", Vector4(0.136079,0.494291,-0.001443,-0.000301))
+		if DisplayServer.get_name() != "headless":
+			# Neutral metal shared by all teams. Isolate before mipmapping so
+			# neither wrap nor distant filtering can sample body paint.
+			var path := "res://assets/textures/hulls/%s/cyan_m%d.png" % [id,level]
+			# Avoid 4x4 block compression on the small teeth in the source PNG.
+			var img := Image.new()
+			if not FileAccess.file_exists(path) or img.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+				# Exported builds may contain only the imported texture.
+				img = (load(path) as Texture2D).get_image()
+			if img.is_compressed() and img.decompress() != OK:
+				push_error("Cannot decode tread: " + key)
+				return mat
+			var tile := img.get_region(Rect2i(strip[0],top+margin,strip[1],rows))
+			if level == 2:
+				# Continue each crossbar through the dark centre hinge.
+				var half := rows >> 1
+				var wing := tile.get_region(Rect2i(0,0,tile.get_width(),half))
+				wing.flip_y()
+				tile.blit_rect(wing,Rect2i(Vector2i.ZERO,wing.get_size()),Vector2i(0,half))
+			# Restore edge contrast before bilinear magnification. Wrap the
+			# neighbours along travel only, just like the sampler.
+			var src := tile.duplicate() as Image
+			var w := tile.get_width()
+			for y in rows:
+				for x in w:
+					var c := src.get_pixel(x,y)
+					var near := src.get_pixel((x+w-1)%w,y) + src.get_pixel((x+1)%w,y)
+					near += src.get_pixel(x,maxi(0,y-1)) + src.get_pixel(x,mini(rows-1,y+1))
+					tile.set_pixel(x,y,(c + (c - near*0.25)*0.65).clamp())
+			tile.generate_mipmaps()
+			mat.set_shader_parameter("tread", ImageTexture.create_from_image(tile))
+		_belts[key] = mat
+	return _belts[key]
+
+func _paint(root: Node, mat: Material, body_id := "") -> void:
+	if root is MeshInstance3D:
+		if body_id.is_empty():
+			root.material_override = mat
+		else:
+			for i in root.mesh.get_surface_count():
+				var source: Material = root.mesh.surface_get_material(i)
+				if source != null and source.resource_name == "tracks":
+					belt_mesh = root
+					root.set_surface_override_material(i, _belt_material(body_id,i))
+				else:
+					root.set_surface_override_material(i, mat)
+		meshes.append(root)
+	for child in root.get_children():
+		_paint(child, mat, body_id)
+
+func muzzle_position() -> Vector3:
+	var p := muzzle_local
+	if turret_type == "twins":  # two barrels, alternate
+		p.x *= muzzle_side
+	return turret.to_global(p)
+
+func barrel_forward() -> Vector3:
+	return -turret.global_transform.basis.z.normalized()
+
+static var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://physics.json"))
+signal landed(speed: float)
+
+var h: Dictionary
+var gun: Dictionary
+var width: float
+var height: float
+var length_z: float
+var roll_inertia: float
+var track_arm: float
+var speed := 0.0
+var yaw_rate := 0.0
+var turret_rate := 0.0
+var drift := Vector3.ZERO
+var roll := 0.0
+var omega := 0.0
+var track_speed := Vector2.ZERO
+var slip := 0.0
+var acceleration_intensity := 0.0
+var down := false
+var down_time := 0.0
+var steady := 1.0      # share of every push it feels (rts/perks.gd)
+var firm := 1.0        # share of a push that throws the aim off
+var thaw := 1.0        # how fast the frost leaves it
+var righting := 1.0    # how fast it gets up from its roof (rts/traits.gd)
+var yaw_kick := 0.0
+var pitch := 0.0
+var pitch_rate := 0.0
+var energy := 0.0
+var charge := -1.0
+var spin := 0.0
+var cooldown := 0.0
+var last_point := Vector3.ZERO
+var last_factor := 0.0
+var goal := Vector3.ZERO
+var ordered := false
+var cruise := 0.0
+var ground := 1.0      # speed share of the ground: below 1 in water (rts/water.gd)
+
+func _configure() -> void:
+	h = cfg.hulls[hull_type][str(hull_mod)]
+	gun = cfg.guns[turret_type][str(turret_mod)]
+	var dims: Array = cfg.shape["hornet" if hull_type=="hornet_xt" else hull_type]
+	width = dims[0]*cfg.scale
+	height = dims[1]*cfg.scale
+	length_z = dims[2]*cfg.scale
+	roll_inertia = h.mass*(width*width+0.25*height*height)/3.0
+	track_arm = width-cfg.track_inset
+	energy = gun.get("energyCapacity",0.0)
+
+func order(point: Vector3, limit := 0.0) -> void:
+	cruise = limit
+	goal = point
+	ordered = true
+
+func steer(error: float, dt: float, tower := false) -> float:
+	var rate := turret_rate if tower else yaw_rate
+	var limit: float = gun.turret_turn_speed if tower else h.maxTurnSpeed
+	var accel: float = gun.turretTurnAcceleration if tower else h.turnAcceleration
+	var brake: float = accel if tower else h.reverseTurnAcceleration
+	var able := mobility()
+	limit *= able
+	accel *= able
+	brake *= able
+	if tower and spin>0:
+		var factor: float = 1-spin*gun.slowdown
+		limit *= factor
+		accel *= factor
+		brake = accel
+	var desired := signf(error)*minf(limit,sqrt(2*brake*absf(error)))
+	rate = move_toward(rate,desired,dt*(brake if absf(rate)>absf(desired) or rate*desired<0 else accel))
+	var step := rate*dt
+	if absf(step)>=absf(error) and step*error>=0:
+		step = error
+		rate = 0
+	if tower:
+		turret.rotation.y += step
+		turret_rate = rate
+	else:
+		rotation.y += step
+		yaw_rate = rate
+	return absf(error-step)
+
+func aim(point: Vector3, dt: float) -> bool:
+	if down: return false
+	var d := point-turret.global_position
+	return steer(wrapf(atan2(-d.x,-d.z)-rotation.y-turret.rotation.y,-PI,PI),dt,true)<cfg.turn_tol
+
+func tick(dt: float) -> void:
+	advance_gun(dt)
+	move_body(dt)
+
+func advance_gun(dt:float):
+	# Retain a fractional step so non-integral reloads do not drift.
+	cooldown = cooldown-dt if cooldown>0.0000001 else 0.0
+	if gun.has("energyCapacity"):
+		energy = minf(gun.energyCapacity,energy+gun.energyRechargeSpeed*dt)
+	if charge>=0: charge = maxf(0,charge-dt)
+	if turret_type=="shotgun" and shells==0 and cooldown<=.0000001 and stats: shells=int(stats.clip_size)
+
+func move_body(dt:float):
+	var previous_heading := rotation.y
+	if not down: _rotation_step(dt)
+	if down or omega!=0 or roll!=0:
+		_rock(dt)
+	if down:
+		charge = -1
+		spin = 0
+		pitch = 0
+		pitch_rate = 0
+		visual.rotation.x = 0
+		yaw_kick = 0
+		speed = 0
+		yaw_rate = 0
+		drift = Vector3.ZERO
+		track_speed = Vector2.ZERO
+		slip = 0
+		acceleration_intensity = 0
+		return
+	var before := speed
+	var throttle := false
+	if ordered:
+		var d := goal-position
+		var distance := d.length()
+		if distance<=cfg.arrival:
+			ordered = false
+			yaw_rate = 0
+		else:
+			var err := wrapf(atan2(-d.x,-d.z)-rotation.y,-PI,PI)
+			var remaining := steer(err,dt)
+			throttle = remaining<cfg.drive_angle and distance>speed*speed/(2*h.acceleration*cfg.traction)+speed*dt
+	if throttle:
+		# Flat ground, full contact. Force demand falls at high speed.
+		var a: float = minf(h.power,h.acceleration)*(1-speed/h.maxSpeed)
+		if speed>0.5*h.maxSpeed: a = maxf(a,cfg.min_accel)
+		var force: float = a*h.mass*cfg.traction
+		speed = minf((cruise if cruise>0 else h.maxSpeed)*ground,speed+dt*force*mobility()/h.mass)
+	else:
+		speed = move_toward(speed,0,h.acceleration*cfg.traction*dt)
+		if ground<1.: speed = minf(speed,h.maxSpeed*ground)
+	if spin>0: turret.rotation.y -= spin*wrapf(rotation.y-previous_heading,-PI,PI)
+	acceleration_intensity = (speed-before)/(dt*h.acceleration*cfg.traction)
+	track_speed = Vector2(speed-yaw_rate*width,speed+yaw_rate*width)
+	if belt_mesh != null and track_speed != Vector2.ZERO:
+		belt_phase = (belt_phase + track_speed * (dt * belt_cycles_per_m)).posmod(1.0)
+		belt_mesh.set_instance_shader_parameter(&"belt_phase", belt_phase)
+	slip = drift.length()
+	position += (drift-transform.basis.z*speed)*dt
+	if slip>0:
+		var local := transform.basis.inverse()*drift
+		local.x = move_toward(local.x,0,h.sideAcceleration*dt)
+		local.z = move_toward(local.z,0,h.reverseAcceleration*dt)
+		drift = transform.basis*local
+
+func impulse(point: Vector3, j: Vector3) -> void:
+	if down: return
+	j *= steady
+	var centre := visual.global_position+visual.global_basis.y.normalized()*float(0.5*height+cfg.origin_offset)
+	var torque := transform.basis.inverse() * (point-centre).cross(j)
+	yaw_kick += firm*3*torque.y/(h.mass*(width*width+length_z*length_z))
+	pitch_rate += firm*3*torque.x/(h.mass*(length_z*length_z+height*height/4))
+	# As one track unloads, the instantaneous roll axis shifts towards the planted track.
+	var pivot := track_arm*sin(roll)
+	omega += torque.z/(roll_inertia+h.mass*pivot*pivot)
+	drift += Vector3(j.x,0,j.z)/float(h.mass)
+
+func _rotation_step(dt: float) -> void:
+	if yaw_kick==0 and pitch_rate==0 and pitch==0 and omega==0: return
+	# Simultaneous hits share one 3D angular speed budget.
+	var rates := Vector3(pitch_rate,yaw_rate+yaw_kick,omega).limit_length(cfg.angular_limit)
+	omega = rates.z
+	pitch_rate = rates.x
+	if yaw_kick!=0:
+		yaw_kick = rates.y-yaw_rate
+		rotation.y += yaw_kick*dt
+		var clamped := clampf(yaw_kick,-h.maxTurnSpeed,h.maxTurnSpeed)
+		yaw_kick = move_toward(clamped*cfg.angular_retention,0,h.turnAcceleration*dt)
+	if pitch_rate==0 and pitch==0: return
+	# Five equally spaced supports over 80% of length on each side.
+	var inertia: float = h.mass*(length_z*length_z+height*height/4)/3
+	var arm_sq := 0.32*length_z*length_z
+	var spring: float = h.mass*cfg.gravity*arm_sq/cfg.travel
+	var damper: float = 2*cfg.rays*h.dampingCoeff*arm_sq
+	pitch_rate = (pitch_rate-dt*(spring*pitch+damper*pitch_rate)/inertia)*cfg.angular_retention
+	pitch += dt*pitch_rate
+	if absf(pitch)+absf(pitch_rate)<cfg.sleep_threshold:
+		pitch = 0
+		pitch_rate = 0
+	visual.rotation.x = pitch
+
+# Called once per tick, including while the trigger is released.
+# A committed Railgun shot uses the actual pose at expiry, even if aim was lost.
+# Return 0 for no emission, 1 for a miss and 2 for a hit.
+func trigger(target: Tank, held: bool, dt: float) -> int:
+	if down: return 0
+	if gun.has("spinup"):
+		if not held:
+			spin = maxf(0,spin-dt/gun.spindown)
+			return 0
+		var active: float = maxf(0,dt-(1-spin)*gun.spinup)
+		spin = minf(1,spin+dt/gun.spinup)
+		if active<0.0000001: return 0
+		return 2 if fire(target,active) else 1
+	if cooldown>0.0000001: return 0
+	if charge<0:
+		if not held or energy+0.0000001<gun.get("energyPerShot",0): return 0
+		if gun.has("chargingTimeMsec"):
+			charge = gun.chargingTimeMsec*0.001
+			return 0
+	if charge>0.0000001: return 0
+	charge = -1
+	return 2 if fire(target) else 1
+
+func weakening(distance: float) -> float:
+	if not gun.has("max_damage_radius"): return 1.0
+	var t := clampf(inverse_lerp(gun.max_damage_radius,gun.min_damage_radius,distance),0,1)
+	return lerpf(1,gun.min_damage_percent/100,t)
+
+# Ray versus the target's oriented hull + turret envelope. A miss still kicks.
+func fire(target: Tank = null, weight := 1.0) -> bool:
+	# Low-level emission for trigger() and isolated impulse tests.
+	if down or cooldown>0.0000001 or energy+0.0000001<gun.get("energyPerShot",0): return false
+	energy = maxf(0,energy-gun.get("energyPerShot",0))
+	var origin := muzzle_position()
+	var dir := barrel_forward()
+	impulse(origin,-dir*float(gun.kickback*cfg.impulse*weight))
+	cooldown += gun.get("reload",0)*0.001
+	if stats and turret_type=="shotgun":
+		shells-=1
+		if not shells: cooldown=stats.charge
+	muzzle_side *= -1
+	if target==null: return true
+	var pose := target.visual.global_transform.orthonormalized()
+	var box := AABB(Vector3(-target.width,0,-target.length_z),Vector3(2*target.width,target.height+cfg.roof,2*target.length_z))
+	# At contact range the muzzle may already be inside the other tank.
+	var start := origin-dir*absf(muzzle_local.z*cfg.scale)
+	var hit = box.intersects_ray(pose.affine_inverse()*start,pose.basis.inverse()*dir)
+	if hit==null: return false
+	var point: Vector3 = pose*hit
+	var distance := maxf(0,(point-origin).dot(dir))
+	if distance>gun.get("shotDistance",INF): return false
+	last_point = point
+	last_factor = weakening(distance)
+	var j := dir*float(cfg.impulse*gun.impact_force*gun.get("pellets",1)*last_factor*weight)
+	if hit_handler.is_valid():
+		hit_handler.call(self,target,point,j,weight)
+	else:
+		target.impulse(point,j)
+	return true
+
+func _rock(dt: float) -> void:
+	if down:
+		down_time += dt*righting
+		var t := clampf((down_time-cfg.recovery)/cfg.right_time,0,1)
+		roll = signf(roll)*PI*(1-smoothstep(0,1,t))
+		if t>=1:
+			down = false
+			landed.emit(PI*width/cfg.right_time)
+	else:
+		var prev := roll
+		# Two half steps. The unloaded track gradually loses contact.
+		for step in 2:
+			var transfer := clampf(track_arm*sin(roll)/cfg.travel,-1,1)
+			var restoring: float = h.mass*cfg.gravity*track_arm*transfer*cos(roll)
+			# Lateral contact with the hull dissipates energy as the side approaches the ground.
+			var lateral := sin(roll)
+			var dampers: float = cfg.rays*(2-absf(transfer)+cfg.side_contact*lateral*lateral)
+			var damping: float = h.dampingCoeff*dampers*track_arm*track_arm
+			omega -= (restoring+damping*omega)/roll_inertia*dt*0.5
+			omega *= pow(cfg.angular_retention,dt*30)
+			roll += dt*0.5*omega
+		if absf(roll)>=PI:
+			roll = signf(roll)*PI
+			landed.emit(absf(omega)*width)
+			omega = 0
+			down = true
+			down_time = 0
+		elif prev*roll<0:
+			landed.emit(absf(omega)*width)
+			omega *= cfg.restitution
+		if absf(roll)+absf(omega)<cfg.sleep_threshold:
+			roll = 0
+			omega = 0
+	visual.rotation.z = roll
+	visual.position.y = width*absf(sin(roll))+maxf(0,-cos(roll))*(height+cfg.roof)
+
+
+# Bright marker on every barrel end (--debug-muzzle, key M).
+func show_muzzle(on: bool) -> void:
+	for n in debug_nodes:
+		n.queue_free()
+	debug_nodes.clear()
+	if not on:
+		return
+	if _debug_mat == null:
+		_debug_mat = StandardMaterial3D.new()
+		_debug_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_debug_mat.albedo_color = Color(1.0, 0.0, 0.85)
+		_debug_mat.no_depth_test = true
+		_debug_mat.render_priority = 10
+		_debug_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var sphere := SphereMesh.new()
+	sphere.radius = 9.0
+	sphere.height = 18.0
+	for side in ([1.0, -1.0] if turret_type == "twins" else [1.0]):
+		var n := MeshInstance3D.new()
+		n.mesh = sphere
+		n.material_override = _debug_mat
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.position = Vector3(muzzle_local.x * side, muzzle_local.y, muzzle_local.z)
+		turret.add_child(n)
+		debug_nodes.append(n)
+
+# Node at the barrel end that turns with the turret, unit scale, forward = -Z. Effects that must stay on the barrel
+# (railgun charge, flame nozzle) are parented here.
+func muzzle_anchor() -> Node3D:
+	if _muzzle_anchor == null:
+		_muzzle_anchor = Node3D.new()
+		_muzzle_anchor.scale = Vector3.ONE / float(cfg.scale)
+		turret.add_child(_muzzle_anchor)
+	var p := muzzle_local
+	if turret_type == "twins":
+		p.x *= muzzle_side
+	_muzzle_anchor.position = p
+	return _muzzle_anchor
+
+# Node in the middle of the hull at mid height, unit scale (fire, frost, heal glow on the tank).
+func status_anchor() -> Node3D:
+	if _status_anchor == null:
+		_status_anchor = Node3D.new()
+		_status_anchor.position = Vector3(0, hull_height * 0.55, 0)
+		add_child(_status_anchor)
+	return _status_anchor
+
+# Where a shot coming from `from` meets the hull: on the side facing the shooter, at the shot height.
+func hit_point(from: Vector3) -> Vector3:
+	var d := Vector3(global_position.x - from.x, 0, global_position.z - from.z)
+	var dist := d.length()
+	var r := minf(hit_radius, dist * 0.5)
+	var p := global_position - d / maxf(dist, 0.001) * r
+	p.y = clampf(from.y, global_position.y + 0.4, global_position.y + hull_height + 0.3)
+	return p
+
+func destroy():
+	preload("res://destroy.gd").begin(self)
