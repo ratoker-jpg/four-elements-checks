@@ -1,0 +1,1157 @@
+{
+ "cells": [
+  2,
+  2
+ ],
+ "cell": 4.0,
+ "triangles": 11518,
+ "stages": [
+  "foundation",
+  "shell",
+  "equipment",
+  "housing",
+  "trim"
+ ],
+ "parts": [
+  {
+   "name": "PumpL",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -1.89,
+    0,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "SkirtL",
+   "kind": "plinth",
+   "stage": 2,
+   "at": [
+    -1.89,
+    0,
+    -3.55
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 200,
+   "dynamic": false
+  },
+  {
+   "name": "RearL",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -1.89,
+    1.03,
+    -3.57
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "PlateL",
+   "kind": "accent_bar",
+   "stage": 2,
+   "at": [
+    -1.89,
+    1.49,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "StackL",
+   "kind": "cooling_tower",
+   "stage": 4,
+   "at": [
+    -1.89,
+    1.6,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1508,
+   "dynamic": false
+  },
+  {
+   "name": "CheekL",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -2.83,
+    0,
+    1.67
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "SideL",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -3.54,
+    0.42,
+    2.14
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "ToeL",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -2.91,
+    0,
+    2.87
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "BarsL0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -2.91,
+    0.33,
+    3.19
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "FlankL0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -3.64,
+    0.45,
+    -1.86
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "RailL0",
+   "kind": "pillar",
+   "stage": 2,
+   "at": [
+    -3.54,
+    0,
+    -0.48
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "BarsL1",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -2.91,
+    0.69,
+    3.19
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "FlankL1",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -3.64,
+    0.84,
+    -1.86
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "RailL1",
+   "kind": "pillar",
+   "stage": 2,
+   "at": [
+    -3.54,
+    0,
+    -3.19
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "WaterL",
+   "kind": "pipe",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 600,
+   "dynamic": false
+  },
+  {
+   "name": "RootL",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -3.55,
+    1.08,
+    1.2
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 192,
+   "dynamic": false
+  },
+  {
+   "name": "PostL",
+   "kind": "brace",
+   "stage": 3,
+   "at": [
+    -1.96,
+    0,
+    2.64
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 58,
+   "dynamic": false
+  },
+  {
+   "name": "ClampL",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -3.64,
+    2.25,
+    -1.22
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "TieL",
+   "kind": "pipe",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 312,
+   "dynamic": false
+  },
+  {
+   "name": "IntakeL",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -2.15,
+    2.21,
+    1.69
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "TrimL",
+   "kind": "accent_bar",
+   "stage": 5,
+   "at": [
+    -2.65,
+    1.9,
+    1.71
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "CapL",
+   "kind": "roof_box",
+   "stage": 5,
+   "at": [
+    -0.88,
+    3.14,
+    1.31
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108,
+   "dynamic": false
+  },
+  {
+   "name": "PumpR",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    1.89,
+    0,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "SkirtR",
+   "kind": "plinth",
+   "stage": 2,
+   "at": [
+    1.89,
+    0,
+    -3.55
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 200,
+   "dynamic": false
+  },
+  {
+   "name": "RearR",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    1.89,
+    1.03,
+    -3.57
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "PlateR",
+   "kind": "accent_bar",
+   "stage": 2,
+   "at": [
+    1.89,
+    1.49,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "StackR",
+   "kind": "cooling_tower",
+   "stage": 4,
+   "at": [
+    1.89,
+    1.6,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1508,
+   "dynamic": false
+  },
+  {
+   "name": "CheekR",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    2.83,
+    0,
+    1.67
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "SideR",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    3.54,
+    0.42,
+    2.14
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "ToeR",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    2.91,
+    0,
+    2.87
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "BarsR0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    2.91,
+    0.33,
+    3.19
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "FlankR0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    3.64,
+    0.45,
+    -1.86
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "RailR0",
+   "kind": "pillar",
+   "stage": 2,
+   "at": [
+    3.54,
+    0,
+    -0.48
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "BarsR1",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    2.91,
+    0.69,
+    3.19
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "FlankR1",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    3.64,
+    0.84,
+    -1.86
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "RailR1",
+   "kind": "pillar",
+   "stage": 2,
+   "at": [
+    3.54,
+    0,
+    -3.19
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84,
+   "dynamic": false
+  },
+  {
+   "name": "WaterR",
+   "kind": "pipe",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 600,
+   "dynamic": false
+  },
+  {
+   "name": "RootR",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    3.55,
+    1.08,
+    1.2
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 192,
+   "dynamic": false
+  },
+  {
+   "name": "PostR",
+   "kind": "brace",
+   "stage": 3,
+   "at": [
+    1.96,
+    0,
+    2.64
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 58,
+   "dynamic": false
+  },
+  {
+   "name": "ClampR",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    3.64,
+    2.25,
+    -1.22
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "TieR",
+   "kind": "pipe",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 312,
+   "dynamic": false
+  },
+  {
+   "name": "IntakeR",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    2.15,
+    2.21,
+    1.69
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "TrimR",
+   "kind": "accent_bar",
+   "stage": 5,
+   "at": [
+    2.65,
+    1.9,
+    1.71
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "CapR",
+   "kind": "roof_box",
+   "stage": 5,
+   "at": [
+    0.88,
+    3.14,
+    1.31
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108,
+   "dynamic": false
+  },
+  {
+   "name": "Reactor",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Frame",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 186,
+   "dynamic": false
+  },
+  {
+   "name": "Niche",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 186,
+   "dynamic": false
+  },
+  {
+   "name": "Socket",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    3.24
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Feed0",
+   "kind": "pipe",
+   "stage": 3,
+   "at": [
+    -0.66,
+    0,
+    3.74
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Band0",
+   "kind": "collar",
+   "stage": 4,
+   "at": [
+    -0.66,
+    0.29,
+    3.74
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Seal0",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.66,
+    0.86,
+    3.39
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Feed1",
+   "kind": "pipe",
+   "stage": 3,
+   "at": [
+    0.0,
+    0,
+    3.74
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Band1",
+   "kind": "collar",
+   "stage": 4,
+   "at": [
+    0.0,
+    0.29,
+    3.74
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Seal1",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.0,
+    0.86,
+    3.39
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Feed2",
+   "kind": "pipe",
+   "stage": 3,
+   "at": [
+    0.66,
+    0,
+    3.74
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Band2",
+   "kind": "collar",
+   "stage": 4,
+   "at": [
+    0.66,
+    0.29,
+    3.74
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "Seal2",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.66,
+    0.86,
+    3.39
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 168,
+   "dynamic": false
+  },
+  {
+   "name": "CoilRings",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.4
+   ],
+   "lift": 0.0,
+   "tris": 1680,
+   "dynamic": false
+  },
+  {
+   "name": "Coils",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.4
+   ],
+   "lift": 0.0,
+   "tris": 128,
+   "dynamic": true
+  },
+  {
+   "name": "Header",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    2.79,
+    3.355
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.4
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  }
+ ]
+}
