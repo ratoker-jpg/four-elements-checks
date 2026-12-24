@@ -1,0 +1,49 @@
+{
+ "levels": {
+  "easy": {"think": 2.0, "apm": 40, "gap": 1.3, "queue": 1, "pause": 20, "harvesters": 3, "factories": 1, "hoard": {"on": false}, "separators": 1, "tier": 2, "opening": ["separator","factory"],
+   "wave": 4, "wave_step": 1, "wave_max": 7, "rest": 120, "first": 420, "retreat": 0.0, "margin": 0.0, "defend": 34,
+   "lapse_every": [50, 90], "lapse_long": [12, 26], "upgrade_every": 25, "lab": 600, "smart": false, "all_in": 1260},
+  "medium": {"think": 0.5, "apm": 120, "gap": 0.35, "queue": 2, "pause": 0, "harvesters": 6, "factories": 2, "hoard": {"on": false, "minerals": 600, "seconds": 40, "gates": 4}, "separators": 3, "tier": 3, "opening": ["factory","separator"],
+   "wave": 0, "wave_step": 2, "wave_max": 22, "rest": 15, "first": 0, "retreat": 0.55, "margin": 1.25, "defend": 48,
+   "lapse_every": [0, 0], "lapse_long": [0, 0], "upgrade_every": 1, "lab": 0, "smart": true, "all_in": 600, "other_road": false,
+   "cover": {"far": 75, "squad": 3}, "night": {"margin": 1.35, "news": 75}}
+ },
+ "study": {
+  "lean": 0.6, "opens_first": 2, "refit_spare": 70,
+  "start": [["wasp","smoky",0.45], ["hornet","smoky",0.25], ["hornet","railgun",0.3]],
+  "doctrines": {
+   "fire":  {"2": [["viking","flamethrower",0.34], ["hornet","railgun",0.24], ["viking","isida",0.14], ["hunter","smoky",0.28]],
+             "3": [["titan","thunder",0.24], ["viking","flamethrower",0.22], ["hunter","railgun",0.24], ["viking","isida",0.12], ["titan","smoky",0.18]]},
+   "frost": {"2": [["hunter","freeze",0.3], ["hunter","smoky",0.26], ["hornet","railgun",0.3], ["viking","isida",0.14]],
+             "3": [["mammoth","vulcan",0.2], ["hunter","freeze",0.2], ["hunter","railgun",0.28], ["viking","isida",0.12], ["viking","smoky",0.2]]},
+   "storm": {"2": [["dictator","twins",0.3], ["dictator","smoky",0.24], ["wasp","railgun",0.3], ["viking","isida",0.16]],
+             "3": [["titan","ricochet",0.24], ["dictator","twins",0.2], ["dictator","railgun",0.24], ["viking","isida",0.14], ["wasp","smoky",0.18]]},
+   "ram":   {"2": [["viking","twins",0.3], ["viking","smoky",0.3], ["wasp","railgun",0.26], ["viking","isida",0.14]],
+             "3": [["titan","shotgun",0.26], ["viking","twins",0.2], ["viking","railgun",0.24], ["viking","isida",0.12], ["wasp","smoky",0.18]]}
+  },
+  "halves": {
+   "smoky":     {"pair": ["smoky_crit","smoky_reload"], "first_for": ["economy"]},
+   "railgun":   {"pair": ["railgun_quick","railgun_whole"], "first_for": ["rush","tech"]},
+   "isida":     {"pair": ["isida_revive","isida_vampire"], "first_for": ["economy"]},
+   "wasp":      {"pair": ["wasp_steady","wasp_eye"], "first_for": ["rush","tech"]},
+   "viking":    {"pair": ["viking_ram","viking_close"], "first_for": ["rush","tech"]},
+   "titan":     {"pair": ["titan_cover","titan_return"], "first_for": ["economy"]},
+   "freeze":    {"pair": ["freeze_brittle","freeze_deep"], "first_for": ["rush","tech"]},
+   "shotgun":   {"pair": ["shotgun_last","shotgun_clip"], "first_for": ["economy"]},
+   "vulcan":    {"pair": ["vulcan_fury","vulcan_cool"], "first_for": ["rush","tech"]},
+   "hornet":    {"pair": ["hornet_dodge","hornet_rover"], "first_for": ["economy"]},
+   "hunter":    {"pair": ["hunter_aim","hunter_agile"], "first_for": ["economy"]},
+   "mammoth":   {"pair": ["mammoth_march","mammoth_coffin"], "first_for": ["rush","tech"]},
+   "separator": {"pair": ["separator_elements","separator_minerals"], "first_for": ["economy"]},
+   "factory":   {"pair": ["factory_belt","factory_temper"], "first_for": ["rush","tech"]},
+   "turret":    {"pair": ["turret_light","turret_heavy"], "first_for": ["rush"]},
+   "radar":     {"pair": ["radar_far","radar_count"], "first_for": ["economy"]},
+   "outpost":   {"pair": ["outpost_fast","outpost_plot"], "first_for": ["economy","tech"]}
+  }
+ },
+ "styles": {
+  "rush":    {"harvesters": 4, "separators": 1, "factories": 1, "late_factories": 1, "t2": 420, "t3": 900, "wave": 5,  "first": 180},
+  "economy": {"harvesters": 6, "separators": 2, "factories": 2, "late_factories": 3, "t2": 330, "t3": 720, "wave": 11, "first": 450},
+  "tech":    {"harvesters": 5, "separators": 2, "factories": 1, "late_factories": 2, "t2": 100, "t3": 540, "wave": 7,  "first": 360}
+ }
+}
