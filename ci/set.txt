@@ -1,0 +1,1 @@
+hardbot,bot,match,control,tech,step3,guard
