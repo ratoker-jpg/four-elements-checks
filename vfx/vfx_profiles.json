@@ -1,0 +1,1884 @@
+{
+ "_info": {
+  "what": "Effects of every gun by modification. Layers: sprite (faces the camera), streak (along the barrel from the muzzle, size = [width, length]), beam (from muzzle to hit, size = width), ground (flat on the ground), light, particles. Sizes in metres, times in seconds.",
+  "colour": "Each gun has 'vars' (defaults) and 'mods' -> m0..m3. A value '@name' is replaced by that var. To change the colour of a modification change ONE value, e.g. weapons.railgun.mods.m3.color.",
+  "textures": "Ids are paths under vfx/textures without .png; atlas layout in vfx_textures.json (from assets/vfx/catalog.json).",
+  "wiki": "Colours 'color' / 'tip' / 'dcolor' / 'hcolor' are the 'tint' values of vfx_colors_wiki.json (a wiki, measured in report 03)."
+ },
+ "common": {
+  "death": [
+   {
+    "mode": "light",
+    "color": "#FFA040",
+    "energy": 6.0,
+    "range": 7.0,
+    "life": 0.8,
+    "fade_out": 0.9
+   },
+   {
+    "mode": "sprite",
+    "tex": "thunder/all/explosion_b",
+    "blend": "mix",
+    "size": 5.0,
+    "life": 1.0,
+    "fade_out": 0.3,
+    "rot": "random"
+   },
+   {
+    "mode": "sprite",
+    "tex": "thunder/all/explosion_b",
+    "size": 5.0,
+    "life": 1.0,
+    "fade_out": 0.6,
+    "rot": "random",
+    "alpha": 0.5,
+    "intensity": 1.3
+   },
+   {
+    "mode": "ground",
+    "tex": "thunder/all/mark",
+    "blend": "mix",
+    "size": 4.0,
+    "life": 6.0,
+    "fade_in": 0.02,
+    "fade_out": 0.4,
+    "rot": "random",
+    "alpha": 0.9
+   }
+  ]
+ },
+ "weapons": {
+  "railgun": {
+   "kind": "charged_hitscan",
+   "charge_time": 1.05,
+   "vars": {
+    "color": "#7ED9FF"
+   },
+   "mods": {
+    "m0": {
+     "color": "#7ED9FF"
+    },
+    "m1": {
+     "color": "#6EC8FF"
+    },
+    "m2": {
+     "color": "#D59DFF"
+    },
+    "m3": {
+     "color": "#FFDC1A"
+    }
+   },
+   "charge": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 4.0,
+     "range": 5.0,
+     "life": 1.12,
+     "fade_in": 0.8,
+     "fade_out": 0.06,
+     "offset": 0.2,
+     "lift": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/charge_1",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.25,
+     "size": 0.6,
+     "grow": 3.0,
+     "life": 1.12,
+     "fade_in": 0.6,
+     "fade_out": 0.06,
+     "intensity": 2.0,
+     "offset": 0.05
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/rings_small",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.3,
+     "size": 1.6,
+     "life": 1.12,
+     "fade_in": 0.3,
+     "fade_out": 0.1,
+     "intensity": 1.8,
+     "offset": 0.05
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/charge_2",
+     "tint": "@color",
+     "whiten": 0.6,
+     "size": 0.5,
+     "grow": 3.0,
+     "life": 1.12,
+     "fade_in": 0.7,
+     "fade_out": 0.06,
+     "intensity": 2.2,
+     "rot": "random",
+     "offset": 0.05
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/charge_3",
+     "tint": "@color",
+     "whiten": 0.7,
+     "size": 0.5,
+     "grow": 3.0,
+     "life": 0.57,
+     "delay": 0.55,
+     "fade_in": 0.6,
+     "fade_out": 0.1,
+     "intensity": 2.4,
+     "rot": "random",
+     "offset": 0.05
+    }
+   ],
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 7.0,
+     "range": 7.0,
+     "life": 0.45,
+     "fade_out": 0.95,
+     "offset": 0.8,
+     "lift": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/charge_2",
+     "tint": "@color",
+     "whiten": 0.6,
+     "size": 2.2,
+     "life": 0.14,
+     "fade_out": 0.8,
+     "intensity": 2.5,
+     "rot": "random",
+     "offset": 0.05
+    },
+    {
+     "mode": "streak",
+     "tex": "railgun/all/pow",
+     "tint": "@color",
+     "whiten": 0.5,
+     "size": [
+      0.75,
+      1.5
+     ],
+     "life": 0.22,
+     "fade_out": 0.6,
+     "intensity": 1.8
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/rings",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.4,
+     "size": 1.2,
+     "grow": 2.0,
+     "life": 0.4,
+     "fade_out": 0.6,
+     "intensity": 1.8,
+     "offset": 0.1
+    }
+   ],
+   "beam": [
+    {
+     "mode": "ground",
+     "along_beam": true,
+     "tex": "railgun/all/charge_1",
+     "desat": 1.0,
+     "tint": "@color",
+     "size": [
+      3.2,
+      1.05
+     ],
+     "life": 0.6,
+     "fade_out": 0.9,
+     "intensity": 0.8,
+     "alpha": 0.8
+    },
+    {
+     "mode": "beam",
+     "tex": "railgun/all/smoke",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.7,
+     "size": 0.35,
+     "grow_w": 2.6,
+     "uv_per_m": 0.12,
+     "scroll": 0.05,
+     "life": 1.7,
+     "fade_in": 0.03,
+     "fade_out": 0.85,
+     "alpha": 0.7,
+     "intensity": 3.0
+    },
+    {
+     "mode": "beam",
+     "tex": "railgun/all/trail",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.35,
+     "size": 0.55,
+     "uv_per_m": 0.2,
+     "life": 0.35,
+     "fade_out": 0.9,
+     "alpha": 0.45,
+     "intensity": 1.5
+    },
+    {
+     "mode": "beam",
+     "tex": "railgun/all/trail",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.55,
+     "size": 0.13,
+     "uv_per_m": 0.3,
+     "life": 1.1,
+     "fade_out": 0.85,
+     "intensity": 2.4
+    },
+    {
+     "mode": "light",
+     "at": 0.2,
+     "color": "@color",
+     "energy": 3.0,
+     "night": 2.6,
+     "range": 10.0,
+     "life": 0.55,
+     "fade_out": 0.95,
+     "lift": 1.5
+    },
+    {
+     "mode": "light",
+     "at": 0.5,
+     "color": "@color",
+     "energy": 3.0,
+     "night": 2.6,
+     "range": 10.0,
+     "life": 0.55,
+     "fade_out": 0.95,
+     "lift": 1.5
+    },
+    {
+     "mode": "light",
+     "at": 0.8,
+     "color": "@color",
+     "energy": 3.0,
+     "night": 2.6,
+     "range": 10.0,
+     "life": 0.55,
+     "fade_out": 0.95,
+     "lift": 1.5
+    }
+   ],
+   "impact": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 5.0,
+     "range": 4.5,
+     "life": 0.45,
+     "fade_out": 0.9,
+     "offset": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/charge_2",
+     "tint": "@color",
+     "whiten": 0.6,
+     "size": 2.0,
+     "life": 0.16,
+     "fade_out": 0.8,
+     "intensity": 2.5,
+     "rot": "random"
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/rings",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.5,
+     "size": 1.4,
+     "grow": 2.2,
+     "life": 0.55,
+     "fade_out": 0.7,
+     "intensity": 2.0
+    },
+    {
+     "mode": "sprite",
+     "tex": "railgun/all/rings_small",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.3,
+     "size": 2.4,
+     "life": 0.6,
+     "fade_out": 0.5,
+     "intensity": 1.4,
+     "delay": 0.05
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.35,
+     0.75,
+     1.0,
+     1.07,
+     1.3,
+     2.0,
+     2.7
+    ],
+    "labels": [
+     "charge",
+     "charge",
+     "charge_full",
+     "shot",
+     "beam",
+     "beam_fade",
+     "fade"
+    ]
+   }
+  },
+  "smoky": {
+   "kind": "projectile",
+   "vars": {
+    "shot": "smoky/m0/shot",
+    "explosion": "smoky/m0/explosion",
+    "boom": 2.0,
+    "flash": "#FFB347"
+   },
+   "mods": {
+    "m0": {
+     "shot": "smoky/m0/shot",
+     "explosion": "smoky/m0/explosion",
+     "boom": 2.4
+    },
+    "m1": {
+     "shot": "smoky/m1/shot",
+     "explosion": "smoky/m1/explosion",
+     "boom": 2.6
+    },
+    "m2": {
+     "shot": "smoky/m2/shot",
+     "explosion": "smoky/m2/explosion",
+     "boom": 2.9
+    },
+    "m3": {
+     "shot": "smoky/m3/shot",
+     "explosion": "smoky/m3/explosion",
+     "boom": 3.2
+    }
+   },
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 4.0,
+     "range": 4.5,
+     "life": 0.14,
+     "fade_out": 0.9,
+     "offset": 0.5
+    },
+    {
+     "mode": "streak",
+     "tex": "@shot",
+     "along_u": true,
+     "size": [
+      0.7,
+      2.0
+     ],
+     "life": 0.12,
+     "fade_out": 0.7,
+     "intensity": 1.5,
+     "offset": -0.05
+    },
+    {
+     "mode": "sprite",
+     "tex": "smoky/all/shot",
+     "size": [
+      1.0,
+      0.5
+     ],
+     "life": 0.08,
+     "fade_out": 0.7,
+     "intensity": 1.6,
+     "offset": 0.15
+    }
+   ],
+   "projectile": {
+    "speed": 60.0,
+    "layers": [
+     {
+      "mode": "sprite",
+      "tex": "smoky/all/shot",
+      "size": [
+       0.5,
+       0.25
+      ],
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.4
+     }
+    ],
+    "trail": [
+     {
+      "mode": "streak",
+      "tex": "smoky/all/shot",
+      "along_u": true,
+      "flip": false,
+      "size": [
+       0.28,
+       2.2
+      ],
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.3
+     }
+    ]
+   },
+   "impact": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 4.5,
+     "range": 4.5,
+     "life": 0.35,
+     "fade_out": 0.9,
+     "offset": 0.4
+    },
+    {
+     "mode": "sprite",
+     "tex": "@explosion",
+     "blend": "mix",
+     "size": "@boom",
+     "life": 0.62,
+     "fade_out": 0.25,
+     "rot": "random",
+     "lift": 0.1
+    },
+    {
+     "mode": "sprite",
+     "tex": "@explosion",
+     "size": "@boom",
+     "life": 0.62,
+     "fade_out": 0.5,
+     "rot": "random",
+     "lift": 0.1,
+     "alpha": 0.6,
+     "intensity": 1.2
+    },
+    {
+     "mode": "ground",
+     "tex": "smoky/all/mark",
+     "blend": "mix",
+     "size": 1.6,
+     "life": 4.0,
+     "fade_in": 0.02,
+     "fade_out": 0.4,
+     "rot": "random",
+     "alpha": 0.8
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.02,
+     0.06,
+     0.12,
+     0.2,
+     0.3,
+     0.45,
+     0.7
+    ],
+    "labels": [
+     "muzzle",
+     "flight",
+     "flight",
+     "hit",
+     "explosion",
+     "explosion",
+     "smoke"
+    ]
+   }
+  },
+  "firebird": {
+   "kind": "stream",
+   "vars": {
+    "color": "#FFCC66",
+    "tip": "#EDAC56",
+    "fire_k": 1.25
+   },
+   "mods": {
+    "m0": {
+     "color": "#FFCC66",
+     "tip": "#EDAC56",
+     "fire_k": 1.7
+    },
+    "m1": {
+     "color": "#FF9842",
+     "tip": "#F5923F",
+     "fire_k": 1.25
+    },
+    "m2": {
+     "color": "#FFA951",
+     "tip": "#F3A14D",
+     "fire_k": 1.35
+    },
+    "m3": {
+     "color": "#FF974E",
+     "tip": "#F6924B",
+     "fire_k": 1.2
+    }
+   },
+   "stream": {
+    "nozzle": [
+     {
+      "mode": "light",
+      "color": "@color",
+      "energy": 3.0,
+      "range": 6.0,
+      "offset": 2.2,
+      "lift": 0.3,
+      "flicker": 0.35,
+      "fade_out": 0.01
+     },
+     {
+      "mode": "streak",
+      "tex": "firebird/all/muzzle_white",
+      "along_u": true,
+      "tint": "@color",
+      "whiten": 0.55,
+      "size": [
+       0.45,
+       1.1
+      ],
+      "fps": 24,
+      "loop": true,
+      "intensity": 1.5,
+      "fade_out": 0.0,
+      "offset": -0.02
+     },
+     {
+      "mode": "sprite",
+      "tex": "firebird/all/fire_white",
+      "tint": "@color",
+      "whiten": 0.5,
+      "size": 0.7,
+      "fps": 30,
+      "loop": true,
+      "frames": 59,
+      "intensity": 1.3,
+      "fade_out": 0.0,
+      "offset": 0.35,
+      "alpha": 0.8
+     }
+    ],
+    "particles": [
+     {
+      "tex": "firebird/all/fire_orange",
+      "frames": 59,
+      "blend": "mix",
+      "size": 1.0,
+      "amount": 44,
+      "lifetime": 0.6,
+      "reach_speed": true,
+      "reach_k": 0.85,
+      "spread": 6.0,
+      "gravity": [
+       0,
+       1.2,
+       0
+      ],
+      "scale": [
+       0.35,
+       1.2,
+       2.2,
+       2.8
+      ],
+      "scale_var": 0.25,
+      "spin": 90,
+      "colors": [
+       [
+        0.0,
+        "#ffffffe8"
+       ],
+       [
+        0.45,
+        "@color"
+       ],
+       [
+        0.8,
+        "@tip"
+       ],
+       [
+        1.0,
+        "#80402000"
+       ]
+      ],
+      "intensity": "@fire_k"
+     },
+     {
+      "tex": "firebird/all/fire_white",
+      "frames": 59,
+      "blend": "add",
+      "size": 1.0,
+      "amount": 30,
+      "lifetime": 0.35,
+      "reach_speed": true,
+      "reach_k": 0.5,
+      "spread": 5.0,
+      "scale": [
+       0.3,
+       0.9,
+       1.2
+      ],
+      "scale_var": 0.2,
+      "spin": 90,
+      "colors": [
+       [
+        0.0,
+        "#fff6e0c0"
+       ],
+       [
+        0.5,
+        "@color"
+       ],
+       [
+        1.0,
+        "#ff800000"
+       ]
+      ],
+      "intensity": 0.8
+     }
+    ]
+   },
+   "status": {
+    "fade_in": 4.0,
+    "fade_out": 1.2,
+    "overlay": {
+     "color_a": "@color",
+     "color_b": "#fff0b0",
+     "strength": 0.85
+    },
+    "layers": [
+     {
+      "mode": "light",
+      "color": "@color",
+      "energy": 1.6,
+      "range": 3.5,
+      "lift": 0.6,
+      "flicker": 0.5,
+      "fade_out": 0.01
+     }
+    ],
+    "particles": [
+     {
+      "tex": "firebird/all/fire_orange",
+      "frames": 59,
+      "blend": "add",
+      "size": 1.0,
+      "amount": 26,
+      "lifetime": 0.75,
+      "shape": "box",
+      "box": [
+       0.9,
+       0.35,
+       0.9
+      ],
+      "direction": [
+       0,
+       1,
+       0
+      ],
+      "spread": 18.0,
+      "speed": 1.6,
+      "gravity": [
+       0,
+       1.5,
+       0
+      ],
+      "scale": [
+       0.35,
+       0.95,
+       0.5
+      ],
+      "scale_var": 0.3,
+      "colors": [
+       [
+        0.0,
+        "#ffffffcc"
+       ],
+       [
+        0.5,
+        "@color"
+       ],
+       [
+        1.0,
+        "#40100000"
+       ]
+      ]
+     }
+    ]
+   },
+   "gallery": {
+    "times": [
+     0.05,
+     0.15,
+     0.4,
+     1.0,
+     1.6,
+     2.4,
+     3.6
+    ],
+    "labels": [
+     "start",
+     "start",
+     "stream",
+     "stream_burn",
+     "burn",
+     "after",
+     "burn_end"
+    ],
+    "stream_for": 1.6
+   }
+  },
+  "freeze": {
+   "kind": "stream",
+   "vars": {
+    "color": "#9FD8FF",
+    "particle": "freeze/m0/freeze"
+   },
+   "mods": {
+    "m0": {
+     "color": "#9FD8FF",
+     "particle": "freeze/m0/freeze"
+    },
+    "m1": {
+     "color": "#9FD8FF",
+     "particle": "freeze/m0/freeze"
+    },
+    "m2": {
+     "color": "#9FD8FF",
+     "particle": "freeze/m0/freeze"
+    },
+    "m3": {
+     "color": "#CBE9FF",
+     "particle": "freeze/m3/freeze"
+    }
+   },
+   "stream": {
+    "nozzle": [
+     {
+      "mode": "light",
+      "color": "@color",
+      "energy": 1.6,
+      "range": 5.0,
+      "offset": 2.0,
+      "lift": 0.3,
+      "flicker": 0.15,
+      "fade_out": 0.01
+     },
+     {
+      "mode": "streak",
+      "tex": "freeze/all/freeze_plane",
+      "along_u": true,
+      "tint": "@color",
+      "whiten": 0.3,
+      "size": [
+       0.9,
+       2.4
+      ],
+      "fps": 22,
+      "loop": true,
+      "intensity": 1.1,
+      "fade_out": 0.0,
+      "alpha": 0.9
+     }
+    ],
+    "particles": [
+     {
+      "tex": "@particle",
+      "blend": "add",
+      "size": 1.0,
+      "amount": 64,
+      "lifetime": 0.65,
+      "reach_speed": true,
+      "reach_k": 0.85,
+      "spread": 8.0,
+      "gravity": [
+       0,
+       0.3,
+       0
+      ],
+      "scale": [
+       0.4,
+       1.4,
+       2.4,
+       2.8
+      ],
+      "scale_var": 0.25,
+      "spin": 60,
+      "colors": [
+       [
+        0.0,
+        "#ffffffdd"
+       ],
+       [
+        0.3,
+        "@color"
+       ],
+       [
+        0.8,
+        "@color"
+       ],
+       [
+        1.0,
+        "#9fd8ff00"
+       ]
+      ],
+      "intensity": 1.0
+     }
+    ]
+   },
+   "status": {
+    "fade_in": 3.0,
+    "fade_out": 0.8,
+    "overlay": {
+     "color_a": "#a9d6f5",
+     "color_b": "#ffffff",
+     "strength": 1.0
+    },
+    "layers": [],
+    "particles": [
+     {
+      "tex": "freeze/all/freeze_particle",
+      "blend": "add",
+      "size": 0.6,
+      "amount": 12,
+      "lifetime": 1.4,
+      "shape": "box",
+      "box": [
+       1.0,
+       0.4,
+       1.0
+      ],
+      "direction": [
+       0,
+       1,
+       0
+      ],
+      "spread": 30.0,
+      "speed": 0.35,
+      "gravity": [
+       0,
+       0.1,
+       0
+      ],
+      "scale": [
+       0.2,
+       1.0,
+       0.3
+      ],
+      "scale_var": 0.3,
+      "colors": [
+       [
+        0.0,
+        "#ffffff00"
+       ],
+       [
+        0.3,
+        "#e8f6ffcc"
+       ],
+       [
+        1.0,
+        "#9fd8ff00"
+       ]
+      ]
+     }
+    ]
+   },
+   "gallery": {
+    "times": [
+     0.05,
+     0.15,
+     0.4,
+     1.0,
+     1.6,
+     2.4,
+     3.2
+    ],
+    "labels": [
+     "start",
+     "start",
+     "stream",
+     "stream_frost",
+     "frost",
+     "frost",
+     "thaw"
+    ],
+    "stream_for": 1.6
+   }
+  },
+  "isida": {
+   "kind": "beam_stream",
+   "vars": {
+    "dcolor": "#FFFA81",
+    "dball": "isida/all/ball_gold",
+    "dbeam": "isida/all/beam_gold",
+    "hcolor": "#ADC9FF",
+    "hball": "isida/all/ball_blue",
+    "hbeam": "isida/all/beam_blue"
+   },
+   "mods": {
+    "m0": {
+     "dcolor": "#FFFA81",
+     "dball": "isida/all/ball_gold",
+     "dbeam": "isida/all/beam_gold",
+     "hcolor": "#ADC9FF",
+     "hball": "isida/all/ball_blue",
+     "hbeam": "isida/all/beam_blue"
+    },
+    "m1": {
+     "dcolor": "#FFB32A",
+     "dball": "isida/all/ball_gold",
+     "dbeam": "isida/all/beam_gold",
+     "hcolor": "#8AEDFF",
+     "hball": "isida/all/ball_blue",
+     "hbeam": "isida/all/beam_blue"
+    },
+    "m2": {
+     "dcolor": "#FFAB36",
+     "dball": "isida/all/ball_gold",
+     "dbeam": "isida/all/beam_gold",
+     "hcolor": "#83FFEE",
+     "hball": "isida/all/ball_blue",
+     "hbeam": "isida/all/beam_blue"
+    },
+    "m3": {
+     "dcolor": "#FF8469",
+     "dball": "isida/all/ball_red",
+     "dbeam": "isida/all/beam_red",
+     "hcolor": "#57FF99",
+     "hball": "isida/all/ball_white",
+     "hbeam": "isida/all/beam_green"
+    }
+   },
+   "stream_damage": {
+    "nozzle": [
+     {
+      "mode": "light",
+      "color": "@dcolor",
+      "energy": 1.8,
+      "range": 3.5,
+      "offset": 0.2,
+      "lift": 0.2,
+      "flicker": 0.2,
+      "fade_out": 0.01
+     },
+     {
+      "mode": "sprite",
+      "tex": "@dball",
+      "desat": 1.0,
+      "tint": "@dcolor",
+      "whiten": 0.2,
+      "size": 0.8,
+      "fps": 30,
+      "loop": true,
+      "intensity": 1.6,
+      "fade_out": 0.0,
+      "offset": 0.08
+     }
+    ],
+    "beam": [
+     {
+      "mode": "beam",
+      "tex": "@dbeam",
+      "desat": 1.0,
+      "tint": "@dcolor",
+      "whiten": 0.15,
+      "size": 0.5,
+      "uv_per_m": 0.3,
+      "scroll": 1.6,
+      "wave_amp": 0.35,
+      "wave_len": 4.5,
+      "wave_speed": 5.0,
+      "intensity": 1.7,
+      "fade_in": 0.0,
+      "fade_out": 0.0
+     },
+     {
+      "mode": "beam",
+      "tex": "@dbeam",
+      "desat": 1.0,
+      "tint": "@dcolor",
+      "size": 1.4,
+      "uv_per_m": 0.2,
+      "scroll": 1.0,
+      "wave_amp": 0.35,
+      "wave_len": 4.5,
+      "wave_speed": 5.0,
+      "intensity": 1.0,
+      "alpha": 0.3,
+      "fade_out": 0.0
+     }
+    ],
+    "end": [
+     {
+      "mode": "sprite",
+      "tex": "@dball",
+      "desat": 1.0,
+      "tint": "@dcolor",
+      "whiten": 0.2,
+      "size": 1.2,
+      "fps": 30,
+      "loop": true,
+      "intensity": 1.8,
+      "fade_out": 0.0,
+      "offset": 0.1
+     }
+    ]
+   },
+   "stream_heal": {
+    "nozzle": [
+     {
+      "mode": "light",
+      "color": "@hcolor",
+      "energy": 1.8,
+      "range": 3.5,
+      "offset": 0.2,
+      "lift": 0.2,
+      "flicker": 0.2,
+      "fade_out": 0.01
+     },
+     {
+      "mode": "sprite",
+      "tex": "@hball",
+      "desat": 1.0,
+      "tint": "@hcolor",
+      "whiten": 0.2,
+      "size": 0.8,
+      "fps": 30,
+      "loop": true,
+      "intensity": 1.6,
+      "fade_out": 0.0,
+      "offset": 0.08
+     }
+    ],
+    "beam": [
+     {
+      "mode": "beam",
+      "tex": "@hbeam",
+      "desat": 1.0,
+      "tint": "@hcolor",
+      "whiten": 0.15,
+      "size": 0.5,
+      "uv_per_m": 0.3,
+      "scroll": -1.6,
+      "wave_amp": 0.35,
+      "wave_len": 4.5,
+      "wave_speed": -5.0,
+      "intensity": 1.7,
+      "fade_out": 0.0
+     },
+     {
+      "mode": "beam",
+      "tex": "@hbeam",
+      "desat": 1.0,
+      "tint": "@hcolor",
+      "size": 1.4,
+      "uv_per_m": 0.2,
+      "scroll": -1.0,
+      "wave_amp": 0.35,
+      "wave_len": 4.5,
+      "wave_speed": -5.0,
+      "intensity": 1.0,
+      "alpha": 0.3,
+      "fade_out": 0.0
+     }
+    ],
+    "end": [
+     {
+      "mode": "sprite",
+      "tex": "@hball",
+      "desat": 1.0,
+      "tint": "@hcolor",
+      "whiten": 0.2,
+      "size": 1.2,
+      "fps": 30,
+      "loop": true,
+      "intensity": 1.8,
+      "fade_out": 0.0,
+      "offset": 0.1
+     }
+    ]
+   },
+   "status": {
+    "fade_in": 3.0,
+    "fade_out": 1.0,
+    "overlay": {
+     "color_a": "@hcolor",
+     "color_b": "#ffffff",
+     "strength": 1.4
+    },
+    "layers": [
+     {
+      "mode": "light",
+      "color": "@hcolor",
+      "energy": 1.5,
+      "range": 3.5,
+      "lift": 0.6,
+      "fade_out": 0.01
+     }
+    ],
+    "particles": [
+     {
+      "tex": "isida/all/ball_white",
+      "blend": "add",
+      "size": 0.5,
+      "amount": 14,
+      "lifetime": 1.1,
+      "shape": "box",
+      "box": [
+       0.9,
+       0.3,
+       0.9
+      ],
+      "direction": [
+       0,
+       1,
+       0
+      ],
+      "spread": 10.0,
+      "speed": 1.4,
+      "gravity": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       0.2,
+       0.8,
+       0.1
+      ],
+      "scale_var": 0.3,
+      "anim_loop": true,
+      "anim_fps": 30,
+      "colors": [
+       [
+        0.0,
+        "#ffffff00"
+       ],
+       [
+        0.25,
+        "@hcolor"
+       ],
+       [
+        1.0,
+        "#ffffff00"
+       ]
+      ]
+     }
+    ]
+   },
+   "gallery": {
+    "times": [
+     0.05,
+     0.3,
+     0.8,
+     1.4,
+     1.75,
+     2.4,
+     3.1
+    ],
+    "labels": [
+     "damage",
+     "damage",
+     "damage",
+     "damage_end",
+     "heal",
+     "heal",
+     "heal_glow"
+    ],
+    "stream_for": 1.5
+   }
+  },
+  "thunder": {
+   "kind": "hitscan",
+   "vars": {
+    "explosion": "thunder/m0/explosion",
+    "flash": "#FFB050",
+    "boom": 3.0
+   },
+   "mods": {
+    "m0": {
+     "explosion": "thunder/m0/explosion",
+     "boom": 2.8
+    },
+    "m1": {
+     "explosion": "thunder/m1/explosion",
+     "boom": 3.0
+    },
+    "m2": {
+     "explosion": "thunder/m2/explosion",
+     "boom": 3.2
+    },
+    "m3": {
+     "explosion": "thunder/m3/explosion",
+     "boom": 3.4
+    }
+   },
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 5.0,
+     "range": 5.0,
+     "life": 0.15,
+     "fade_out": 0.9,
+     "offset": 0.5
+    },
+    {
+     "mode": "sprite",
+     "tex": "thunder/m0/muzzle",
+     "size": 1.5,
+     "life": 0.1,
+     "fade_out": 0.6,
+     "intensity": 1.5,
+     "offset": 0.45,
+     "rot": "random"
+    },
+    {
+     "mode": "streak",
+     "tex": "thunder/all/muzzle",
+     "along_u": true,
+     "size": [
+      0.9,
+      1.3
+     ],
+     "life": 0.08,
+     "fade_out": 0.7,
+     "intensity": 1.4
+    },
+    {
+     "mode": "sprite",
+     "tex": "thunder/all/smoke_ring",
+     "blend": "mix",
+     "size": 1.3,
+     "grow": 2.0,
+     "life": 0.9,
+     "fade_out": 0.6,
+     "offset": 0.6,
+     "alpha": 0.7,
+     "delay": 0.03
+    }
+   ],
+   "beam": [],
+   "impact": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 11.0,
+     "range": 10.0,
+     "life": 0.45,
+     "fade_out": 0.9,
+     "offset": 0.5,
+     "night": 0.6
+    },
+    {
+     "mode": "sprite",
+     "tex": "@explosion",
+     "blend": "mix",
+     "size": "@boom",
+     "life": 0.9,
+     "fade_out": 0.2,
+     "rot": "random",
+     "lift": 0.2
+    },
+    {
+     "mode": "sprite",
+     "tex": "@explosion",
+     "size": "@boom",
+     "life": 0.9,
+     "fade_out": 0.6,
+     "rot": "random",
+     "lift": 0.2,
+     "alpha": 0.5,
+     "intensity": 1.3
+    },
+    {
+     "mode": "ground",
+     "tex": "thunder/all/mark",
+     "blend": "mix",
+     "size": 2.6,
+     "life": 5.0,
+     "fade_in": 0.02,
+     "fade_out": 0.4,
+     "rot": "random",
+     "alpha": 0.85
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.02,
+     0.06,
+     0.15,
+     0.3,
+     0.5,
+     0.8,
+     1.2
+    ],
+    "labels": [
+     "shot",
+     "shot",
+     "explosion",
+     "explosion",
+     "explosion",
+     "smoke",
+     "fade"
+    ]
+   }
+  },
+  "twins": {
+   "kind": "projectile",
+   "vars": {
+    "color": "#68F1FF",
+    "shot": "twins/m0/shot",
+    "charge": "twins/m0/charge",
+    "explosion": "twins/m0/explosion"
+   },
+   "mods": {
+    "m0": {
+     "color": "#68F1FF",
+     "shot": "twins/m0/shot",
+     "charge": "twins/m0/charge",
+     "explosion": "twins/m0/explosion"
+    },
+    "m1": {
+     "color": "#9CAFFF",
+     "shot": "twins/m1/shot",
+     "charge": "twins/m1/charge",
+     "explosion": "twins/m1/explosion"
+    },
+    "m2": {
+     "color": "#FFF66F",
+     "shot": "twins/m2/shot",
+     "charge": "twins/m2/charge",
+     "explosion": "twins/m2/explosion"
+    },
+    "m3": {
+     "color": "#6EFF7C",
+     "shot": "twins/m3/shot",
+     "charge": "twins/m3/charge",
+     "explosion": "twins/m3/explosion"
+    }
+   },
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 2.5,
+     "range": 3.5,
+     "life": 0.2,
+     "fade_out": 0.9,
+     "offset": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "@charge",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.3,
+     "size": 1.0,
+     "life": 0.22,
+     "fade_out": 0.6,
+     "intensity": 1.8,
+     "offset": 0.15
+    },
+    {
+     "mode": "streak",
+     "tex": "twins/all/muzzle",
+     "desat": 1.0,
+     "tint": "@color",
+     "along_u": true,
+     "size": [
+      0.9,
+      1.1
+     ],
+     "life": 0.12,
+     "fade_out": 0.7,
+     "intensity": 1.6,
+     "offset": -0.1
+    }
+   ],
+   "projectile": {
+    "speed": 28.0,
+    "layers": [
+     {
+      "mode": "light",
+      "color": "@color",
+      "energy": 1.8,
+      "range": 3.0,
+      "life": 1.0,
+      "fade_out": 0.02
+     },
+     {
+      "mode": "sprite",
+      "tex": "twins/all/shot",
+      "desat": 1.0,
+      "tint": "@color",
+      "size": 1.9,
+      "fps": 30,
+      "loop": true,
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.3,
+      "alpha": 0.7
+     },
+     {
+      "mode": "sprite",
+      "tex": "@shot",
+      "desat": 1.0,
+      "tint": "@color",
+      "whiten": 0.35,
+      "size": 1.2,
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.9,
+      "rot": "random"
+     }
+    ],
+    "trail": []
+   },
+   "impact": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 3.0,
+     "range": 4.0,
+     "life": 0.4,
+     "fade_out": 0.9,
+     "offset": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "@explosion",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.3,
+     "size": 2.2,
+     "life": 0.45,
+     "fade_out": 0.3,
+     "intensity": 1.8,
+     "rot": "random"
+    },
+    {
+     "mode": "ground",
+     "tex": "twins/all/mark",
+     "blend": "mix",
+     "size": 1.2,
+     "life": 3.0,
+     "fade_in": 0.02,
+     "fade_out": 0.4,
+     "rot": "random",
+     "alpha": 0.7
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.03,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.75
+    ],
+    "labels": [
+     "muzzle",
+     "flight",
+     "flight",
+     "flight",
+     "hit",
+     "explosion",
+     "fade"
+    ]
+   }
+  },
+  "ricochet": {
+   "kind": "projectile",
+   "vars": {
+    "color": "#FFE65E"
+   },
+   "mods": {
+    "m0": {
+     "color": "#FFE65E"
+    },
+    "m1": {
+     "color": "#FFB14B"
+    },
+    "m2": {
+     "color": "#FFC947"
+    },
+    "m3": {
+     "color": "#FFAD47"
+    }
+   },
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 2.5,
+     "range": 3.5,
+     "life": 0.2,
+     "fade_out": 0.9,
+     "offset": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "ricochet/all/muzzle_gold",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.3,
+     "size": 1.2,
+     "life": 0.12,
+     "fade_out": 0.6,
+     "intensity": 1.8,
+     "offset": 0.2,
+     "rot": "random"
+    },
+    {
+     "mode": "sprite",
+     "tex": "ricochet/m0/charge",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.2,
+     "size": 1.0,
+     "life": 0.25,
+     "fade_out": 0.6,
+     "intensity": 1.6,
+     "offset": 0.15
+    }
+   ],
+   "projectile": {
+    "speed": 24.0,
+    "layers": [
+     {
+      "mode": "light",
+      "color": "@color",
+      "energy": 1.6,
+      "range": 3.0,
+      "life": 1.0,
+      "fade_out": 0.02
+     },
+     {
+      "mode": "sprite",
+      "tex": "ricochet/all/shot_gold",
+      "desat": 1.0,
+      "tint": "@color",
+      "whiten": 0.25,
+      "size": 1.5,
+      "fps": 30,
+      "loop": true,
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.9
+     }
+    ],
+    "trail": [
+     {
+      "mode": "streak",
+      "tex": "ricochet/all/trail_gold",
+      "desat": 1.0,
+      "tint": "@color",
+      "along_u": true,
+      "flip": true,
+      "size": [
+       0.35,
+       1.8
+      ],
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.6
+     }
+    ]
+   },
+   "impact": [
+    {
+     "mode": "light",
+     "color": "@color",
+     "energy": 3.0,
+     "range": 4.0,
+     "life": 0.4,
+     "fade_out": 0.9,
+     "offset": 0.3
+    },
+    {
+     "mode": "sprite",
+     "tex": "ricochet/all/explosion_gold",
+     "desat": 1.0,
+     "tint": "@color",
+     "whiten": 0.2,
+     "size": 2.2,
+     "life": 0.55,
+     "fade_out": 0.3,
+     "intensity": 1.7,
+     "rot": "random"
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.03,
+     0.1,
+     0.2,
+     0.3,
+     0.45,
+     0.6,
+     0.85
+    ],
+    "labels": [
+     "muzzle",
+     "flight",
+     "flight",
+     "flight",
+     "hit",
+     "explosion",
+     "fade"
+    ]
+   }
+  },
+  "hammer": {
+   "kind": "hitscan",
+   "vars": {
+    "flash": "#FFB050"
+   },
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 5.0,
+     "range": 5.0,
+     "life": 0.18,
+     "fade_out": 0.9,
+     "offset": 0.5
+    },
+    {
+     "mode": "streak",
+     "tex": "hammer/all/shot_along",
+     "flip": true,
+     "size": [
+      1.3,
+      1.8
+     ],
+     "life": 0.26,
+     "fade_out": 0.4,
+     "intensity": 1.3,
+     "offset": -0.15
+    },
+    {
+     "mode": "sprite",
+     "tex": "hammer/all/smoke",
+     "blend": "mix",
+     "size": 1.2,
+     "grow": 2.0,
+     "life": 1.0,
+     "fade_out": 0.6,
+     "offset": 0.8,
+     "alpha": 0.7,
+     "delay": 0.05
+    }
+   ],
+   "beam": [],
+   "pellets": {
+    "count": 7,
+    "spread": 0.9,
+    "beam": [
+     {
+      "mode": "beam",
+      "tex": "hammer/all/pellet_trail",
+      "from": 0.15,
+      "to": 1.0,
+      "size": 0.14,
+      "life": 0.12,
+      "fade_out": 0.6,
+      "intensity": 1.6
+     }
+    ],
+    "impact": [
+     {
+      "mode": "sprite",
+      "tex": "hammer/all/sparks",
+      "size": 0.9,
+      "life": 0.35,
+      "fade_out": 0.3,
+      "intensity": 1.4,
+      "rot": "random"
+     },
+     {
+      "mode": "ground",
+      "tex": "hammer/all/mark_0",
+      "blend": "mix",
+      "size": 0.4,
+      "life": 3.0,
+      "fade_out": 0.4,
+      "rot": "random",
+      "alpha": 0.8
+     }
+    ]
+   },
+   "impact": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 3.5,
+     "range": 4.0,
+     "life": 0.3,
+     "fade_out": 0.9,
+     "offset": 0.4
+    },
+    {
+     "mode": "sprite",
+     "tex": "hammer/all/smoke_sparks",
+     "size": 1.8,
+     "life": 0.6,
+     "fade_out": 0.4,
+     "intensity": 1.2,
+     "rot": "random"
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.02,
+     0.05,
+     0.1,
+     0.18,
+     0.3,
+     0.5,
+     0.9
+    ],
+    "labels": [
+     "shot",
+     "shot",
+     "pellets",
+     "hit",
+     "sparks",
+     "smoke",
+     "fade"
+    ]
+   }
+  },
+  "vulcan": {
+   "kind": "burst",
+   "burst_interval": 0.1,
+   "vars": {
+    "flash": "#FFC860"
+   },
+   "muzzle": [
+    {
+     "mode": "light",
+     "color": "@flash",
+     "energy": 2.5,
+     "range": 3.5,
+     "life": 0.08,
+     "fade_out": 0.8,
+     "offset": 0.4
+    },
+    {
+     "mode": "streak",
+     "tex": "vulcan/all/fire_along",
+     "flip": true,
+     "size": [
+      0.7,
+      1.0
+     ],
+     "life": 0.08,
+     "fade_out": 0.3,
+     "intensity": 1.4,
+     "offset": -0.1
+    },
+    {
+     "mode": "sprite",
+     "tex": "vulcan/all/muzzle_star",
+     "size": 0.6,
+     "life": 0.05,
+     "intensity": 1.6,
+     "rot": "random",
+     "offset": 0.1
+    }
+   ],
+   "projectile": {
+    "speed": 90.0,
+    "layers": [],
+    "trail": [
+     {
+      "mode": "streak",
+      "tex": "vulcan/all/tracer",
+      "size": [
+       0.14,
+       2.4
+      ],
+      "life": 1.0,
+      "fade_out": 0.02,
+      "intensity": 1.8
+     }
+    ]
+   },
+   "impact": [
+    {
+     "mode": "sprite",
+     "tex": "vulcan/all/fire_across",
+     "size": 0.7,
+     "life": 0.12,
+     "fade_out": 0.4,
+     "intensity": 1.4,
+     "rot": "random"
+    },
+    {
+     "mode": "sprite",
+     "tex": "vulcan/all/dust",
+     "blend": "mix",
+     "size": 1.0,
+     "grow": 1.6,
+     "life": 0.6,
+     "fade_out": 0.6,
+     "alpha": 0.6,
+     "rot": "random"
+    },
+    {
+     "mode": "sprite",
+     "tex": "hammer/all/sparks",
+     "size": 0.6,
+     "life": 0.25,
+     "fade_out": 0.3,
+     "intensity": 1.3,
+     "rot": "random"
+    }
+   ],
+   "gallery": {
+    "times": [
+     0.05,
+     0.12,
+     0.25,
+     0.4,
+     0.6,
+     0.9,
+     1.3
+    ],
+    "labels": [
+     "burst",
+     "burst",
+     "burst",
+     "burst",
+     "burst",
+     "burst",
+     "end"
+    ],
+    "burst_for": 1.0
+   }
+  }
+ }
+}
