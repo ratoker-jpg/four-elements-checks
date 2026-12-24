@@ -1,0 +1,1 @@
+win-fights:mammoth:5+10:20:ab:gives=mammoth_coffin.armour=0.2,mammoth_coffin.speed=-0.2,mammoth_march.speed=0.2
