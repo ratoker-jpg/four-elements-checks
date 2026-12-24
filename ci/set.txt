@@ -1,0 +1,1 @@
+win-fights:vulcan:5+10:30:ab:gives=vulcan_fury.damage=0.4
