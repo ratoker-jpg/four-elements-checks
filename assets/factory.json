@@ -1,0 +1,1079 @@
+{
+ "cells": [
+  2,
+  2
+ ],
+ "cell": 4.0,
+ "triangles": 8826,
+ "stages": [
+  "plinth and posts",
+  "walls",
+  "gate frame",
+  "roof",
+  "plates, windows, mast"
+ ],
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "hall_floor",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0.68
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 36
+  },
+  {
+   "name": "FrontPillarL",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    -3.35,
+    0,
+    3.03
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 126
+  },
+  {
+   "name": "RearPillarL",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    -3.35,
+    0,
+    -3.03
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 126
+  },
+  {
+   "name": "SidePlinthL",
+   "kind": "plinth",
+   "stage": 1,
+   "at": [
+    -3.5,
+    0,
+    0
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 200
+  },
+  {
+   "name": "SidePostLA",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    -3.47,
+    0,
+    1.88
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84
+  },
+  {
+   "name": "SidePostLB",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    -3.47,
+    0,
+    -1.88
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84
+  },
+  {
+   "name": "FrontPillarR",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    3.35,
+    0,
+    3.03
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 126
+  },
+  {
+   "name": "RearPillarR",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    3.35,
+    0,
+    -3.03
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 126
+  },
+  {
+   "name": "SidePlinthR",
+   "kind": "plinth",
+   "stage": 1,
+   "at": [
+    3.5,
+    0,
+    0
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 200
+  },
+  {
+   "name": "SidePostRA",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    3.47,
+    0,
+    1.88
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84
+  },
+  {
+   "name": "SidePostRB",
+   "kind": "pillar",
+   "stage": 1,
+   "at": [
+    3.47,
+    0,
+    -1.88
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 84
+  },
+  {
+   "name": "RearPlinth",
+   "kind": "plinth",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    -3.4
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 200
+  },
+  {
+   "name": "SideWallL",
+   "kind": "wall_panel",
+   "stage": 2,
+   "at": [
+    -3.5,
+    0,
+    0
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 346
+  },
+  {
+   "name": "InnerWallL",
+   "kind": "inner_wall",
+   "stage": 2,
+   "at": [
+    -2.55,
+    0,
+    0.3
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 302
+  },
+  {
+   "name": "RibLA",
+   "kind": "rib",
+   "stage": 2,
+   "at": [
+    -3.44,
+    0,
+    2.62
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 76
+  },
+  {
+   "name": "RibLB",
+   "kind": "rib",
+   "stage": 2,
+   "at": [
+    -3.44,
+    0,
+    -2.62
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 76
+  },
+  {
+   "name": "SideWallR",
+   "kind": "wall_panel",
+   "stage": 2,
+   "at": [
+    3.5,
+    0,
+    0
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 346
+  },
+  {
+   "name": "InnerWallR",
+   "kind": "inner_wall",
+   "stage": 2,
+   "at": [
+    2.55,
+    0,
+    0.3
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 302
+  },
+  {
+   "name": "RibRA",
+   "kind": "rib",
+   "stage": 2,
+   "at": [
+    3.44,
+    0,
+    2.62
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 76
+  },
+  {
+   "name": "RibRB",
+   "kind": "rib",
+   "stage": 2,
+   "at": [
+    3.44,
+    0,
+    -2.62
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 76
+  },
+  {
+   "name": "RearWall",
+   "kind": "wall_panel",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    -3.4
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 262
+  },
+  {
+   "name": "InnerBack",
+   "kind": "inner_wall",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    -2.5
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 218
+  },
+  {
+   "name": "GateFrame",
+   "kind": "gate_frame",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    3.03
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 348
+  },
+  {
+   "name": "GateLining",
+   "kind": "gate_lining",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    3.5
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 224
+  },
+  {
+   "name": "RearFrame",
+   "kind": "gate_frame",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    -3.03
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 348
+  },
+  {
+   "name": "RoofDeck",
+   "kind": "roof_deck",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44
+  },
+  {
+   "name": "ShoulderL",
+   "kind": "shoulder",
+   "stage": 4,
+   "at": [
+    -3.5,
+    0,
+    0
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 276
+  },
+  {
+   "name": "ShoulderR",
+   "kind": "shoulder",
+   "stage": 4,
+   "at": [
+    3.5,
+    0,
+    0
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 276
+  },
+  {
+   "name": "VentA",
+   "kind": "roof_vent",
+   "stage": 4,
+   "at": [
+    0.12,
+    3.95,
+    1.52
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 314
+  },
+  {
+   "name": "VentB",
+   "kind": "roof_vent",
+   "stage": 4,
+   "at": [
+    0.12,
+    3.95,
+    -1.2
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 314
+  },
+  {
+   "name": "RoofPlateR",
+   "kind": "accent_bar",
+   "stage": 4,
+   "at": [
+    1.78,
+    3.95,
+    0.88
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "RoofPlateL",
+   "kind": "accent_bar",
+   "stage": 4,
+   "at": [
+    -2.16,
+    3.95,
+    -1.82
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "RoofUnit",
+   "kind": "roof_box",
+   "stage": 4,
+   "at": [
+    -2.16,
+    3.95,
+    0.62
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108
+  },
+  {
+   "name": "FrontUnitL",
+   "kind": "roof_box",
+   "stage": 4,
+   "at": [
+    -2.12,
+    4.19,
+    3.46
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108
+  },
+  {
+   "name": "FrontUnitR",
+   "kind": "roof_box",
+   "stage": 4,
+   "at": [
+    2.12,
+    4.19,
+    3.46
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108
+  },
+  {
+   "name": "FrontHatch",
+   "kind": "roof_box",
+   "stage": 4,
+   "at": [
+    0,
+    4.25,
+    3.5
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108
+  },
+  {
+   "name": "RoofStripeA",
+   "kind": "accent_bar",
+   "stage": 5,
+   "at": [
+    -1.55,
+    3.95,
+    1.95
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "RoofStripeB",
+   "kind": "accent_bar",
+   "stage": 5,
+   "at": [
+    -1.55,
+    3.95,
+    -0.25
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "RoofStripeC",
+   "kind": "accent_bar",
+   "stage": 5,
+   "at": [
+    -1.55,
+    3.95,
+    -2.39
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "RearFold",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -1.55,
+    0,
+    -3.9
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.6
+   ],
+   "lift": 0.0,
+   "tris": 92
+  },
+  {
+   "name": "GateAccent",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    3.2,
+    3.955
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.6
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "GateLight",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0,
+    2.755,
+    3.8
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.6
+   ],
+   "lift": 0.0,
+   "tris": 44
+  },
+  {
+   "name": "CornerAccentL",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -3.85,
+    0,
+    3.28
+   ],
+   "turn": -90,
+   "off": [
+    -0.4,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92
+  },
+  {
+   "name": "SideAccentL",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -3.5,
+    0,
+    0
+   ],
+   "turn": -90,
+   "off": [
+    -0.5,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 264
+  },
+  {
+   "name": "SideScreenL",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -3.83,
+    2.24,
+    0
+   ],
+   "turn": -90,
+   "off": [
+    -0.6,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44
+  },
+  {
+   "name": "SideWindowsL",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -3.5,
+    0.97,
+    0
+   ],
+   "turn": -90,
+   "off": [
+    -0.7,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 242
+  },
+  {
+   "name": "CornerAccentR",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    3.85,
+    0,
+    3.28
+   ],
+   "turn": 90,
+   "off": [
+    0.4,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92
+  },
+  {
+   "name": "SideAccentR",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    3.5,
+    0,
+    0
+   ],
+   "turn": 90,
+   "off": [
+    0.5,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 264
+  },
+  {
+   "name": "SideScreenR",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    3.83,
+    2.24,
+    0
+   ],
+   "turn": 90,
+   "off": [
+    0.6,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44
+  },
+  {
+   "name": "SideWindowsR",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    3.5,
+    0.97,
+    0
+   ],
+   "turn": 90,
+   "off": [
+    0.7,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 242
+  },
+  {
+   "name": "RearWindows",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -1.45,
+    1.15,
+    -3.4
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.7
+   ],
+   "lift": 0.0,
+   "tris": 202
+  },
+  {
+   "name": "RearGrille",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.45,
+    0.95,
+    -3.46
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.7
+   ],
+   "lift": 0.0,
+   "tris": 314
+  },
+  {
+   "name": "RearLight",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0,
+    0.98,
+    -3.4
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.6
+   ],
+   "lift": 0.0,
+   "tris": 44
+  },
+  {
+   "name": "Mast",
+   "kind": "mast",
+   "stage": 5,
+   "at": [
+    2.02,
+    3.95,
+    -2.1
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 244
+  },
+  {
+   "name": "DoorA",
+   "kind": "door_panel",
+   "stage": 3,
+   "at": [
+    0,
+    0.07,
+    3.42
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 2.74,
+   "tris": 44
+  },
+  {
+   "name": "DoorB",
+   "kind": "door_panel",
+   "stage": 3,
+   "at": [
+    0,
+    0.955,
+    3.305
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 1.855,
+   "tris": 48
+  },
+  {
+   "name": "DoorC",
+   "kind": "door_panel",
+   "stage": 3,
+   "at": [
+    0,
+    1.84,
+    3.19
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.97,
+   "tris": 42
+  },
+  {
+   "name": "DoorRailL",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -2.56,
+    0,
+    3.04
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  },
+  {
+   "name": "DoorRailR",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    2.56,
+    0,
+    3.04
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42
+  }
+ ]
+}
