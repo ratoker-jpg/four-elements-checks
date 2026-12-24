@@ -1,0 +1,1 @@
+win-fights:hornet+viking:5:2:ab:level=2:gives=revive.pause=30
