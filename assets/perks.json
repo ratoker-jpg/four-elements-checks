@@ -1,0 +1,311 @@
+{
+ "perks": {
+  "railgun_quick": {
+   "on": "gun",
+   "move": null
+  },
+  "railgun_whole": {
+   "on": "gun",
+   "move": null
+  },
+  "viking_ram": {
+   "on": "hull",
+   "move": null
+  },
+  "viking_close": {
+   "on": "hull",
+   "move": null
+  },
+  "smoky_crit": {
+   "on": "gun",
+   "move": null
+  },
+  "smoky_reload": {
+   "on": "gun",
+   "move": [
+    1,
+    0,
+    0.47,
+    1.0
+   ]
+  },
+  "titan_cover": {
+   "on": "hull",
+   "move": null
+  },
+  "titan_return": {
+   "on": "hull",
+   "move": null
+  },
+  "isida_revive": {
+   "on": "gun",
+   "move": [
+    2,
+    0,
+    1.0,
+    0
+   ]
+  },
+  "isida_vampire": {
+   "on": "gun",
+   "move": null
+  },
+  "wasp_steady": {
+   "on": "hull",
+   "move": null
+  },
+  "wasp_eye": {
+   "on": "hull",
+   "move": [
+    3,
+    1.02,
+    0.62,
+    -0.86
+   ]
+  }
+ },
+ "cells": [
+  0,
+  0
+ ],
+ "cell": 4.0,
+ "triangles": 7136,
+ "stages": [
+  "parts",
+  "parts",
+  "parts",
+  "parts",
+  "parts"
+ ],
+ "floor": false,
+ "parts": [
+  {
+   "name": "railgun_quick",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -10.5,
+    2.0,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 696,
+   "dynamic": true
+  },
+  {
+   "name": "railgun_whole",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -3.5,
+    2.0,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 240,
+   "dynamic": true
+  },
+  {
+   "name": "viking_ram",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    3.5,
+    2.0,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 148,
+   "dynamic": true
+  },
+  {
+   "name": "viking_close",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    10.5,
+    2.0,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 512,
+   "dynamic": true
+  },
+  {
+   "name": "smoky_crit",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -10.5,
+    2.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 848,
+   "dynamic": true
+  },
+  {
+   "name": "smoky_reload",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -3.5,
+    2.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 754,
+   "dynamic": true
+  },
+  {
+   "name": "titan_cover",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    3.5,
+    2.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1560,
+   "dynamic": true
+  },
+  {
+   "name": "titan_return",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    10.5,
+    2.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 328,
+   "dynamic": true
+  },
+  {
+   "name": "isida_revive",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -10.5,
+    2.0,
+    -7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 586,
+   "dynamic": true
+  },
+  {
+   "name": "isida_vampire",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -3.5,
+    2.0,
+    -7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 304,
+   "dynamic": true
+  },
+  {
+   "name": "wasp_steady",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    3.5,
+    2.0,
+    -7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 496,
+   "dynamic": true
+  },
+  {
+   "name": "wasp_eye",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    10.5,
+    2.0,
+    -7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 664,
+   "dynamic": true
+  }
+ ]
+}
