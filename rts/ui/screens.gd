@@ -1,0 +1,268 @@
+extends "res://rts/ui/pane.gd"
+# Full-screen pages: menu, setup, pause, settings, keys, victory and defeat. Draws over the living map.
+const PageLobby=preload("res://rts/ui/page_lobby.gd")
+const PageMaps=preload("res://rts/ui/page_maps.gd")
+const PageSettings=preload("res://rts/ui/page_settings.gd")
+const PageResult=preload("res://rts/ui/page_result.gd")
+const PageLoading=preload("res://rts/ui/page_loading.gd")
+const LEVELS={"easy":"соперник лёгкий","medium":"соперник средний","hard":"соперник сложный"}
+var shell
+var zoom=1.
+var labels=false
+var motion=true
+var page=""
+var from=""                       # where "back" leads
+var doubt=""                      # what the page "sure" asks about: restart, surrender, menu
+const YES={"restart":"Да, начать заново","surrender":"Да, сдаться","menu":"Да, выйти в меню"}
+var pointer=0                     # item under the keyboard
+var keyed=false                   # the arrows were used on this page
+var loading={"part":0.,"text":"","tip":"","first":false}      # page_loading.gd
+var result={}                     # {won, time, rows:[[name,mine,theirs]]}
+
+func _ready():
+	hud=self
+	rises=Vector2.ZERO                # a page only fades in: its backdrop stands still
+	super._ready()
+	get_viewport().size_changed.connect(fit)
+
+# the page plays the part of the hud for the shared drawing code
+func k()->float: return minf(size.y/1080.,size.x/1600.) if size.y>0 else 1.
+func passing()->bool: return false
+func tip(_p,_z): pass
+func refuse(_r): pass
+func fit():
+	size=get_viewport_rect().size
+	units=size/k()
+	outline=PackedVector2Array([Vector2.ZERO,Vector2(units.x,0),units,Vector2(0,units.y)])
+	queue_redraw()
+func left()->float: return maxf(0.,(units.x-1920.)*.5)
+
+func open(name:String,back:=""):
+	page=name
+	from=back
+	hot=""
+	pointer=0
+	keyed=false
+	visible=name!=""
+	fit()
+	if visible: appear()
+
+func paint():
+	if page: call("draw_"+page)
+
+# ---------- pieces ----------
+func backdrop(veil:float): backing().cover(size,k(),Look.own(),veil)
+func items()->Array:
+	match page:
+		"menu": return [["play","Играть",""],["keys","Клавиши",""],["settings","Настройки",""],["quit","Выход",""]]
+		"pause": return [["resume","Вернуться в бой",""],["keys","Клавиши",""],["settings","Настройки",""],["restart","Начать заново","",GAP],["surrender","Сдаться",""],["menu","В меню",""]]
+		"sure": return [["back","Нет, назад",""],["yes",YES[doubt],""]]
+	return []
+const GAP=22.                     # what ends the match stands apart from the rest
+# The items of a page one under another; the one under the mouse or the arrows is the big button.
+func column(x:float,y:float,w:float):
+	var list=items()
+	for i in list.size():
+		var q=list[i]
+		var id:String=q[0]
+		if q.size()>3:
+			line(Vector2(x+24,y+i*64.+q[3]*.5-4),Vector2(x+w-24,y+i*64.+q[3]*.5-4),Look.HAIR)
+			y+=q[3]
+		var r=Rect2(x,y+i*64.,w,56)
+		var on=soft("item"+id,1. if hot==id or (hot=="" and pointer==i) else 0.,.18)
+		if on>.5: r=main_face(r,CARD,id)
+		else:
+			soft(id+"over",0.)
+			if on>0.: sheet(r,CARD,Color(1,1,1,.16*on),Color(1,1,1,.05*on))
+		say(q[1],x+24+on*6.,r.get_center().y,24,Look.ink(Look.me) if on>.5 else Look.TXT,700)
+		zone(Rect2(x,y+i*64.-4,w,64),id,"","",func(_e): act(id))
+
+func button(r:Rect2,id:String,text:String,size_:=20.,off:=false):
+	if off:
+		sheet(r,CARD,Color(0,.02,.03,.42))
+		rim(r,CARD,Look.LINE,Look.HAIR)
+	else: r=main_face(r,CARD,id)
+	say(text,r.get_center().x,r.get_center().y,size_,Look.OFF if off else Look.ink(Look.me),800,.5)
+	zone(r,id,"","",func(_e): act(id),off)
+func link(x:float,y:float,id:String,text:String):
+	var w=width(text,18,700)
+	var r=button_face(Rect2(x,y-29,w+52,58),CARD,id,false,false)
+	say(text,r.get_center().x,r.get_center().y,18,Look.TXT,700,.5)
+	zone(r,id,"","",func(_e): act(id))
+# One of several: the chosen key is lit.
+func option(r:Rect2,id:String,text:String,on:bool,size_:=17.,dim:=false):
+	r=button_face(r,KEY,id,on,false,Color.TRANSPARENT,.35 if dim else 1.)
+	say(text,r.get_center().x,r.get_center().y,size_,Look.TXT if on or hot==id else Look.DIM,700,.5)
+	zone(r,id,"","",func(_e): act(id))
+func arrow(r:Rect2,id:String,name:String):
+	r=button_face(r,CARD,id,false,false)
+	icon(name,r.get_center(),24)
+	zone(r,id,"","",func(_e): act(id))
+
+# ---------- pages ----------
+func draw_menu(): if shell.scene: shell.scene.paint(self)
+
+func draw_setup(): PageLobby.draw(self)
+func draw_maps(): PageMaps.draw(self)
+func draw_settings(): PageSettings.draw(self)
+func draw_result(): PageResult.draw(self)
+func draw_loading(): PageLoading.draw(self)
+
+# The field stays in sight: the plate stands at the left, only its side of the screen is shaded.
+func draw_pause():
+	backing().cover(size,k(),Look.own(),.12,true)
+	var x=100.
+	var y=units.y*.5-294
+	slab(Rect2(x-40,y,480,588+GAP),24.,Color.TRANSPARENT,.2,.2)
+	art("element",Vector2(x+28,y+72),60)
+	say("Пауза",x+74,y+62,42,Look.TXT,800)
+	say(Look.clock(shell.clock())+", "+LEVELS[shell.choice.level],x+76,y+100,16,Look.DIM)
+	column(x,y+158,400)
+
+# One slip of the mouse does not end a match.
+func draw_sure():
+	backing().cover(size,k(),Look.own(),.12,true)
+	var x=100.
+	var y=units.y*.5-294
+	slab(Rect2(x-40,y,480,318),24.,Color.TRANSPARENT,.2,.2)
+	art("element",Vector2(x+28,y+72),60)
+	say("Точно?",x+74,y+62,42,Look.TXT,800)
+	say("Партия идёт "+Look.clock(shell.clock()),x+76,y+100,16,Look.DIM)
+	column(x,y+158,400)
+
+func slider(name:String,x:float,y:float,w:float,part:float):
+	var id="slider:"+name
+	bar(x,y-4,w,part,Look.own(),8)
+	var r=13. if hot==id or held==id else 11.
+	var q=Rect2(x+w*part-r,y-r,r*2,r*2)
+	halo(q,r,Color(0,.03,.04,.5),6.)
+	sheet(q,r,Color.WHITE,Color("c9d8dc"))
+	zone(Rect2(x-14,y-26,w+28,52),id)
+
+func draw_keys():
+	backdrop(.2)
+	var x0=190+left()
+	say("Клавиши",x0-3,112,50,Look.TXT,800)
+	slab(Rect2(x0-28,166,1158,546),24.,Look.own(),.1,.1)
+	slab(Rect2(x0+1150,166,398,546),24.,Look.own(),.1,.1)
+	key_row(x0,0,0,[["Esc","отмена"]])
+	key_row(x0,0,2,[["F1","свобод.\nрабочий"],["F2","вся армия"]])
+	key_row(x0,0,6,[["F5","точка\nкамеры"],["F6","точка\nкамеры"],["F7","точка\nкамеры"],["F8","точка\nкамеры"]])
+	key_row(x0,0,11,[["F10","меню,\nпауза"]])
+	key_row(x0,1,1,Array("1234567890".split("")).map(func(d): return [d,"группа"])+[["Backspace","к штабу",1.6]])
+	key_row(x0,2,0,[["Tab","следующ. тип",1.5],["Q",""],["W",""],["E","станция"],["R",""],["T","изучить\nуровень"],["Y",""],["U",""],["I",""],["O",""],["P","патруль"]])
+	key_row(x0,3,1.75,[["A","атака"],["S","стоп,\nсепарат."],["D",""],["F","завод"],["G","копать"],["H","держать"],["J",""],["K",""],["L","лаборат."],["Enter","собрать танк",1.6]])
+	key_row(x0,4,0,[["Shift","очередь приказов",2.25],["Z","улучш.\nкорпус"],["X","улучш.\nпушку"],["C","вернуть\nгруз"],["V","точка\nсбора"],["B","стройка"],["N",""],["M","ехать"]])
+	key_row(x0,5,0,[["Ctrl","+ цифра: назначить",2.25]])
+	key_row(x0,5,2.35,[["Alt","подписи",1.5]])
+	key_row(x0,5,3.9,[["Пробел","к последней тревоге",5.2]])
+	var x=x0+1182
+	say("Мышь",x,200,20,Look.TXT,800)
+	var mouse=[["Левая","выбрать, рамкой — несколько"],["Двойной клик","все такие же на экране"],["Правая","ехать, атаковать, копать, достроить"],["Колесо","ближе и дальше"],["Зажать среднюю","двигать карту"],["Край экрана","двигать карту"]]
+	for i in 6:
+		var y=230.+i*78
+		line(Vector2(x,y),Vector2(x+334,y),Look.HAIR)
+		say(mouse[i][0],x,y+25,17,Look.TXT,700)
+		say(mouse[i][1],x,y+51,15,Look.DIM)
+	say("После B: S сепаратор, E станция, F завод, L лаборатория. На заводе: Q–U корпус, A–L и Z пушка, C сборщик, B строитель.",x0,748,16,Look.DIM)
+	button(Rect2(x0-28,806,240,58),"back","Назад",19)
+
+func key_row(x0:float,row:int,at:float,list:Array):
+	for q in list:
+		var w=q[2] if q.size()>2 else 1.
+		var r=Rect2(x0+at*88,200+row*82,w*88-7,74)
+		at+=w
+		if q[1]:
+			sheet(r,KEY,Color(1,1,1,.17),Color(1,1,1,.07))
+			rim(r,KEY,Color(1,1,1,.38),Color(1,1,1,.10))
+		else: sheet(r,KEY,Color(0,.02,.03,.16))
+		key_name(q[0],r.position.x+8,r.position.y+16,15,Look.TXT if q[1] else Color(Look.TXT,.36),700)
+		var words=q[1].split("\n")
+		for i in words.size(): if words[i]: say(words[i],r.position.x+8,r.position.y+35+i*16,13,Look.TXT,500)
+
+# ---------- doing ----------
+func act(id:String):
+	match id:
+		"play": open("setup","menu")
+		"keys","settings": open(id,page)
+		"maps":
+			shell.lobby.open_maps()
+			open("maps","setup")
+		"back": open(from,"" if from!="setup" else "menu")
+		"start": if shell.lobby.reason()=="": shell.begin()
+		"restart","surrender","menu":
+			if page=="pause":
+				doubt=id
+				open("sure","pause")
+			elif id=="restart": shell.begin()
+			elif id=="menu": shell.open_menu()
+		"yes":
+			match doubt:
+				"restart": shell.begin()
+				"surrender": shell.surrender()
+				"menu": shell.open_menu()
+		"resume": shell.resume()
+		"quit": shell.leave()
+		_: choose(id.split(":"))
+	queue_redraw()
+
+func choose(q:PackedStringArray):
+	var l=shell.lobby
+	match q[0]:
+		"preset": l.preset(q[1])
+		"who": l.set_who(int(q[1]),q[2])
+		"faction": l.set_faction(int(q[1]),q[2])
+		"team": l.set_team(int(q[1]),int(q[2]))
+		"seats","kind","leaf":
+			if q[0]=="seats": l.seats_shown=int(q[1])
+			elif q[0]=="kind": l.kind_shown=q[1]
+			l.leaf=l.leaf+int(q[1]) if q[0]=="leaf" else 0
+			return
+		"take":
+			l.take(int(q[1]))
+			open("setup","menu")
+		"hours": l.hours=q[1]
+		"set":
+			shell.options.set(q[1],str_to_var(q[2]))
+			shell.apply()
+			return
+		_: return
+	shell.chosen()
+
+func _gui_input(e):
+	super._gui_input(e)
+	if page=="maps" and e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		act("leaf:-1" if e.button_index==MOUSE_BUTTON_WHEEL_UP else "leaf:1")
+	if page=="menu" and shell.scene: shell.scene.input(e)
+	if held.begins_with("slider:") and (e is InputEventMouseMotion or e is InputEventMouseButton):
+		var z=zone_of(held)
+		if z==null: return
+		shell.options.put(held.trim_prefix("slider:"),(e.position.x/k()-z.rect.position.x-14)/(z.rect.size.x-28))
+		shell.apply()
+		queue_redraw()
+
+# Every key stops here while a page is open.
+func _input(e):
+	if not visible or not e is InputEventKey: return
+	get_viewport().set_input_as_handled()
+	if not e.pressed or e.echo: return
+	var list=items()
+	match e.physical_keycode if e.physical_keycode else e.keycode:
+		KEY_ESCAPE,KEY_F10:
+			if page=="menu" and shell.scene and shell.scene.trophies: shell.scene.show_wall(false)
+			if page=="pause": act("resume")
+			elif page in ["setup","keys","settings","maps","sure"]: act("back")
+		KEY_UP,KEY_DOWN:
+			if list.is_empty(): return
+			var step=1 if e.physical_keycode==KEY_DOWN else -1
+			hot=""
+			if not keyed: pointer=-1 if step==1 and page=="menu" else pointer
+			keyed=true
+			pointer=posmod(pointer+step,list.size())
+			while list[pointer][2]!="": pointer=posmod(pointer+step,list.size())
+			queue_redraw()
+		KEY_ENTER,KEY_KP_ENTER:
+			if list: act(list[pointer][0])
+			elif page=="setup": act("start")
+			elif page=="result": act("restart")
+			elif page in ["keys","settings"]: act("back")
