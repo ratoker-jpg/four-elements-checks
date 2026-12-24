@@ -1,0 +1,83 @@
+extends RefCounted
+# While a map is put up: its picture, its name, who plays, how far it is, one line about the game.
+# p is the page (screens.gd), p.loading: {part, text, tip, first, seats}
+const Look=preload("res://rts/ui/skin.gd")
+const Lobby=preload("res://rts/ui/lobby.gd")
+const Place=preload("res://rts/ui/page_lobby.gd")
+const TIPS=["Без сепаратора штаб берёт сырьё за полцены, и элемента не будет",
+	"Не хватает энергии — заводы и сепараторы стоят, а танки воюют всегда",
+	"Клавиша F1 выберет свободного рабочего, F2 — всю армию",
+	"Ctrl и цифра назначат группу, одна цифра её вызовет, вторая покажет",
+	"Приказ «Атака» (A): отряд едет и дерётся со всеми, кого встретит",
+	"Зажми Shift, и новые приказы встанут в очередь",
+	"Ночью обзор меньше, но выстрел выдаёт стрелка",
+	"Вода замедляет: по мосту быстрее, чем вброд",
+	"Танк набрал опыт? Улучши корпус (Z) или пушку (X)",
+	"Отмени заказ, который ещё не начат: вернётся вся цена",
+	"Пробел ведёт камеру к последней тревоге",
+	"Сырьё копится у сепаратора? Построй ещё один",
+	"Уровни T2 и T3 изучают в штабе, а новые корпуса и пушки открывает лаборатория",
+	"Форсажный реактор ускоряет здания рядом, а через 90 секунд взрывается: ставь его в стороне",
+	"До M3 танки растут, только пока стоит оружейный цех"]
+const WIDE=1500.
+const SIDE=560.
+
+static func draw(p):
+	var q=p.loading
+	var l=p.shell.lobby
+	var m=l.maps[l.map]
+	var x=(p.units.x-WIDE)*.5
+	var y=150.
+	# the map as in the lobby, the colours of the sides stand on their places
+	p.slab(Rect2(x-16,y-16,SIDE+32,SIDE+32),28.,Look.own(),.1,.15)
+	Place.picture(p,l,Vector2(x,y),SIDE,q.get("seats"))
+	var x2=x+SIDE+76
+	p.say(m.name,x2-3,y+42,68,Look.TXT,800)
+	p.say("%s  ·  %s"%[mode(l),{"cycle":"день сменяет ночь","day":"всегда день","night":"всегда ночь"}[l.hours]],x2,y+100,20,Look.label(),700)
+	var lines=[""]
+	for w in m.note.split(" "):
+		if lines[-1]!="" and p.width(lines[-1]+" "+w,18,500)>WIDE-SIDE-90.: lines.append(w)
+		else: lines[-1]=(lines[-1]+" "+w).strip_edges()
+	for i in lines.size(): p.say(lines[i],x2,y+140+i*26,18,Look.DIM)
+	sides(p,l,x2,y+SIDE)
+	# how far it is
+	var part=clampf(p.soft("loaded",q.part,.25),0.,1.)
+	var at=y+SIDE+86
+	p.say(q.text,x,at,18,Look.TXT,600)
+	p.num("%d %%"%roundi(part*100.),x+WIDE,at,18,Look.TXT,700,1.)
+	p.bar(x,at+24,WIDE,part,Look.own(),10)
+	if q.first: p.say("Эта карта открывается впервые: один раз подольше",x,at+58,15,Look.ENERGY,600)
+	p.icon("idle",Vector2(x+12,at+102),22,Look.own().lightened(.3))
+	p.say(q.tip,x+36,at+102,18,Look.DIM,500)
+
+# Where the living numeral stands, see shell.gd.
+static func numeral(p)->Rect2: return Rect2((p.units.x+WIDE)*.5-404,322,404,404)
+
+static func mode(l)->String:
+	var now=l.preset_now()
+	for q in Lobby.PRESETS: if q[0]==now: return "Бой "+q[1] if now!="ffa" else q[1]
+	return "Своя расстановка"
+
+# One under another from the foot up, the teams apart.
+static func sides(p,l,x:float,foot:float):
+	var live=l.playing()
+	var teams=[]
+	for s in live: if not s.team in teams: teams.append(s.team)
+	var tall=68.
+	var gap=34.
+	var y=foot-live.size()*tall-(teams.size()-1)*gap
+	for t in teams.size():
+		if t:
+			p.line(Vector2(x,y+gap*.5),Vector2(x+20,y+gap*.5),Look.LINE)
+			var w=p.say("против",x+32,y+gap*.5,14,Look.DIM,600)
+			p.line(Vector2(x+44+w,y+gap*.5),Vector2(x+420,y+gap*.5),Look.LINE)
+			y+=gap
+		for s in live:
+			if s.team!=teams[t]: continue
+			var c:Color=Look.COATS[s.faction]
+			p.art("element_"+s.faction,Vector2(x+24,y+tall*.5),46)
+			var me:bool=s.who=="you"
+			p.say("Ты" if me else "Бот",x+64,y+tall*.5-12,22,Look.TXT,700)
+			p.say(Look.TITLES[s.faction],x+64,y+tall*.5+14,15,c.lerp(Color.WHITE,.35),700)
+			if not me: for w in Lobby.WHO: if w[0]==s.who: p.say(w[1].to_lower(),x+420,y+tall*.5,17,Look.DIM,600,1.)
+			y+=tall
