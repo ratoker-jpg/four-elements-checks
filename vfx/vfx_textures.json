@@ -1,0 +1,1178 @@
+{
+ "firebird/all/fire_orange": {
+  "cell": [
+   0.125,
+   0.125
+  ],
+  "cols": 8,
+  "confidence": "вероятно",
+  "frames": 59,
+  "h": 1024,
+  "rows": 8,
+  "w": 1024
+ },
+ "firebird/all/fire_white": {
+  "cell": [
+   0.125,
+   0.125
+  ],
+  "cols": 8,
+  "confidence": "вероятно",
+  "frames": 59,
+  "h": 1024,
+  "rows": 8,
+  "w": 1024
+ },
+ "firebird/all/muzzle_orange": {
+  "cell": [
+   1.0,
+   0.2
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 256,
+  "rows": 5,
+  "w": 256
+ },
+ "firebird/all/muzzle_red": {
+  "cell": [
+   1.0,
+   0.2
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 256,
+  "rows": 5,
+  "w": 256
+ },
+ "firebird/all/muzzle_violet_a": {
+  "cell": [
+   1.0,
+   0.2
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 256,
+  "rows": 5,
+  "w": 256
+ },
+ "firebird/all/muzzle_violet_b": {
+  "cell": [
+   1.0,
+   0.2
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 256,
+  "rows": 5,
+  "w": 256
+ },
+ "firebird/all/muzzle_white": {
+  "cell": [
+   1.0,
+   0.2
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 256,
+  "rows": 5,
+  "w": 256
+ },
+ "freeze/all/freeze_particle": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "точно",
+  "frames": 13,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "freeze/all/freeze_plane": {
+  "cell": [
+   0.25,
+   0.291015625
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 11,
+  "h": 512,
+  "rows": 3,
+  "w": 1024
+ },
+ "hammer/all/mark_0": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "hammer/all/mark_1": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "hammer/all/mark_2": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "hammer/all/mark_3": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "hammer/all/pellet_trail": {
+  "cell": [
+   1.0,
+   0.25
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 4,
+  "h": 1024,
+  "rows": 4,
+  "w": 48
+ },
+ "hammer/all/pellet_trail_white": {
+  "cell": [
+   1.0,
+   0.25
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 4,
+  "h": 2048,
+  "rows": 4,
+  "w": 96
+ },
+ "hammer/all/shot_across": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/shot_across_white": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/shot_along": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/shot_along_white": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/smoke": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 256,
+  "rows": 4,
+  "w": 256
+ },
+ "hammer/all/smoke_sparks": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "неясно",
+  "frames": 16,
+  "h": 256,
+  "rows": 4,
+  "w": 256
+ },
+ "hammer/all/smoke_white": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 256,
+  "rows": 4,
+  "w": 256
+ },
+ "hammer/all/sparks": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/sparks_dark": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/sparks_dark_white": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "hammer/all/sparks_white": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "isida/all/ball_blue": {
+  "cell": [
+   0.125,
+   0.25
+  ],
+  "cols": 8,
+  "confidence": "вероятно",
+  "frames": 32,
+  "h": 512,
+  "rows": 4,
+  "w": 1024
+ },
+ "isida/all/ball_gold": {
+  "cell": [
+   0.125,
+   0.25
+  ],
+  "cols": 8,
+  "confidence": "вероятно",
+  "frames": 32,
+  "h": 512,
+  "rows": 4,
+  "w": 1024
+ },
+ "isida/all/ball_red": {
+  "cell": [
+   0.125,
+   0.25
+  ],
+  "cols": 8,
+  "confidence": "вероятно",
+  "frames": 32,
+  "h": 512,
+  "rows": 4,
+  "w": 1024
+ },
+ "isida/all/ball_white": {
+  "cell": [
+   0.125,
+   0.25
+  ],
+  "cols": 8,
+  "confidence": "вероятно",
+  "frames": 32,
+  "h": 512,
+  "rows": 4,
+  "w": 1024
+ },
+ "isida/all/beam_blue": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 128
+ },
+ "isida/all/beam_gold": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 128
+ },
+ "isida/all/beam_green": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 128
+ },
+ "isida/all/beam_red": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 128
+ },
+ "railgun/all/charge_1": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 256,
+  "rows": 1,
+  "w": 256
+ },
+ "railgun/all/charge_2": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 256,
+  "rows": 1,
+  "w": 256
+ },
+ "railgun/all/charge_3": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 256,
+  "rows": 1,
+  "w": 256
+ },
+ "railgun/all/mark": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "railgun/all/pow": {
+  "cell": [
+   0.16666666666666666,
+   1.0
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 6,
+  "h": 79,
+  "rows": 1,
+  "w": 384
+ },
+ "railgun/all/rings": {
+  "cell": [
+   0.2,
+   1.0
+  ],
+  "cols": 5,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 128,
+  "rows": 1,
+  "w": 640
+ },
+ "railgun/all/rings_small": {
+  "cell": [
+   0.09090909090909091,
+   1.0
+  ],
+  "cols": 11,
+  "confidence": "вероятно",
+  "frames": 11,
+  "h": 128,
+  "rows": 1,
+  "w": 1408
+ },
+ "railgun/all/smoke": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 128
+ },
+ "railgun/all/trail": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 32
+ },
+ "ricochet/all/explosion_gold": {
+  "cell": [
+   0.2,
+   0.2
+  ],
+  "cols": 5,
+  "confidence": "вероятно",
+  "frames": 25,
+  "h": 1024,
+  "rows": 5,
+  "w": 1024
+ },
+ "ricochet/all/explosion_red": {
+  "cell": [
+   0.2,
+   0.2
+  ],
+  "cols": 5,
+  "confidence": "вероятно",
+  "frames": 25,
+  "h": 1024,
+  "rows": 5,
+  "w": 1024
+ },
+ "ricochet/all/muzzle_gold": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 128,
+  "rows": 1,
+  "w": 128
+ },
+ "ricochet/all/muzzle_red": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 128,
+  "rows": 1,
+  "w": 128
+ },
+ "ricochet/all/shot_gold": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 10,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "ricochet/all/shot_red": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 10,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "ricochet/all/trail_gold": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 512
+ },
+ "ricochet/all/trail_red": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 512
+ },
+ "shaft/all/explosion": {
+  "cell": [
+   0.076953125,
+   1.0
+  ],
+  "cols": 13,
+  "confidence": "вероятно",
+  "frames": 13,
+  "h": 256,
+  "rows": 1,
+  "w": 1024
+ },
+ "shaft/all/mark": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "shaft/all/muzzle": {
+  "cell": [
+   0.2,
+   1.0
+  ],
+  "cols": 5,
+  "confidence": "вероятно",
+  "frames": 5,
+  "h": 128,
+  "rows": 1,
+  "w": 512
+ },
+ "shaft/all/trail": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 512,
+  "rows": 1,
+  "w": 64
+ },
+ "shaft/m0/explosion": {
+  "cell": [
+   0.058823529411764705,
+   1.0
+  ],
+  "cols": 17,
+  "confidence": "точно",
+  "frames": 17,
+  "h": 200,
+  "rows": 1,
+  "w": 3400
+ },
+ "shaft/m0/muzzle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "точно",
+  "frames": 1,
+  "h": 53,
+  "rows": 1,
+  "w": 60
+ },
+ "shaft/m0/reticle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 484,
+  "rows": 1,
+  "w": 484
+ },
+ "shaft/m1/explosion": {
+  "cell": [
+   0.058823529411764705,
+   1.0
+  ],
+  "cols": 17,
+  "confidence": "точно",
+  "frames": 17,
+  "h": 200,
+  "rows": 1,
+  "w": 3400
+ },
+ "shaft/m1/muzzle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "точно",
+  "frames": 1,
+  "h": 53,
+  "rows": 1,
+  "w": 60
+ },
+ "shaft/m1/reticle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 484,
+  "rows": 1,
+  "w": 484
+ },
+ "shaft/m2/explosion": {
+  "cell": [
+   0.058823529411764705,
+   1.0
+  ],
+  "cols": 17,
+  "confidence": "точно",
+  "frames": 17,
+  "h": 200,
+  "rows": 1,
+  "w": 3400
+ },
+ "shaft/m2/muzzle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "точно",
+  "frames": 1,
+  "h": 53,
+  "rows": 1,
+  "w": 60
+ },
+ "shaft/m2/reticle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 484,
+  "rows": 1,
+  "w": 484
+ },
+ "shaft/m3/explosion": {
+  "cell": [
+   0.058823529411764705,
+   1.0
+  ],
+  "cols": 17,
+  "confidence": "точно",
+  "frames": 17,
+  "h": 200,
+  "rows": 1,
+  "w": 3400
+ },
+ "shaft/m3/muzzle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "точно",
+  "frames": 1,
+  "h": 53,
+  "rows": 1,
+  "w": 60
+ },
+ "shaft/m3/reticle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 484,
+  "rows": 1,
+  "w": 484
+ },
+ "smoky/all/explosion_a": {
+  "cell": [
+   0.2,
+   0.2
+  ],
+  "cols": 5,
+  "confidence": "неясно",
+  "frames": 25,
+  "h": 512,
+  "rows": 5,
+  "w": 512
+ },
+ "smoky/all/explosion_b": {
+  "cell": [
+   0.2,
+   0.2
+  ],
+  "cols": 5,
+  "confidence": "неясно",
+  "frames": 25,
+  "h": 512,
+  "rows": 5,
+  "w": 512
+ },
+ "smoky/all/explosion_c": {
+  "cell": [
+   0.2,
+   0.2
+  ],
+  "cols": 5,
+  "confidence": "неясно",
+  "frames": 25,
+  "h": 512,
+  "rows": 5,
+  "w": 512
+ },
+ "smoky/all/explosion_d": {
+  "cell": [
+   0.2,
+   0.2
+  ],
+  "cols": 5,
+  "confidence": "неясно",
+  "frames": 25,
+  "h": 512,
+  "rows": 5,
+  "w": 512
+ },
+ "smoky/all/mark": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "неясно",
+  "frames": 1,
+  "h": 256,
+  "rows": 1,
+  "w": 256
+ },
+ "smoky/all/shot": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 128
+ },
+ "thunder/all/explosion_a": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/explosion_b": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/explosion_c": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/explosion_d": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/explosion_e": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "неясно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/explosion_white": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/explosion_white_red": {
+  "cell": [
+   0.166015625,
+   0.166015625
+  ],
+  "cols": 6,
+  "confidence": "вероятно",
+  "frames": 36,
+  "h": 1024,
+  "rows": 6,
+  "w": 1024
+ },
+ "thunder/all/mark": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 256,
+  "rows": 1,
+  "w": 256
+ },
+ "thunder/all/muzzle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 128,
+  "rows": 1,
+  "w": 128
+ },
+ "thunder/all/smoke_ring": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "twins/all/explosion": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 10,
+  "h": 1024,
+  "rows": 4,
+  "w": 1024
+ },
+ "twins/all/mark": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "неясно",
+  "frames": 1,
+  "h": 100,
+  "rows": 1,
+  "w": 100
+ },
+ "twins/all/muzzle": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 128,
+  "rows": 1,
+  "w": 128
+ },
+ "twins/all/shot": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 10,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "vulcan/all/crumbs": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 128,
+  "rows": 1,
+  "w": 128
+ },
+ "vulcan/all/dust": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 16,
+  "h": 256,
+  "rows": 4,
+  "w": 256
+ },
+ "vulcan/all/fire_across": {
+  "cell": [
+   0.25,
+   0.5
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 7,
+  "h": 256,
+  "rows": 2,
+  "w": 512
+ },
+ "vulcan/all/fire_across_white": {
+  "cell": [
+   0.25,
+   0.5
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 7,
+  "h": 256,
+  "rows": 2,
+  "w": 512
+ },
+ "vulcan/all/fire_along": {
+  "cell": [
+   0.25,
+   0.5
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 7,
+  "h": 256,
+  "rows": 2,
+  "w": 512
+ },
+ "vulcan/all/fire_along_white": {
+  "cell": [
+   0.25,
+   0.5
+  ],
+  "cols": 4,
+  "confidence": "вероятно",
+  "frames": 7,
+  "h": 256,
+  "rows": 2,
+  "w": 512
+ },
+ "vulcan/all/muzzle_star": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "vulcan/all/muzzle_star_white": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 32,
+  "rows": 1,
+  "w": 32
+ },
+ "vulcan/all/smoke": {
+  "cell": [
+   0.25,
+   0.25
+  ],
+  "cols": 4,
+  "confidence": "неясно",
+  "frames": 16,
+  "h": 512,
+  "rows": 4,
+  "w": 512
+ },
+ "vulcan/all/tracer": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 311,
+  "rows": 1,
+  "w": 14
+ },
+ "vulcan/all/tracer_white": {
+  "cell": [
+   1.0,
+   1.0
+  ],
+  "cols": 1,
+  "confidence": "вероятно",
+  "frames": 1,
+  "h": 311,
+  "rows": 1,
+  "w": 14
+ }
+}
