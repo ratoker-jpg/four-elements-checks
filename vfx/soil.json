@@ -1,0 +1,27 @@
+{
+ "_": "What flies up from the ground of a country: under tracks (vfx/movement.gd), under a muzzle and from a hit (vfx/touch.gd). dust: colour of the haze. rate: puffs under a track, for a middle tank at a middle pace. rise, size: how high and how large they are. clod, clod2: lumps, six and four of ten. bits: how many lumps a track throws. loose: how readily a blast lifts it, 0..1. earth, earth2, tuft: what a shell digs out, when it is not the same. fling, lump: lumps thrown on a straight way too, and their size.",
+ "green": {
+  "grass":  {"dust": [0.60, 0.53, 0.33], "rate": 0.18, "rise": 1.0, "size": 1.0, "clod": [0.18, 0.24, 0.04], "clod2": [0.17, 0.085, 0.03], "bits": 1.0, "loose": 0.45, "earth": [0.075, 0.040, 0.016], "earth2": [0.125, 0.070, 0.028], "tuft": [0.15, 0.23, 0.035]},
+  "road":   {"dust": [0.84, 0.64, 0.39], "rate": 10.2, "rise": 1.0, "size": 1.0, "clod": [0.40, 0.25, 0.12], "clod2": [0.27, 0.16, 0.07], "bits": 0.0, "loose": 1.0},
+  "stone":  {"dust": [0.72, 0.66, 0.55], "rate": 0.6, "rise": 0.8, "size": 0.7, "clod": [0.42, 0.38, 0.32], "clod2": [0.28, 0.25, 0.22], "bits": 0.0, "loose": 0.35},
+  "floor":  {"dust": [0.52, 0.53, 0.46], "rate": 0.5, "rise": 0.7, "size": 0.6, "clod": [0.24, 0.27, 0.22], "clod2": [0.13, 0.15, 0.12], "bits": 0.12, "loose": 0.35}
+ },
+ "sand": {
+  "grass":  {"dust": [0.86, 0.63, 0.37], "rate": 8.0, "rise": 0.8, "size": 1.12, "clod": [0.56, 0.40, 0.21], "clod2": [0.42, 0.28, 0.14], "bits": 0.55, "loose": 1.0},
+  "road":   {"dust": [0.74, 0.47, 0.29], "rate": 8.5, "rise": 1.0, "size": 1.0, "clod": [0.42, 0.23, 0.11], "clod2": [0.30, 0.16, 0.08], "bits": 0.0, "loose": 0.9},
+  "stone":  {"dust": [0.80, 0.66, 0.48], "rate": 1.2, "rise": 0.8, "size": 0.8, "clod": [0.46, 0.33, 0.22], "clod2": [0.32, 0.22, 0.15], "bits": 0.0, "loose": 0.4},
+  "floor":  {"dust": [0.62, 0.54, 0.42], "rate": 0.8, "rise": 0.7, "size": 0.6, "clod": [0.30, 0.25, 0.18], "clod2": [0.16, 0.14, 0.11], "bits": 0.12, "loose": 0.35}
+ },
+ "snow": {
+  "grass":  {"dust": [0.86, 0.91, 0.98], "rate": 6.0, "rise": 0.6, "size": 1.08, "clod": [0.78, 0.85, 0.95], "clod2": [0.60, 0.68, 0.80], "bits": 0.9, "loose": 1.0, "earth": [0.74, 0.81, 0.92], "earth2": [0.17, 0.135, 0.11]},
+  "road":   {"dust": [0.40, 0.35, 0.31], "rate": 1.6, "rise": 0.7, "size": 0.8, "clod": [0.060, 0.045, 0.035], "clod2": [0.105, 0.080, 0.062], "bits": 1.1, "loose": 0.45, "fling": 2.6, "lump": 2.1},
+  "stone":  {"dust": [0.74, 0.78, 0.84], "rate": 1.0, "rise": 0.7, "size": 0.7, "clod": [0.60, 0.66, 0.74], "clod2": [0.27, 0.29, 0.34], "bits": 0.0, "loose": 0.4},
+  "floor":  {"dust": [0.66, 0.70, 0.76], "rate": 0.6, "rise": 0.6, "size": 0.6, "clod": [0.50, 0.55, 0.62], "clod2": [0.16, 0.18, 0.21], "bits": 0.12, "loose": 0.35}
+ },
+ "ash": {
+  "grass":  {"dust": [0.37, 0.34, 0.33], "rate": 5.5, "rise": 0.8, "size": 1.05, "clod": [0.10, 0.09, 0.09], "clod2": [0.17, 0.15, 0.14], "bits": 0.7, "loose": 0.9},
+  "road":   {"dust": [0.55, 0.42, 0.31], "rate": 7.0, "rise": 1.0, "size": 0.95, "clod": [0.24, 0.16, 0.11], "clod2": [0.16, 0.11, 0.08], "bits": 0.0, "loose": 0.9},
+  "stone":  {"dust": [0.46, 0.43, 0.42], "rate": 0.8, "rise": 0.8, "size": 0.7, "clod": [0.24, 0.22, 0.22], "clod2": [0.13, 0.12, 0.12], "bits": 0.0, "loose": 0.35},
+  "floor":  {"dust": [0.42, 0.40, 0.38], "rate": 0.5, "rise": 0.7, "size": 0.6, "clod": [0.17, 0.17, 0.16], "clod2": [0.10, 0.10, 0.10], "bits": 0.12, "loose": 0.35}
+ }
+}
