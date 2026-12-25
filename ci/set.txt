@@ -1,0 +1,1 @@
+win-fights:dictator+dictator_ridge+flamethrower+thunder+twins+ricochet+ricochet_rocks:5+10:10:a0+b0
