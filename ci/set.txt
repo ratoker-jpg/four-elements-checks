@@ -1,0 +1,1 @@
+win-fights:flamethrower+flamethrower_noisida+dictator+dictator_ridge+thunder:5+10:10:ab+a0+b0
