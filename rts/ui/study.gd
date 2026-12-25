@@ -1,0 +1,144 @@
+extends RefCounted
+# The laboratory for the player: what works.tech gives (reports/59_contract.md) put into words and laid out for the plate lab.gd.
+# The rules give numbers and names only, every sentence is made here.
+const Names=preload("res://rts/names.gd")
+const SECTIONS=["guns","hulls","buildings","workers"]
+const TITLES={"guns":"Пушки","hulls":"Корпуса","buildings":"Здания","workers":"Рабочие"}
+# the lamp of the laboratory, laboratory.gd SECTIONS, a little lighter for the glass
+const LAMPS={"guns":Color(.90,.97,1.),"hulls":Color(1.,.34,.28),"buildings":Color(1.,.46,.74),"workers":Color(1.,.80,.56)}
+const CONDITIONS=["tier","before","dealt","taken_damage","rival"]      # what stays closed whatever money there is
+
+# A half of a separator takes a double portion: what the usual one makes of as much, to compare with.
+static var rules=JSON.parse_string(FileAccess.get_file_as_string("res://rts/rules.json"))
+static func portion(text:String)->String:
+	var k=float(rules.tech.pair.cycles)
+	var c=rules.economy.cycle
+	for q in [["raw",c.raw],["usual_e",c.elements],["usual_m",c.minerals]]: text=text.replace("{%s}"%q[0],str(roundi(float(q[1])*k)))
+	return text
+
+# The words of a percent: [name, what it gives, the whole sentence], with the numbers of the rules.
+static func percent(it:Dictionary)->Array:
+	var out=Names.PERCENTS.get(str(it.id).get_slice("_plus_",1),["","",""]).duplicate()
+	for i in out.size():
+		for k in it.get("gives",{}): out[i]=out[i].replace("{%s}"%k,"%d %%"%roundi(absf(float(it.gives[k]))*100.))
+	return out
+
+static func title(it:Dictionary)->String:
+	match it.kind:
+		"percent":
+			var q=percent(it)
+			return "%s, %s"%[Names.of(it.of),(q[0]+(" "+q[1] if q[1].left(1) in ["+","−"] else "")).to_lower()]
+		"open": return Names.of(it.of)
+		"mod": return "Завод "+str(it.id).get_slice("_",1).to_upper()
+	return Names.PERKS[it.id][0] if Names.PERKS.has(it.id) else Names.of(it.of)
+
+# What a half does, with the numbers of the rules when all of them are there.
+static func what(it:Dictionary,brief:=false)->String:
+	if it.kind=="percent": return percent(it)[2]
+	if it.kind=="mod": return "" if brief else "Завод сразу собирает танки %s"%str(it.id).get_slice("_",1).to_upper()
+	if not Names.PERKS.has(it.id): return ""
+	var both=Names.PERKS[it.id][1].split("|")
+	var out:String=portion(both[2] if brief else both[0])
+	var gives=it.get("gives",{})
+	for k in gives:
+		var v=float(gives[k])
+		if k in ["elements","minerals"]:
+			var more=roundi(v-float(rules.economy.cycle[k])*float(rules.tech.pair.cycles))
+			out=out.replace("{%s_more}"%k,Names.elements(more) if k=="elements" else Names.minerals(more))
+		out=out.replace("{%s_n}"%k,Names.elements(roundi(v)) if k=="elements" else Names.minerals(roundi(v)))
+		var words=("%.1f"%v).replace(".",",").trim_suffix(",0") if k in ["xp"] or absf(v)>1. else "%d %%"%roundi(absf(v)*100.)
+		out=out.replace("{%s}"%k,words)
+	return out if not "{" in out else ("" if brief else both[1])
+
+# One thing that is missing, short enough for a card.
+static func lack(n:Dictionary,it:Dictionary)->String:
+	var left=maxi(0,ceili(float(n.get("want",0))-float(n.get("have",0))))
+	match n.what:
+		"tier": return "Нужен T%d"%int(n.want)
+		"elements": return "Не хватает "+Names.plural(left,"элемента","элементов","элементов")
+		"minerals": return "Не хватает "+Names.plural(left,"минерала","минералов","минералов")
+		"dealt" when it.of=="isida": return "Нанеси или почини %s ещё %d"%[Names.BY.isida,left]      # healing counts as well
+		"dealt": return "Нанеси %s ещё %d урона"%[Names.BY.get(it.of,Names.of(it.of)),left]
+		"taken_damage": return "Прими %s ещё %d урона"%[Names.BY.get(it.of,Names.of(it.of)),left]
+		"before" when Names.PERKS.has(n.id): return "Сначала возьми перк"
+		"before": return "Сначала «%s»"%(title({"kind":"mod","id":n.id,"of":"factory"}) if str(n.id).begins_with("factory_m") else Names.of(str(n.id).trim_prefix("open_"))) if not str(n.id).begins_with("open_") else "Сначала открой %s"%("корпус" if it.get("section","")=="hulls" else "пушку")
+		"energy": return "Не хватает %d энергии"%left
+		"queue": return "Очередь полна"
+		"lab": return "Нужна лаборатория"
+		"rival": return "Выбран другой процент" if it.kind=="percent" else "Выбрана другая половина"
+	return ""
+static func reason(it:Dictionary)->String:
+	return lack(it.need[0],it) if it.get("need",[]) else ""
+
+# How much of it is in the way: nothing, only money, or a condition.
+static func money(it:Dictionary)->Dictionary:
+	var out={"elements":false,"minerals":false}
+	for n in it.get("need",[]): if out.has(n.what): out[n.what]=true
+	return out
+
+# The plate of one laboratory. u: the selected one as ui_state gives it, tab: the section that is open.
+# A node is a gun, a hull or a building: how to open it, its levels, its two halves.
+static func board(tech:Dictionary,u:Dictionary,tab:String,keys:Dictionary)->Dictionary:
+	var items=tech.items
+	var out={"tab":tab,"lamp":u.get("tech",{}).get("section",""),"hp":u.hp,"max_hp":u.max_hp,"tabs":[],"nodes":[],"got":[],"now":null}
+	for s in SECTIONS:
+		var mine=items.values().filter(func(it): return it.section==s)
+		# a pair is one thing to choose, not two
+		var ready={}
+		# the percents of one gun or hull are one thing to choose as well
+		for it in mine: if it.state=="ready": ready[it.of if it.kind in ["perk","pair"] else (str(it.of)+"%" if it.kind=="percent" else it.id)]=true
+		out.tabs.append({"id":s,"title":TITLES[s],"ready":ready.size(),"empty":mine.is_empty()})
+	var at={}
+	for it in items.values():
+		if it.state=="active" and int(it.get("lab",0))==int(u.id): out.now={"id":it.id,"title":title(it),"section":it.section,"done":snappedf(it.done,.005),"left":ceili(it.left)}
+		if it.state=="taken" and (it.kind!="open" or it.price.elements+it.price.minerals>0): out.got.append(face(it))
+		if it.section!=tab: continue
+		if not at.has(it.of):
+			at[it.of]={"of":it.of,"title":Names.of(it.of),"photo":portrait(it),"key":str(keys.get(("hull_" if tab=="hulls" else "gun_")+str(it.of),"")) if tab in ["guns","hulls"] else "","open":null,"mods":[],"pair":[],"more":[],"count":null,"state":"","words":"","got":""}
+			out.nodes.append(at[it.of])
+		var n=at[it.of]
+		match it.kind:
+			"open": n.open=face(it)
+			"mod": n.mods.append(face(it))
+			"percent": n.more.append(face(it))
+			_:
+				n.pair.append(face(it))
+				if it.has("count"): n.count=it.count
+				if it.state=="taken": n.got=it.id
+	out.got=out.got.filter(func(q): return q.kind!="open")+out.got.filter(func(q): return q.kind=="open")
+	for n in out.nodes: if n.pair: n.merge(verdict(n.pair.map(func(q): return items[q.id])),true)
+	return out
+
+# The half that is already in force for this hull, gun or building, "" when none.
+static func perk_of(tech,of:String)->String:
+	if tech==null: return ""
+	for it in tech.items.values(): if it.of==of and it.state=="taken" and it.kind in ["perk","pair"]: return it.id
+	return ""
+static func perk_words(id:String)->String: return "Перк: "+Names.PERKS[id][0] if Names.PERKS.has(id) else ""
+
+static func face(it:Dictionary,key:="")->Dictionary:
+	var out={"id":it.id,"of":it.of,"kind":it.kind,"tier":int(it.get("tier",1)),"title":title(it),"what":what(it),"brief":what(it,true),"state":it.state,"reason":reason(it),"key":key,"price":it.price,"time":roundi(it.time),"lacks":money(it),
+		"done":snappedf(it.get("done",0.),.005) if it.state=="active" else 0.,"left":ceili(it.get("left",0.)) if it.state=="active" else 0}
+	if it.kind=="percent": out.merge({"chip":percent(it)[0],"gain":percent(it)[1]})
+	return out
+
+# What the foot of a pair says: {state, words}. state: ready, short, closed, busy, taken.
+static func verdict(halves:Array)->Dictionary:
+	for it in halves: if it.state=="taken": return {"state":"taken","words":"Выбор сделан навсегда"}
+	for it in halves:
+		if it.state=="active": return {"state":"busy","words":"Изучается, %d с"%ceili(it.left)}
+		if it.state=="queued": return {"state":"busy","words":"Ждёт в очереди"}
+	var it=halves[0]
+	if it.state=="ready": return {"state":"ready","words":"Выбери одно навсегда"}
+	return {"state":it.state,"words":reason(it)}
+
+# A line for the player when something has happened in the laboratory.
+static func news(what_:String,it:Dictionary)->String:
+	match what_:
+		"unlocked": return "%s: выбери перк"%Names.of(it.of)
+		"studied": return "Изучено: "+title(it)
+		"fitted": return title(it) if it.kind=="percent" else "%s: %s"%[Names.of(it.of),title(it).to_lower()]
+		"stopped": return "Исследование прервано: "+title(it)
+	return title(it)
+static func portrait(it:Dictionary)->String:
+	return ("gun_" if Names.GUNS.has(it.of) else ("hull_" if Names.HULLS.has(it.of) else ""))+str(it.of)
