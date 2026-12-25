@@ -1,0 +1,42 @@
+{
+ "groups": {
+  "separator_elements": 1,
+  "separator_minerals": 2
+ },
+ "tall": 6.0,
+ "cells": [
+  0,
+  0
+ ],
+ "cell": 4.0,
+ "triangles": 1551,
+ "stages": [
+  "more",
+  "more",
+  "more",
+  "more",
+  "more"
+ ],
+ "floor": false,
+ "parts": [
+  {
+   "name": "More",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1551,
+   "dynamic": true
+  }
+ ]
+}
