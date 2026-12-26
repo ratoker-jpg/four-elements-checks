@@ -1,0 +1,439 @@
+{
+ "sign": 12.2,
+ "lift": 1.55,
+ "reach": 7.0,
+ "cells": [
+  1,
+  1
+ ],
+ "cell": 4.0,
+ "triangles": 1998,
+ "stages": [
+  "foundation",
+  "legs",
+  "middle",
+  "glass",
+  "trim"
+ ],
+ "floor": true,
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 8,
+   "dynamic": false
+  },
+  {
+   "name": "Foot",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.17,
+    1.62
+   ],
+   "turn": 0.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    1.62,
+    0.17,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_4",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.17,
+    -1.62
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_6",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -1.62,
+    0.17,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Seat",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0.6,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Mast",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 48,
+   "dynamic": false
+  },
+  {
+   "name": "Braces",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 336,
+   "dynamic": false
+  },
+  {
+   "name": "Cabin",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    7.2,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Side0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -0.95,
+    7.65,
+    0.02
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Side2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.95,
+    7.65,
+    0.02
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Front",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    0,
+    7.48,
+    1.05
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Lid",
+   "kind": "roof_box",
+   "stage": 5,
+   "at": [
+    0,
+    8.45,
+    -0.1
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 108,
+   "dynamic": false
+  },
+  {
+   "name": "Band",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    7.2,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Boom",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 36,
+   "dynamic": false
+  },
+  {
+   "name": "Lace",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 360,
+   "dynamic": false
+  },
+  {
+   "name": "Nose",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    8.65,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "NoseBand",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    8.65,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Weight",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    7.3,
+    -1.12
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 88,
+   "dynamic": false
+  },
+  {
+   "name": "Lantern",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    4.6,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 188,
+   "dynamic": true
+  },
+  {
+   "name": "Lamp",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    4.6,
+    7.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 104,
+   "dynamic": true
+  }
+ ]
+}
