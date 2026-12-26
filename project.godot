@@ -1,0 +1,43 @@
+config_version=5
+
+[application]
+config/name="4 элемента"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Nature"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6")
+config/icon="res://rts/ui/icon.png"
+config/windows_native_icon="res://rts/ui/icon.ico"
+boot_splash/bg_color=Color(0.030, 0.042, 0.052, 1)
+boot_splash/image="res://rts/ui/splash.png"
+boot_splash/stretch_mode=4
+
+[display]
+window/stretch/mode="viewport"
+window/stretch/aspect="ignore"
+window/size/borderless=true
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+
+[filesystem]
+import/blender/enabled=false
+
+[rendering]
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+limits/global_shader_variables/buffer_size=262144
+
+[shader_globals]
+vfx_time={
+"type": "float",
+"value": 0.0
+}
+sky_fill={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+sky_night={
+"type": "float",
+"value": 0.0
+}
