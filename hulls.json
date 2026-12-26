@@ -1,0 +1,17 @@
+{
+  "m_level_multipliers": {
+    "0": { "hp": 0.72, "speed": 0.82, "turn": 0.88 },
+    "1": { "hp": 0.82, "speed": 0.90, "turn": 0.93 },
+    "2": { "hp": 0.92, "speed": 0.96, "turn": 0.97 },
+    "3": { "hp": 1.00, "speed": 1.00, "turn": 1.00 }
+  },
+  "hulls": {
+    "wasp": { "display_name": "Wasp", "hp": 180, "max_speed": 13.0, "turn_speed_deg": 150, "mass_kg": 2200, "mount": "rear", "mount_offset": { "x": 0.20, "y": 0.50 } },
+    "hornet": { "display_name": "Hornet", "hp": 210, "max_speed": 12.0, "turn_speed_deg": 130, "mass_kg": 2400, "mount": "center_rear", "mount_offset": { "x": 0.35, "y": 0.50 } },
+    "hunter": { "display_name": "Hunter", "hp": 285, "max_speed": 10.0, "turn_speed_deg": 140, "mass_kg": 3000, "mount": "center", "mount_offset": { "x": 0.50, "y": 0.50 } },
+    "viking": { "display_name": "Viking", "hp": 315, "max_speed": 9.0, "turn_speed_deg": 110, "mass_kg": 3000, "mount": "center", "mount_offset": { "x": 0.50, "y": 0.50 } },
+    "dictator": { "display_name": "Dictator", "hp": 345, "max_speed": 8.0, "turn_speed_deg": 130, "mass_kg": 3300, "mount": "rear", "mount_offset": { "x": 0.20, "y": 0.50 } },
+    "titan": { "display_name": "Titan", "hp": 420, "max_speed": 6.4, "turn_speed_deg": 96, "mass_kg": 5000, "mount": "front_center", "mount_offset": { "x": 0.75, "y": 0.50 } },
+    "mammoth": { "display_name": "Mammoth", "hp": 500, "max_speed": 5.9, "turn_speed_deg": 92, "mass_kg": 5500, "mount": "front_center", "mount_offset": { "x": 0.75, "y": 0.50 } }
+  }
+}
