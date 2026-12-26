@@ -1,0 +1,1 @@
+fights:dictator+dictator_ridge:5+10:50:ab+b0
