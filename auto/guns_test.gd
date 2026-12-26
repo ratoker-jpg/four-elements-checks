@@ -1,0 +1,233 @@
+extends SceneTree
+# Expected seconds / seconds / HP from the M0 and M3 wiki rows.
+# The continuous reference integrates heat at 1 ms. Smoky uses the
+# distribution of consecutive non-critical shots. Random guns use 40 trials.
+const REF={
+ "smoky":[[0,2,315.85],[0,1.3,1667.68]],
+ "railgun":[[1.188,6.23,262],[1.06,4.44,996]],
+ "thunder":[[0,3.326,435],[0,2.5,1128]],
+ "flamethrower":[[6.0241,12.99,453.33],[6.0241,10,1383.26]],
+ "freeze":[[9.009,12.5,658.12],[9.009,10,1477.76]],
+ "isida":[[7.0423,10.75,448.56],[7.0423,9,1115.6]],
+ "twins":[[0,0,846],[0,0,2280]],
+ "ricochet":[[7.08,9.36,507.5],[6.11,9.36,1155]],
+ "shotgun":[[4.52,6.36,396.9],[3.6,3.8,1446.9]],
+ "vulcan":[[0,0,764.1],[0,0,1740]]}
+class TestGround extends "res://auto/field.gd":
+	var wall=INF
+	func _init(): super()
+	func blocked(p:Vector3,q:Vector3)->Vector3:
+		if p.x<wall and q.x>=wall: return p.lerp(q,(wall-p.x)/(q.x-p.x))
+		return Vector3.INF
+	func cast(p:Vector3,q:Vector3)->Vector3: return blocked(p,q)
+	func normal(_p:Vector3,_d:Vector3)->Vector3: return Vector3.LEFT
+var f
+var bad=0
+var checks=0
+const DT=.01
+func _initialize(): run.call_deferred()
+func reset():
+	if f:
+		for c in f.crews: c.tank.free()
+	f=preload("res://auto/fight.gd").new(TestGround.new(),null,{})
+func unit(key="smoky",level=3,team=0,z=0.):
+	var t=Tank.new()
+	root.add_child(t)
+	t.setup("hunter",key,"green",3,level)
+	t.equip()
+	t.position.z=z
+	t.hp=100000.
+	t.max_hp=t.hp
+	var m=preload("res://auto/mover.gd").new()
+	m.team=team
+	return f.add(t,m)
+func check(ok,label):
+	checks+=1
+	if not ok: bad+=1
+	print("PASS " if ok else "BAD ",label)
+func near(a,b): return absf(a-b)<=maxf(.011,.05*b)
+func times(key,l):
+	reset()
+	var c=unit(key,l)
+	var t=c.tank
+	if key in ["vulcan","twins"]: return [0.,0.,t.ammo()==1.]
+	var empty=-1.
+	for i in 4000:
+		t.advance_gun(DT)
+		if key in ["freeze","isida","flamethrower"]: t.stream_time(empty<0.,false,DT)
+		elif empty<0. and (key!="ricochet" or t.can_fire()): t.trigger(null,true,DT)
+		var now=i*DT
+		if empty<0.:
+			if key=="ricochet":
+				if t.cooldown<=.000001 and t.energy<t.stats.energy_per_shot: empty=now
+			elif t.ammo()<.00001: empty=now
+		elif t.ammo()>=.999999: return [empty,now-empty,true]
+	return [-1.,-1.,false]
+func trial(key,l,seed_value):
+	reset()
+	f.rng.seed=seed_value
+	var c=unit(key,l)
+	var v=unit("smoky",3,1,-3.3)
+	var t=c.tank
+	c.hold=true # fixed firing stand, retreat disabled
+	if key in ["freeze","flamethrower"]: v.tank.position.z=-1. # wiki point-blank reference
+	t.turret.rotation.x=atan2(f.body(v.tank).y-t.turret.position.y*Tank.cfg.scale-t.muzzle_local.y*Tank.cfg.scale,3.3)
+	for i in 3000:
+		t.advance_gun(DT)
+		f.thermal(c,DT)
+		f.fire_at(c,v.tank,true,false,DT)
+		f.advance(DT)
+		f.thermal(v,DT)
+	return 100000.-v.tank.hp
+func run():
+	for key in REF:
+		for l in [0,3]:
+			var r=REF[key][int(l==3)]
+			var m=times(key,l)
+			var n=40 if key in ["smoky","thunder","railgun","ricochet","twins"] else 1
+			var total=0.
+			for i in n: total+=trial(key,l,13+i)
+			var mean=total/n
+			check(m[2] and near(m[0],r[0]) and near(m[1],r[1]) and near(mean,r[2]),"%s M%d %.2f %.2f %.2f expected %s"%[key,l,m[0],m[1],mean,r])
+	reset()
+	var h=unit("shotgun").tank
+	for i in [2,1]:
+		h.trigger(null,true,DT)
+		h.advance_gun(60.)
+		check(h.shells==i and near(h.ammo(),i/3.),"Hammer holds %d"%i)
+	var r=unit("ricochet").tank
+	r.trigger(null,true,DT)
+	r.advance_gun(.2)
+	check(near(r.energy-881.,20.),"Ricochet recharge")
+	var ice=unit("freeze")
+	var fire=unit("flamethrower")
+	var u=unit()
+	u.tank.heat=.3
+	f.stream(ice,u.tank,true,1.)
+	check(u.tank.hp==100000. and u.tank.heat==0.,"friendly Freeze")
+	f.stream(fire,u.tank,false,1.)
+	f.stream(ice,u.tank,false,1.)
+	check(is_zero_approx(u.tank.heat),"neutral")
+	var hp=u.tank.hp
+	u.tank.heat=.3
+	f.thermal(u,.1)
+	var loss=hp-u.tank.hp
+	u.tank.heat=.6
+	f.thermal(u,.1)
+	check(loss>0 and near(hp-u.tank.hp,3*loss),"linear burn")
+	reset()
+	var thunder=unit("thunder")
+	var ally=unit()
+	var a=unit("smoky",3,1,-2.)
+	var b=unit("smoky",3,1,-4.)
+	f.splash(thunder,f.body(a.tank),a.tank,100.)
+	check(thunder.tank.hp<100000 and a.tank.hp==99900 and b.tank.hp<100000 and ally.tank.hp==100000,"splash")
+	var medic=unit("isida")
+	medic.tank.hp=100.
+	f.stream(medic,a.tank,false,1.)
+	check(near(medic.tank.hp-100.,33.),"vampire")
+	for level in [0,3]:
+		var losses=[]
+		for cooled in [false,true]:
+			reset()
+			var v=unit("vulcan",level)
+			ice=unit("freeze")
+			a=unit("smoky",3,1,-4.)
+			var first=0.
+			for i in 1100:
+				f.thermal(v,DT)
+				f.fire_at(v,a.tank,true,false,DT)
+				if v.tank.heat>0. and not first: first=(i+1)*DT
+				if cooled: f.stream(ice,v.tank,true,DT)
+			losses.append(100000.-v.tank.hp)
+			f.thermal(v,6.)
+			if not cooled: check(near(first,6.09 if level==0 else 8.) and v.tank.heat==0.,"overheat M%d %.2f"%[level,first])
+		check(losses[0]>losses[1],"Freeze reduces self damage M%d"%level)
+	reset()
+	var rc=unit("ricochet")
+	a=unit("smoky",3,1,-8.)
+	f.field.wall=3.
+	f.bank_budget=1
+	var point=f.bank(rc,a.tank)
+	check(point.is_finite() and f.bank_budget==0 and rc.bank_at>=.5,"AI bank probe")
+	f.bank_budget=1
+	check(f.bank(rc,a.tank)==point and f.bank_budget==1,"bank cache")
+	f.launch(rc,Vector3(1,0,-1).normalized(),Vector3.RIGHT)
+	f.shots[0].p=Vector3(0,1,-2)
+	for i in 16: f.advance(.0025)
+	check(f.shots.size()==1 and f.shots[0].left==19 and f.shots[0].d.is_equal_approx(Vector3(-1,0,-1).normalized()),"reflection")
+	f.advance(.08)
+	check(a.tank.hp<100000. and f.shots.is_empty(),"bank hit")
+	reset()
+	var tw=unit("twins")
+	a=unit("smoky",3,1,-20.)
+	f.launch(tw,Vector3.FORWARD,Vector3.FORWARD)
+	f.advance(1.)
+	check(a.tank.hp==100000 and f.shots.is_empty(),"Twins range")
+	reset()
+	var rail=unit("railgun")
+	a=unit("smoky",3,1,-5.)
+	b=unit("smoky",3,1,-10.)
+	f.hit(rail.tank,a.tank,f.body(a.tank),Vector3.ZERO,1.)
+	check(rail.tank.falloff(30.)==.5 and rail.tank.falloff(31.)==0. and b.tank.hp==a.tank.hp and b.tank.hp<100000,"rail penetration")
+	reset()
+	var stream=unit("freeze").tank
+	stream.stream_time(true,false,20.)
+	stream.stream_time(false,false,3.)
+	check(not stream.can_fire() and near(stream.time_to_ready(),.5) and stream.stream_time(true,false,.1)==0.,"restart lock")
+	stream.stream_time(false,false,.5)
+	check(stream.can_fire() and stream.stream_time(true,false,.1)>0.,"restart above 35%")
+	reset()
+	medic=unit("isida")
+	ally=unit()
+	ally.tank.hp-=100.
+	ally.tank.heat=-.5
+	f.stream(medic,ally.tank,true,medic.tank.stream_time(true,true,1.))
+	check(near(ally.tank.hp-99900.,33.) and ally.tank.heat==0. and near(1.-medic.tank.ammo(),.0833),"Isida healing drain and cleanse")
+	medic.tank.hp-=1.
+	f.stream(medic,ally.tank,false,1.)
+	check(medic.tank.hp==medic.tank.max_hp,"no overheal")
+	reset()
+	tw=unit("twins")
+	a=unit("smoky",3,1,-9.)
+	f.launch(tw,Vector3.FORWARD,Vector3.FORWARD)
+	f.advance(.01)
+	check(a.tank.hp==a.tank.max_hp and f.shots.size()==1,"Twins not instant")
+	a.tank.position.x=5.
+	f.advance(.2)
+	check(a.tank.hp==a.tank.max_hp and f.shots.is_empty(),"Twins moving target evades")
+	reset()
+	thunder=unit("thunder")
+	a=unit("smoky",3,1,-3.)
+	b=unit("smoky",3,1,-3.)
+	b.tank.position.x=3.
+	f.field.wall=1.
+	f.splash(thunder,f.body(a.tank),a.tank,100.)
+	check(b.tank.hp==b.tank.max_hp,"wall shields splash")
+	reset()
+	var hammer=unit("shotgun")
+	a=unit("smoky",3,1,-3.)
+	var close=0
+	var far=0
+	for i in 20:
+		a.tank.position.z=-3.
+		close+=f.pellets(hammer.tank,a.tank)
+		a.tank.position.z=-15.
+		far+=f.pellets(hammer.tank,a.tank)
+	check(close>390 and far<close and far>0,"Hammer near %d far %d"%[close,far])
+	reset()
+	var smoky=unit()
+	a=unit("smoky",3,1,-22.)
+	smoky.tank.crit=100.
+	f.hit(smoky.tank,a.tank,f.body(a.tank),Vector3.ZERO,1.)
+	check(a.tank.hp==99900. and smoky.tank.crit==20.,"Smoky critical at range")
+	reset()
+	var vgun=unit("vulcan")
+	vgun.tank.hp=30000.
+	vgun.tank.heat=.9
+	vgun.tank.spin=1.
+	f.fire_at(vgun,unit("smoky",3,1,-4.).tank,true,false,.2)
+	check(vgun.tank.spin<1.,"Vulcan low HP cutoff")
+	reset()
+	print("END PASS ",checks-bad," BAD ",bad)
+	quit(int(bad>0))
