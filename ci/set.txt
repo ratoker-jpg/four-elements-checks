@@ -1,0 +1,1 @@
+fights:thunder:5+10:50:ab+a0:gives=thunder_wide.blast=0.4
