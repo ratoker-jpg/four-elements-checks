@@ -1,0 +1,1 @@
+fights:ricochet+ricochet_rocks:5+10:50:ab+a0:gives=ricochet_next.share=0.75
