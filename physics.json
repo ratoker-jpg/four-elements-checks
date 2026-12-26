@@ -1,0 +1,1002 @@
+{
+  "rays": 5,
+  "side_contact": 1,
+  "track_inset": 0.12,
+  "travel": 0.15,
+  "origin_offset": 0.09,
+  "angular_retention": 0.997,
+  "angular_limit": 10,
+  "impulse": 2100,
+  "gravity": 9.81,
+  "scale": 0.006,
+  "recovery": 3,
+  "right_time": 0.65,
+  "min_accel": 4,
+  "traction": 1.21,
+  "spacing": 5,
+  "arrival": 0.08,
+  "roof": 0.62,
+  "contact_radius": 2.1,
+  "drive_angle": 0.24,
+  "turn_tol": 0.003,
+  "restitution": 0.32,
+  "sleep_threshold": 0.001,
+  "hulls": {
+    "dictator": {
+      "0": {
+        "maxSpeed": 7,
+        "maxTurnSpeed": 1.553343,
+        "acceleration": 10.9,
+        "reverseAcceleration": 13.53,
+        "sideAcceleration": 10.53,
+        "turnAcceleration": 1.9107865,
+        "reverseTurnAcceleration": 3.8030725,
+        "mass": 2410,
+        "power": 10.9,
+        "dampingCoeff": 2500
+      },
+      "1": {
+        "maxSpeed": 7.3,
+        "maxTurnSpeed": 1.8029252,
+        "acceleration": 12.33,
+        "reverseAcceleration": 15.44,
+        "sideAcceleration": 12.44,
+        "turnAcceleration": 2.036101,
+        "reverseTurnAcceleration": 4.30468,
+        "mass": 2722,
+        "power": 12.33,
+        "dampingCoeff": 2500
+      },
+      "2": {
+        "maxSpeed": 7.7,
+        "maxTurnSpeed": 2.0542524,
+        "acceleration": 13.77,
+        "reverseAcceleration": 17.36,
+        "sideAcceleration": 14.36,
+        "turnAcceleration": 2.149373,
+        "reverseTurnAcceleration": 4.8061132,
+        "mass": 3033,
+        "power": 13.77,
+        "dampingCoeff": 2500
+      },
+      "3": {
+        "maxSpeed": 8,
+        "maxTurnSpeed": 2.268928,
+        "acceleration": 15,
+        "reverseAcceleration": 19,
+        "sideAcceleration": 16,
+        "turnAcceleration": 2.268928,
+        "reverseTurnAcceleration": 5.2359877,
+        "mass": 3300,
+        "power": 15,
+        "dampingCoeff": 2500
+      }
+    },
+    "hornet": {
+      "0": {
+        "maxSpeed": 10,
+        "maxTurnSpeed": 1.584759,
+        "acceleration": 10.41,
+        "reverseAcceleration": 17.77,
+        "sideAcceleration": 9.22,
+        "turnAcceleration": 2.864609,
+        "reverseTurnAcceleration": 4.216192,
+        "mass": 1616,
+        "power": 10.41,
+        "dampingCoeff": 1250
+      },
+      "1": {
+        "maxSpeed": 10.7,
+        "maxTurnSpeed": 1.8360863,
+        "acceleration": 11.73,
+        "reverseAcceleration": 19.7,
+        "sideAcceleration": 10.98,
+        "turnAcceleration": 2.9024825,
+        "reverseTurnAcceleration": 4.720592,
+        "mass": 1905,
+        "power": 11.73,
+        "dampingCoeff": 1250
+      },
+      "2": {
+        "maxSpeed": 11.5,
+        "maxTurnSpeed": 2.089159,
+        "acceleration": 13.05,
+        "reverseAcceleration": 21.62,
+        "sideAcceleration": 12.74,
+        "turnAcceleration": 2.9401817,
+        "reverseTurnAcceleration": 5.2248173,
+        "mass": 2194,
+        "power": 13.05,
+        "dampingCoeff": 1250
+      },
+      "3": {
+        "maxSpeed": 12,
+        "maxTurnSpeed": 2.268928,
+        "acceleration": 14,
+        "reverseAcceleration": 23,
+        "sideAcceleration": 14,
+        "turnAcceleration": 2.9670596,
+        "reverseTurnAcceleration": 5.5850534,
+        "mass": 2400,
+        "power": 14,
+        "dampingCoeff": 1250
+      }
+    },
+    "hornet_xt": {
+      "0": {
+        "maxSpeed": 10,
+        "maxTurnSpeed": 1.584759,
+        "acceleration": 10.41,
+        "reverseAcceleration": 17.77,
+        "sideAcceleration": 9.22,
+        "turnAcceleration": 2.864609,
+        "reverseTurnAcceleration": 4.216192,
+        "mass": 1616,
+        "power": 10.41,
+        "dampingCoeff": 1250
+      },
+      "1": {
+        "maxSpeed": 10.7,
+        "maxTurnSpeed": 1.8360863,
+        "acceleration": 11.73,
+        "reverseAcceleration": 19.7,
+        "sideAcceleration": 10.98,
+        "turnAcceleration": 2.9024825,
+        "reverseTurnAcceleration": 4.720592,
+        "mass": 1905,
+        "power": 11.73,
+        "dampingCoeff": 1250
+      },
+      "2": {
+        "maxSpeed": 11.5,
+        "maxTurnSpeed": 2.089159,
+        "acceleration": 13.05,
+        "reverseAcceleration": 21.62,
+        "sideAcceleration": 12.74,
+        "turnAcceleration": 2.9401817,
+        "reverseTurnAcceleration": 5.2248173,
+        "mass": 2194,
+        "power": 13.05,
+        "dampingCoeff": 1250
+      },
+      "3": {
+        "maxSpeed": 12,
+        "maxTurnSpeed": 2.268928,
+        "acceleration": 14,
+        "reverseAcceleration": 23,
+        "sideAcceleration": 14,
+        "turnAcceleration": 2.9670596,
+        "reverseTurnAcceleration": 5.5850534,
+        "mass": 2400,
+        "power": 14,
+        "dampingCoeff": 1250
+      }
+    },
+    "hunter": {
+      "0": {
+        "maxSpeed": 8,
+        "maxTurnSpeed": 1.3229597,
+        "acceleration": 9.65,
+        "reverseAcceleration": 11.74,
+        "sideAcceleration": 9.71,
+        "turnAcceleration": 2.2462387,
+        "reverseTurnAcceleration": 3.6576867,
+        "mass": 1965,
+        "power": 9.65,
+        "dampingCoeff": 1500
+      },
+      "1": {
+        "maxSpeed": 8.6,
+        "maxTurnSpeed": 1.6632988,
+        "acceleration": 10.97,
+        "reverseAcceleration": 13.65,
+        "sideAcceleration": 11.62,
+        "turnAcceleration": 2.4125686,
+        "reverseTurnAcceleration": 4.031885,
+        "mass": 2280,
+        "power": 10.97,
+        "dampingCoeff": 1500
+      },
+      "2": {
+        "maxSpeed": 9.2,
+        "maxTurnSpeed": 2.0053833,
+        "acceleration": 12.3,
+        "reverseAcceleration": 15.55,
+        "sideAcceleration": 13.54,
+        "turnAcceleration": 2.578724,
+        "reverseTurnAcceleration": 4.405909,
+        "mass": 2595,
+        "power": 12.3,
+        "dampingCoeff": 1500
+      },
+      "3": {
+        "maxSpeed": 10,
+        "maxTurnSpeed": 2.443461,
+        "acceleration": 14,
+        "reverseAcceleration": 18,
+        "sideAcceleration": 16,
+        "turnAcceleration": 2.7925267,
+        "reverseTurnAcceleration": 4.886922,
+        "mass": 3000,
+        "power": 14,
+        "dampingCoeff": 1500
+      }
+    },
+    "mammoth": {
+      "0": {
+        "maxSpeed": 4.4,
+        "maxTurnSpeed": 0.9424778,
+        "acceleration": 11.31,
+        "reverseAcceleration": 8.9,
+        "sideAcceleration": 18.81,
+        "turnAcceleration": 1.4210471,
+        "reverseTurnAcceleration": 2.9503045,
+        "mass": 4262,
+        "power": 11.31,
+        "dampingCoeff": 2000
+      },
+      "1": {
+        "maxSpeed": 4.6,
+        "maxTurnSpeed": 1.118756,
+        "acceleration": 12.74,
+        "reverseAcceleration": 10.11,
+        "sideAcceleration": 21.22,
+        "turnAcceleration": 1.5472344,
+        "reverseTurnAcceleration": 3.1604424,
+        "mass": 4743,
+        "power": 12.74,
+        "dampingCoeff": 2000
+      },
+      "2": {
+        "maxSpeed": 4.9,
+        "maxTurnSpeed": 1.2950343,
+        "acceleration": 14.18,
+        "reverseAcceleration": 11.31,
+        "sideAcceleration": 23.62,
+        "turnAcceleration": 1.6732472,
+        "reverseTurnAcceleration": 3.3705797,
+        "mass": 5225,
+        "power": 14.18,
+        "dampingCoeff": 2000
+      },
+      "3": {
+        "maxSpeed": 5,
+        "maxTurnSpeed": 1.3962634,
+        "acceleration": 15,
+        "reverseAcceleration": 12,
+        "sideAcceleration": 25,
+        "turnAcceleration": 1.7453293,
+        "reverseTurnAcceleration": 3.4906585,
+        "mass": 5500,
+        "power": 15,
+        "dampingCoeff": 2000
+      }
+    },
+    "titan": {
+      "0": {
+        "maxSpeed": 5.3,
+        "maxTurnSpeed": 0.9721484,
+        "acceleration": 11.71,
+        "reverseAcceleration": 11.28,
+        "sideAcceleration": 12.85,
+        "turnAcceleration": 1.296256,
+        "reverseTurnAcceleration": 3.1909854,
+        "mass": 3571,
+        "power": 11.71,
+        "dampingCoeff": 2100
+      },
+      "1": {
+        "maxSpeed": 5.5,
+        "maxTurnSpeed": 1.1711159,
+        "acceleration": 13.14,
+        "reverseAcceleration": 13.19,
+        "sideAcceleration": 15.23,
+        "turnAcceleration": 1.5041248,
+        "reverseTurnAcceleration": 3.5236452,
+        "mass": 4047,
+        "power": 13.14,
+        "dampingCoeff": 2100
+      },
+      "2": {
+        "maxSpeed": 5.8,
+        "maxTurnSpeed": 1.3718288,
+        "acceleration": 14.57,
+        "reverseAcceleration": 15.09,
+        "sideAcceleration": 17.62,
+        "turnAcceleration": 1.7119935,
+        "reverseTurnAcceleration": 3.8561306,
+        "mass": 4524,
+        "power": 14.57,
+        "dampingCoeff": 2100
+      },
+      "3": {
+        "maxSpeed": 6,
+        "maxTurnSpeed": 1.5707964,
+        "acceleration": 16,
+        "reverseAcceleration": 17,
+        "sideAcceleration": 20,
+        "turnAcceleration": 1.9198622,
+        "reverseTurnAcceleration": 4.1887903,
+        "mass": 5000,
+        "power": 16,
+        "dampingCoeff": 2100
+      }
+    },
+    "viking": {
+      "0": {
+        "maxSpeed": 7.8,
+        "maxTurnSpeed": 1.4067353,
+        "acceleration": 11.51,
+        "reverseAcceleration": 15.3,
+        "sideAcceleration": 12.78,
+        "turnAcceleration": 2.3848178,
+        "reverseTurnAcceleration": 3.3674383,
+        "mass": 2235,
+        "power": 11.51,
+        "dampingCoeff": 2000
+      },
+      "1": {
+        "maxSpeed": 8.3,
+        "maxTurnSpeed": 1.6179202,
+        "acceleration": 12.59,
+        "reverseAcceleration": 17.23,
+        "sideAcceleration": 14.93,
+        "turnAcceleration": 2.5527184,
+        "reverseTurnAcceleration": 3.7056832,
+        "mass": 2550,
+        "power": 12.59,
+        "dampingCoeff": 2000
+      },
+      "2": {
+        "maxSpeed": 8.8,
+        "maxTurnSpeed": 1.8291051,
+        "acceleration": 14.38,
+        "reverseAcceleration": 19.17,
+        "sideAcceleration": 17.08,
+        "turnAcceleration": 2.7206194,
+        "reverseTurnAcceleration": 4.0439277,
+        "mass": 2865,
+        "power": 14.38,
+        "dampingCoeff": 2000
+      },
+      "3": {
+        "maxSpeed": 9,
+        "maxTurnSpeed": 1.9198622,
+        "acceleration": 15,
+        "reverseAcceleration": 20,
+        "sideAcceleration": 18,
+        "turnAcceleration": 2.7925267,
+        "reverseTurnAcceleration": 4.1887903,
+        "mass": 3000,
+        "power": 15,
+        "dampingCoeff": 2000
+      }
+    },
+    "wasp": {
+      "0": {
+        "maxSpeed": 10.8,
+        "maxTurnSpeed": 1.6388642,
+        "acceleration": 9.4,
+        "reverseAcceleration": 13.26,
+        "sideAcceleration": 17.27,
+        "turnAcceleration": 2.968107,
+        "reverseTurnAcceleration": 5.0204396,
+        "mass": 1376,
+        "power": 9.4,
+        "dampingCoeff": 900
+      },
+      "1": {
+        "maxSpeed": 11.5,
+        "maxTurnSpeed": 1.9495327,
+        "acceleration": 10.55,
+        "reverseAcceleration": 14.45,
+        "sideAcceleration": 19.41,
+        "turnAcceleration": 3.1344368,
+        "reverseTurnAcceleration": 5.477716,
+        "mass": 1638,
+        "power": 10.55,
+        "dampingCoeff": 900
+      },
+      "2": {
+        "maxSpeed": 12.2,
+        "maxTurnSpeed": 2.261947,
+        "acceleration": 11.69,
+        "reverseAcceleration": 15.64,
+        "sideAcceleration": 21.55,
+        "turnAcceleration": 3.3005922,
+        "reverseTurnAcceleration": 5.935167,
+        "mass": 1901,
+        "power": 11.69,
+        "dampingCoeff": 900
+      },
+      "3": {
+        "maxSpeed": 13,
+        "maxTurnSpeed": 2.6179938,
+        "acceleration": 13,
+        "reverseAcceleration": 17,
+        "sideAcceleration": 24,
+        "turnAcceleration": 3.4906585,
+        "reverseTurnAcceleration": 6.4577184,
+        "mass": 2200,
+        "power": 13,
+        "dampingCoeff": 900
+      }
+    }
+  },
+  "guns": {
+    "flamethrower": {
+      "0": {
+        "turret_turn_speed": 1.6634733100757955,
+        "turretTurnAcceleration": 2.9583330821303884,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 23.74,
+        "min_damage_percent": 30
+      },
+      "1": {
+        "turret_turn_speed": 2.039766296805773,
+        "turretTurnAcceleration": 3.3178709080412205,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 25.65,
+        "min_damage_percent": 30
+      },
+      "2": {
+        "turret_turn_speed": 2.4162338164609496,
+        "turretTurnAcceleration": 3.677583266877252,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 27.55,
+        "min_damage_percent": 30
+      },
+      "3": {
+        "turret_turn_speed": 2.900039085113778,
+        "turretTurnAcceleration": 4.13992098573055,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 30,
+        "min_damage_percent": 30
+      }
+    },
+    "freeze": {
+      "0": {
+        "turret_turn_speed": 2.184105025945704,
+        "turretTurnAcceleration": 3.4538320567715783,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 24.75,
+        "min_damage_percent": 30
+      },
+      "1": {
+        "turret_turn_speed": 2.639461427791024,
+        "turretTurnAcceleration": 3.8172096070367982,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 26.68,
+        "min_damage_percent": 30
+      },
+      "2": {
+        "turret_turn_speed": 3.094817829636345,
+        "turretTurnAcceleration": 4.180412624376818,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 28.62,
+        "min_damage_percent": 30
+      },
+      "3": {
+        "turret_turn_speed": 3.420147202208088,
+        "turretTurnAcceleration": 4.439943084148375,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500,
+        "max_damage_radius": 5,
+        "min_damage_radius": 30,
+        "min_damage_percent": 30
+      }
+    },
+    "isida": {
+      "0": {
+        "turret_turn_speed": 1.5995942594528032,
+        "turretTurnAcceleration": 2.8822367267434355,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500
+      },
+      "1": {
+        "turret_turn_speed": 1.8622663118779497,
+        "turretTurnAcceleration": 3.2210051345555355,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500
+      },
+      "2": {
+        "turret_turn_speed": 2.1249383643030963,
+        "turretTurnAcceleration": 3.5533158241352556,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500
+      },
+      "3": {
+        "turret_turn_speed": 2.3500858378103646,
+        "turretTurnAcceleration": 3.850021796974292,
+        "kickback": 0,
+        "impact_force": 0,
+        "reload": 500
+      }
+    },
+    "railgun": {
+      "0": {
+        "turret_turn_speed": 0.9815731713216109,
+        "turretTurnAcceleration": 1.214225560612455,
+        "kickback": 2.138,
+        "impact_force": 3.6958,
+        "reload": 5846,
+        "chargingTimeMsec": 1160
+      },
+      "1": {
+        "turret_turn_speed": 1.2217304763960306,
+        "turretTurnAcceleration": 1.3962634015954636,
+        "kickback": 2.4253,
+        "impact_force": 4.7972,
+        "reload": 5377,
+        "chargingTimeMsec": 1127
+      },
+      "2": {
+        "turret_turn_speed": 1.3692107981895516,
+        "turretTurnAcceleration": 1.5781267096532727,
+        "kickback": 2.7127,
+        "impact_force": 5.8986,
+        "reload": 4909,
+        "chargingTimeMsec": 1093
+      },
+      "3": {
+        "turret_turn_speed": 1.6999506914424771,
+        "turretTurnAcceleration": 1.7599900177110819,
+        "kickback": 3,
+        "impact_force": 7,
+        "reload": 4440,
+        "chargingTimeMsec": 1060
+      }
+    },
+    "railgun_xt": {
+      "0": {
+        "turret_turn_speed": 0.9815731713216109,
+        "turretTurnAcceleration": 1.214225560612455,
+        "kickback": 2.138,
+        "impact_force": 3.6958,
+        "reload": 5846,
+        "chargingTimeMsec": 1160
+      },
+      "1": {
+        "turret_turn_speed": 1.2217304763960306,
+        "turretTurnAcceleration": 1.3962634015954636,
+        "kickback": 2.4253,
+        "impact_force": 4.7972,
+        "reload": 5377,
+        "chargingTimeMsec": 1127
+      },
+      "2": {
+        "turret_turn_speed": 1.3692107981895516,
+        "turretTurnAcceleration": 1.5781267096532727,
+        "kickback": 2.7127,
+        "impact_force": 5.8986,
+        "reload": 4909,
+        "chargingTimeMsec": 1093
+      },
+      "3": {
+        "turret_turn_speed": 1.6999506914424771,
+        "turretTurnAcceleration": 1.7599900177110819,
+        "kickback": 3,
+        "impact_force": 7,
+        "reload": 4440,
+        "chargingTimeMsec": 1060
+      }
+    },
+    "ricochet": {
+      "0": {
+        "turret_turn_speed": 1.5940092058464213,
+        "turretTurnAcceleration": 1.3535028349216025,
+        "kickback": 1.5581,
+        "impact_force": 1.6425,
+        "reload": 565,
+        "max_damage_radius": 67.38,
+        "min_damage_radius": 81.06,
+        "min_damage_percent": 0,
+        "energyRechargeSpeed": 10000,
+        "energyCapacity": 100000,
+        "energyPerShot": 13371,
+        "shotDistance": 81.06
+      },
+      "1": {
+        "turret_turn_speed": 1.9230037698473523,
+        "turretTurnAcceleration": 1.7488199104983182,
+        "kickback": 1.7299,
+        "impact_force": 1.9371,
+        "reload": 528,
+        "max_damage_radius": 72.29,
+        "min_damage_radius": 88.43,
+        "min_damage_percent": 0,
+        "energyRechargeSpeed": 10000,
+        "energyCapacity": 100000,
+        "energyPerShot": 12799,
+        "shotDistance": 88.43
+      },
+      "2": {
+        "turret_turn_speed": 2.2519983338482836,
+        "turretTurnAcceleration": 2.144311519000233,
+        "kickback": 1.918,
+        "impact_force": 2.2317,
+        "reload": 491,
+        "max_damage_radius": 77.19,
+        "min_damage_radius": 95.79,
+        "min_damage_percent": 0,
+        "energyRechargeSpeed": 10000,
+        "energyCapacity": 100000,
+        "energyPerShot": 12227,
+        "shotDistance": 95.79
+      },
+      "3": {
+        "turret_turn_speed": 2.4399702942880728,
+        "turretTurnAcceleration": 2.3701571242083,
+        "kickback": 2,
+        "impact_force": 2.4,
+        "reload": 470,
+        "max_damage_radius": 80,
+        "min_damage_radius": 100,
+        "min_damage_percent": 0,
+        "energyRechargeSpeed": 100,
+        "energyCapacity": 1000,
+        "energyPerShot": 119,
+        "shotDistance": 100
+      }
+    },
+    "shaft": {
+      "0": {
+        "turret_turn_speed": 1.3098696036217443,
+        "turretTurnAcceleration": 1.5915657448936291,
+        "kickback": 2.2895,
+        "impact_force": 1.9974,
+        "reload": 3590,
+        "aiming_impact": 5.0396
+      },
+      "1": {
+        "turret_turn_speed": 1.5905185473424324,
+        "turretTurnAcceleration": 1.8256143975860686,
+        "kickback": 2.5821,
+        "impact_force": 2.5338,
+        "reload": 3350,
+        "aiming_impact": 6.2586
+      },
+      "2": {
+        "turret_turn_speed": 1.8711674910631206,
+        "turretTurnAcceleration": 2.0596630502785085,
+        "kickback": 2.8746,
+        "impact_force": 3.0701,
+        "reload": 3100,
+        "aiming_impact": 7.4776
+      },
+      "3": {
+        "turret_turn_speed": 1.99142067652553,
+        "turretTurnAcceleration": 2.1600194822681824,
+        "kickback": 3,
+        "impact_force": 3.3,
+        "reload": 3000,
+        "aiming_impact": 8
+      }
+    },
+    "shotgun": {
+      "0": {
+        "turret_turn_speed": 1.5224507065146538,
+        "turretTurnAcceleration": 2.3223351027036547,
+        "kickback": 2.0224,
+        "impact_force": 0.2298,
+        "reload": 2164,
+        "max_damage_radius": 50.37,
+        "min_damage_radius": 55.37,
+        "min_damage_percent": 0,
+        "pellets": 21
+      },
+      "1": {
+        "turret_turn_speed": 1.8149678891489032,
+        "turretTurnAcceleration": 2.6148522853379044,
+        "kickback": 2.3149,
+        "impact_force": 0.2932,
+        "reload": 2043,
+        "max_damage_radius": 55.25,
+        "min_damage_radius": 60.25,
+        "min_damage_percent": 0,
+        "pellets": 21
+      },
+      "2": {
+        "turret_turn_speed": 2.107485071783153,
+        "turretTurnAcceleration": 2.9075440008973534,
+        "kickback": 2.6075,
+        "impact_force": 0.3566,
+        "reload": 1921,
+        "max_damage_radius": 60.12,
+        "min_damage_radius": 65.12,
+        "min_damage_percent": 0,
+        "pellets": 21
+      },
+      "3": {
+        "turret_turn_speed": 2.4000022544174024,
+        "turretTurnAcceleration": 3.200061183531603,
+        "kickback": 2.9,
+        "impact_force": 0.42,
+        "reload": 1800,
+        "max_damage_radius": 65,
+        "min_damage_radius": 70,
+        "min_damage_percent": 0,
+        "pellets": 21
+      }
+    },
+    "smoky": {
+      "0": {
+        "turret_turn_speed": 1.2479104151759457,
+        "turretTurnAcceleration": 2.3216369710028575,
+        "kickback": 1.4043,
+        "impact_force": 1.75,
+        "reload": 1848,
+        "max_damage_radius": 44.35,
+        "min_damage_radius": 133.04,
+        "min_damage_percent": 10
+      },
+      "1": {
+        "turret_turn_speed": 1.5194836467862634,
+        "turretTurnAcceleration": 2.674193479905712,
+        "kickback": 1.7378,
+        "impact_force": 2.2217,
+        "reload": 1681,
+        "max_damage_radius": 49.11,
+        "min_damage_radius": 147.33,
+        "min_damage_percent": 10
+      },
+      "2": {
+        "turret_turn_speed": 1.7908823454713816,
+        "turretTurnAcceleration": 3.0267499888085663,
+        "kickback": 2.0712,
+        "impact_force": 2.6935,
+        "reload": 1514,
+        "max_damage_radius": 53.88,
+        "min_damage_radius": 161.62,
+        "min_damage_percent": 10
+      },
+      "3": {
+        "turret_turn_speed": 2.1399481958702475,
+        "turretTurnAcceleration": 3.4800119955514934,
+        "kickback": 2.5,
+        "impact_force": 3.3,
+        "reload": 1300,
+        "max_damage_radius": 60,
+        "min_damage_radius": 180,
+        "min_damage_percent": 10
+      }
+    },
+    "thunder": {
+      "0": {
+        "turret_turn_speed": 1.343554458185235,
+        "turretTurnAcceleration": 1.9505799720288628,
+        "kickback": 1.8197,
+        "impact_force": 1.6929,
+        "reload": 3153,
+        "max_damage_radius": 56.93,
+        "min_damage_radius": 113.85,
+        "min_damage_percent": 50
+      },
+      "1": {
+        "turret_turn_speed": 1.6516050711622339,
+        "turretTurnAcceleration": 2.263517506911446,
+        "kickback": 2.1809,
+        "impact_force": 2.1745,
+        "reload": 2912,
+        "max_damage_radius": 61.75,
+        "min_damage_radius": 123.49,
+        "min_damage_percent": 50
+      },
+      "2": {
+        "turret_turn_speed": 1.9598302170644328,
+        "turretTurnAcceleration": 2.5764550417940293,
+        "kickback": 2.542,
+        "impact_force": 2.656,
+        "reload": 2672,
+        "max_damage_radius": 66.56,
+        "min_damage_radius": 133.12,
+        "min_damage_percent": 50
+      },
+      "3": {
+        "turret_turn_speed": 2.179916235740918,
+        "turretTurnAcceleration": 2.800031718974503,
+        "kickback": 2.8,
+        "impact_force": 3,
+        "reload": 2500,
+        "max_damage_radius": 70,
+        "min_damage_radius": 140,
+        "min_damage_percent": 50
+      }
+    },
+    "twins": {
+      "0": {
+        "turret_turn_speed": 1.5639895427121187,
+        "turretTurnAcceleration": 2.839476160069575,
+        "kickback": 0.3503,
+        "impact_force": 0.9783,
+        "reload": 250,
+        "max_damage_radius": 15,
+        "min_damage_radius": 60.65,
+        "min_damage_percent": 5.78
+      },
+      "1": {
+        "turret_turn_speed": 1.814095224522906,
+        "turretTurnAcceleration": 3.1609658082869303,
+        "kickback": 0.3979,
+        "impact_force": 1.1761,
+        "reload": 250,
+        "max_damage_radius": 15,
+        "min_damage_radius": 65.22,
+        "min_damage_percent": 10.3
+      },
+      "2": {
+        "turret_turn_speed": 2.0642009063336935,
+        "turretTurnAcceleration": 3.482629989429485,
+        "kickback": 0.4456,
+        "impact_force": 1.3739,
+        "reload": 250,
+        "max_damage_radius": 15,
+        "min_damage_radius": 69.78,
+        "min_damage_percent": 14.83
+      },
+      "3": {
+        "turret_turn_speed": 2.3500858378103646,
+        "turretTurnAcceleration": 3.850021796974292,
+        "kickback": 0.5,
+        "impact_force": 1.6,
+        "reload": 250,
+        "max_damage_radius": 15,
+        "min_damage_radius": 75,
+        "min_damage_percent": 20
+      }
+    },
+    "vulcan": {
+      "0": {
+        "turret_turn_speed": 1.3299408900196792,
+        "turretTurnAcceleration": 1.880941334874289,
+        "impact_force": 0.55,
+        "kickback": 0.4,
+        "spinup": 1.7,
+        "spindown": 1.5,
+        "time_to_overheat": 4.39,
+        "min_damage_radius": 130.4,
+        "max_damage_radius": 32.61,
+        "min_damage_percent": 25,
+        "slowdown": 0.56
+      },
+      "1": {
+        "turret_turn_speed": 1.6301375213627038,
+        "turretTurnAcceleration": 2.061059313680104,
+        "impact_force": 0.85,
+        "kickback": 0.6,
+        "spinup": 1.45,
+        "spindown": 1.5,
+        "time_to_overheat": 5.3,
+        "min_damage_radius": 154.8,
+        "max_damage_radius": 38.7,
+        "min_damage_percent": 25,
+        "slowdown": 0.47
+      },
+      "2": {
+        "turret_turn_speed": 1.9408061282176945,
+        "turretTurnAcceleration": 2.2411772924859186,
+        "impact_force": 1.15,
+        "kickback": 0.8,
+        "spinup": 1.21,
+        "spindown": 1.5,
+        "time_to_overheat": 6.22,
+        "min_damage_radius": 179.1,
+        "max_damage_radius": 44.78,
+        "min_damage_percent": 25,
+        "slowdown": 0.38
+      },
+      "3": {
+        "turret_turn_speed": 2.199114857512855,
+        "turretTurnAcceleration": 2.401049451968599,
+        "impact_force": 1.39,
+        "kickback": 0.96,
+        "spinup": 1.0,
+        "spindown": 1.5,
+        "time_to_overheat": 7.0,
+        "min_damage_radius": 200.0,
+        "max_damage_radius": 50.0,
+        "min_damage_percent": 25,
+        "slowdown": 0.3
+      }
+    }
+  },
+  "shape": {
+    "wasp": [
+      132,
+      148.5,
+      231
+    ],
+    "hornet": [
+      138.6,
+      134.638,
+      256.032
+    ],
+    "mammoth": [
+      184.9,
+      162.867,
+      311.004
+    ],
+    "hunter": [
+      165,
+      148.5,
+      261.985
+    ],
+    "titan": [
+      165,
+      165.0,
+      305.25
+    ],
+    "viking": [
+      171.385,
+      124.968,
+      270.308
+    ],
+    "dictator": [
+      181.5,
+      198.0,
+      328.922
+    ]
+  },
+  "visuals": {
+    "shaft": "railgun",
+    "railgun_xt": "railgun",
+    "shotgun": "hammer",
+    "flamethrower": "firebird",
+    "vulcan": "vulcan_b"
+  },
+  "muzzles": {
+    "smoky": [
+      40,
+      -282
+    ],
+    "railgun": [
+      45,
+      -411
+    ],
+    "thunder": [
+      40,
+      -327
+    ],
+    "vulcan_b": [
+      73,
+      -205
+    ],
+    "isida": [
+      26,
+      -208
+    ],
+    "freeze": [
+      40,
+      -328
+    ],
+    "hammer": [
+      49,
+      -253
+    ]
+  }
+}

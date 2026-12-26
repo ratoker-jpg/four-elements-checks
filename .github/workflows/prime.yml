@@ -1,0 +1,28 @@
+# A branch of GitHub reads only its own caches and those of the default branch: the engine, the imported files and the baked
+# maps are put there for everybody. Once a day (a full import, the honest one of the day) and when the default branch changes.
+name: prime
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '10 0 * * *'
+  workflow_dispatch:
+concurrency:
+  group: prime
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    uses: ./.github/workflows/part.yml
+    with:
+      os: ubuntu-latest
+      prime: true
+      matrix: '{"include":[{}]}'
+  windows:
+    uses: ./.github/workflows/part.yml
+    with:
+      os: windows-latest
+      prime: true
+      matrix: '{"include":[{}]}'
