@@ -1,0 +1,26 @@
+{
+ "about": "Light of the hours. at: [phase, share of it]. sun/air: colour; power/fill: strength over that of the country; own: how much of the country's own colour stays; sky: tint of the far country. Between two keys everything glides.",
+ "keys": [
+  {"at": ["dawn", 0.0],  "sun": [0.62, 0.74, 1.0],  "power": 0.46, "air": [0.43, 0.54, 0.82], "fill": 0.66, "own": 0.0, "sky": [0.13, 0.18, 0.32]},
+  {"at": ["dawn", 0.2],  "sun": [0.95, 0.80, 0.78], "power": 0.0,  "air": [0.48, 0.59, 0.90], "fill": 1.16, "own": 0.1, "sky": [0.36, 0.44, 0.60]},
+  {"at": ["dawn", 0.55], "sun": [1.0, 0.93, 0.84],  "power": 0.78, "air": [0.54, 0.68, 0.94], "fill": 1.0, "own": 0.25, "sky": [0.74, 0.84, 0.98]},
+  {"at": ["dawn", 1.0],  "sun": [0.97, 0.98, 1.0],  "power": 0.94, "air": [0.56, 0.69, 0.92], "fill": 0.98, "own": 0.4, "sky": [0.92, 0.97, 1.04]},
+  {"at": ["day", 0.25],  "sun": [1.0, 1.0, 1.0],    "power": 1.0,  "air": [1.0, 1.0, 1.0],    "fill": 1.0,  "own": 1.0, "sky": [1.0, 1.0, 1.0]},
+  {"at": ["day", 0.75],  "sun": [1.0, 1.0, 1.0],    "power": 1.0,  "air": [1.0, 1.0, 1.0],    "fill": 1.0,  "own": 1.0, "sky": [1.0, 1.0, 1.0]},
+  {"at": ["dusk", 0.0],  "sun": [1.0, 0.90, 0.72],  "power": 1.06, "air": [0.60, 0.69, 0.88], "fill": 0.98, "own": 0.3, "sky": [1.0, 0.96, 0.92]},
+  {"at": ["dusk", 0.42], "sun": [1.0, 0.79, 0.55],  "power": 1.12, "air": [0.54, 0.66, 0.93], "fill": 1.02, "own": 0.1, "sky": [0.88, 0.80, 0.80]},
+  {"at": ["dusk", 0.78], "sun": [1.0, 0.80, 0.72],  "power": 0.0,  "air": [0.50, 0.60, 0.87], "fill": 1.10, "own": 0.05, "sky": [0.40, 0.40, 0.56]},
+  {"at": ["night", 0.06],"sun": [0.62, 0.74, 1.0],  "power": 0.46, "air": [0.43, 0.54, 0.82], "fill": 0.66, "own": 0.0, "sky": [0.13, 0.18, 0.32]},
+  {"at": ["night", 1.0], "sun": [0.62, 0.74, 1.0],  "power": 0.46, "air": [0.43, 0.54, 0.82], "fill": 0.66, "own": 0.0, "sky": [0.13, 0.18, 0.32]}
+ ],
+ "clouds": {"about": "Shadows of clouds. power: how much of the light a cloud takes, 0 switches them off; tone: the light of the sky left in the shadow; size: metres of the picture, the shadow itself is about two thirds of it; gaps: share of empty places.", "maps": ["duel"], "power": 0.36, "tone": [0.10, 0.16, 0.25], "size": [64, 112], "gaps": 0.14, "seed": 7},
+ "sun": {"from": ["dawn", 0.2], "to": ["dusk", 0.78], "low": 16, "high": 50, "yaw": [20, -24, -78]},
+ "moon": {"from": ["dusk", 0.78], "to": ["dawn", 0.2], "low": 40, "high": 52, "yaw": [62, 76, 90]},
+ "country": {"sand": {"power": 1.0, "fill": 1.0, "night": [0.84, 0.97, 1.16]}, "snow": {"power": 0.85, "fill": 0.82, "night": [1.14, 1.03, 0.88]}, "ash": {"power": 1.1, "fill": 1.08, "night": [1.0, 1.0, 0.94]}, "green": {"power": 1.0, "fill": 1.0}},
+ "lamps": {
+  "head": {"colour": [1.0, 0.86, 0.62], "power": 0.80, "long": 13.0, "wide": 5.2, "side": 0.22},
+  "round": {"power": 0.16, "radius": 3.4},
+  "ore": {"colour": [0.10, 0.42, 1.0], "power": 0.22},
+  "house": {"power": 0.34, "radius": 1.55}
+ }
+}
