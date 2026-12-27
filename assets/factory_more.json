@@ -1,0 +1,45 @@
+{
+ "groups": {
+  "factory_m1": 1,
+  "factory_m2": 2,
+  "factory_belt": 3,
+  "chevrons": 4,
+  "factory_temper": 5
+ },
+ "tall": 7.8,
+ "cells": [
+  0,
+  0
+ ],
+ "cell": 4.0,
+ "triangles": 3312,
+ "stages": [
+  "more",
+  "more",
+  "more",
+  "more",
+  "more"
+ ],
+ "floor": false,
+ "parts": [
+  {
+   "name": "More",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 3312,
+   "dynamic": true
+  }
+ ]
+}
