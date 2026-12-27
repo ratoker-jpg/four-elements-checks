@@ -1,0 +1,1 @@
+check_hardbot,checkseries_hard
