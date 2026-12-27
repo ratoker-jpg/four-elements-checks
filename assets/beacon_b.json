@@ -1,0 +1,628 @@
+{
+ "sign": 11.0,
+ "slide": 4.55,
+ "cells": [
+  1,
+  1
+ ],
+ "cell": 4.0,
+ "triangles": 2054,
+ "stages": [
+  "foundation",
+  "legs",
+  "middle",
+  "glass",
+  "trim"
+ ],
+ "floor": true,
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 8,
+   "dynamic": false
+  },
+  {
+   "name": "Foot",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.17,
+    1.68
+   ],
+   "turn": 0.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    1.68,
+    0.17,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_4",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.17,
+    -1.68
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp_6",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -1.68,
+    0.17,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Seat",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0.62,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 48,
+   "dynamic": false
+  },
+  {
+   "name": "Toe1",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.962,
+    0.5,
+    0.962
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Toe3",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.962,
+    0.5,
+    -0.962
+   ],
+   "turn": 135.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Toe5",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -0.962,
+    0.5,
+    -0.962
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Toe7",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -0.962,
+    0.5,
+    0.962
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Badge0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.68,
+    1.42
+   ],
+   "turn": 0.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Badge2",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.42,
+    0.68,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Badge4",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.68,
+    -1.42
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Badge6",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.42,
+    0.68,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 144,
+   "dynamic": true
+  },
+  {
+   "name": "Cage",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 48,
+   "dynamic": false
+  },
+  {
+   "name": "Hoop0",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    2.95,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 72,
+   "dynamic": false
+  },
+  {
+   "name": "Hoop1",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    4.75,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 72,
+   "dynamic": false
+  },
+  {
+   "name": "Crown",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    6.35,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 136,
+   "dynamic": false
+  },
+  {
+   "name": "Win0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    6.62,
+    1.42
+   ],
+   "turn": 0.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Win2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    1.42,
+    6.62,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Win4",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    6.62,
+    -1.42
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Win6",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -1.42,
+    6.62,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Tab1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.004,
+    6.53,
+    1.004
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Tab3",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.004,
+    6.53,
+    -1.004
+   ],
+   "turn": 135.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Tab5",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.004,
+    6.53,
+    -1.004
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Tab7",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.004,
+    6.53,
+    1.004
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Pipe",
+   "kind": "pipe",
+   "stage": 5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 304,
+   "dynamic": false
+  },
+  {
+   "name": "Wheel",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.72,
+    3.3,
+    -0.36
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 144,
+   "dynamic": false
+  },
+  {
+   "name": "Mast",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    7.65,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Slide",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.45,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 72,
+   "dynamic": true
+  }
+ ]
+}
