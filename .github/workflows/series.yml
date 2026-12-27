@@ -1,0 +1,147 @@
+name: series
+on:
+  push:
+    branches: ['run/**']
+  workflow_dispatch:
+    inputs:
+      set:
+        description: 'series[:seeds][@map] (9 games a seed), series59 (48 games) or game:<seed>[@map][:cyan-green]; on Windows as the PC plays, linux- in front for Linux'
+        default: 'series:2'
+concurrency:
+  group: series-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  ENGINE_VERSION: 4.8-stable
+  PYTHONIOENCODING: utf-8
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      os: ${{ steps.plan.outputs.os }}
+      parallel: ${{ steps.plan.outputs.parallel }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          WANT: ${{ inputs.set }}
+        run: python3 ci/run_checks.py plan "$WANT" series >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ${{ needs.plan.outputs.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - id: engine
+        uses: actions/cache@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: sh ci/engine.sh "$ENGINE_VERSION"
+      # What the engine imports, by the content of the sources: the exact key or a full import, and a full one once a day (UTC).
+      # Only .godot/imported: with the editor's memory of file times next to it the engine imports everything again.
+      - id: assets
+        run: |
+          echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "key=$(python ci/run_checks.py importkey)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: imported-${{ runner.os }}-${{ env.ENGINE_VERSION }}-${{ steps.assets.outputs.day }}-${{ steps.assets.outputs.key }}
+      - run: GODOT="$HOME/engine/godot" python ci/run_checks.py import
+      # the baked maps check their own keys against the code (bake redoes what does not fit); never older than the day
+      - uses: actions/cache@v4
+        with:
+          path: cache
+          key: maps-${{ runner.os }}-${{ env.ENGINE_VERSION }}-${{ steps.assets.outputs.day }}-${{ hashFiles('**/*.gd', 'maps/**', 'rts/**/*.json', 'ore_classes.json') }}
+          restore-keys: maps-${{ runner.os }}-${{ env.ENGINE_VERSION }}-${{ steps.assets.outputs.day }}-
+      - run: GODOT="$HOME/engine/godot" python ci/run_checks.py bake
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            .godot
+            cache
+          key: work-series-${{ runner.os }}-${{ github.run_id }}
+
+  game:
+    needs: [plan, prepare]
+    runs-on: ${{ needs.plan.outputs.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      # 20 jobs run at once for the whole repository: games leave most of them to the checks
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.left }} - ${{ matrix.right }} ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .godot
+            cache
+          key: work-series-${{ runner.os }}-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - env:
+          LEFT: ${{ matrix.left }}
+          RIGHT: ${{ matrix.right }}
+          SEED: ${{ matrix.seed }}
+          LAND: ${{ matrix.map }}
+          FACTIONS: ${{ matrix.factions }}
+          PROBE: ${{ matrix.probe }}
+          FIGHT: ${{ matrix.fight }}
+          LEVEL: ${{ matrix.level }}
+          GIVES: ${{ matrix.gives }}
+        run: GODOT="$HOME/engine/godot" python ci/run_checks.py game "$LEFT" "$RIGHT" "$SEED" "$LAND" "$FACTIONS" "$PROBE"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ strategy.job-index }}
+          path: results/
+          retention-days: 3
+          overwrite: true
+
+  summary:
+    needs: [plan, prepare, game]
+    if: always() && needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: results
+          merge-multiple: true
+      - env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: python3 ci/run_checks.py summary
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: summary.txt
+          retention-days: 14
+          overwrite: true
