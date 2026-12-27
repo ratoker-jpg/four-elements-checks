@@ -1,0 +1,76 @@
+name: checks
+on:
+  push:
+    branches: ['run/**']
+  workflow_dispatch:
+    inputs:
+      set:
+        description: 'all, or check names with commas (bot,ui,economy:books): matches that are played to the end run on Windows, the rest on Linux; win- or linux- puts all of them on one'
+        default: all
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  PYTHONIOENCODING: utf-8
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      linux: ${{ steps.plan.outputs.linux }}
+      windows: ${{ steps.plan.outputs.windows }}
+      run_linux: ${{ steps.plan.outputs.run_linux }}
+      run_windows: ${{ steps.plan.outputs.run_windows }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          WANT: ${{ inputs.set }}
+        run: python3 ci/run_checks.py plan "$WANT" checks >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: plan
+    if: needs.plan.outputs.run_linux == 'true'
+    uses: ./.github/workflows/part.yml
+    with:
+      os: ubuntu-latest
+      matrix: ${{ needs.plan.outputs.linux }}
+
+  windows:
+    needs: plan
+    if: needs.plan.outputs.run_windows == 'true'
+    uses: ./.github/workflows/part.yml
+    with:
+      os: windows-latest
+      matrix: ${{ needs.plan.outputs.windows }}
+
+  summary:
+    needs: [plan, linux, windows]
+    if: always() && needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: results
+          merge-multiple: true
+      - env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: python3 ci/run_checks.py summary
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: summary.txt
+          retention-days: 14
+          overwrite: true
