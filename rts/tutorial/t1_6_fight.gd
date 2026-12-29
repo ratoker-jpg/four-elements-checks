@@ -1,0 +1,30 @@
+extends RefCounted
+# Lesson 6: fog, height, the first fight, saving the wounded. No word of a weak stern or of drones mending tanks:
+# the rules of the game know neither (rts/drones.gd mends houses only).
+static func lesson()->Dictionary: return {"id":"fight","title":"Бой","about":"Туман, высота, первый враг","needs":["builder","harvester","powerplant","separator","factory"],
+	"tanks":[["wasp","smoky"],["wasp","smoky"],["wasp","smoky"],["hornet","railgun"]],
+	"begin":func(t): t.memory.hill=t.ahead(62.,-3.),"steps":[
+	{"id":"fight.hill","face":"point","keys":["army"],"say":"Где темно, там туман: врага не увидишь. И что на холме, снизу тоже не видно. Загони туда всю армию.",
+		"again":"{army}, потом правой по кольцу. Заезд с дальней стороны, дорогу найдут сами.",
+		"more":"Нажми {army} и двигай камеру туда, куда показывает стрелка. Там щёлкни правой по кольцу.",
+		"good":"Сверху и бьёшь больнее. А ночью все видят хуже, учти.",
+		"done":func(t): return t.army().any(func(u): return u.pos().distance_to(t.memory.hill)<9.),
+		"show":func(t): return t.ground(t.memory.hill,6.) if t.picked("tank") else t.also(t.at_army(),t.memory.hill)},
+	{"id":"fight.first","face":"alarm","keys":["army","attack_move"],"say":"Гости! Двое, под холмом. Бери всех, жми {attack_move} и щёлкни по ним. Кучей, не по одному!",
+		"again":"{army}, {attack_move}, щелчок по врагу. Дальше стреляют сами.",
+		"more":"Нажми {army}, потом {attack_move} и левой по врагу. Или просто правой по нему.",
+		"good":"Чисто! Ударят в другом месте, жми {alert}: покажу где.",
+		"start":func(t): t.guests(2),
+		"done":func(t): return t.guests_left().is_empty(),
+		"show":func(t): return t.also(t.at_army(),t.guests_left()[0].pos()) if not t.picked("tank") else t.also(t.zone("cmd:attack_move"),t.guests_left()[0].pos()) if t.ctl.mode=="" and not t.fighting() else t.on(t.first(t.guests_left()))},
+	{"id":"fight.back","face":"point","say":"Побитый стреляет не хуже целого, так что не теряй его. Отведи самого помятого к штабу.",
+		"again":"Щёлкни по танку в кольце, потом правой по земле у штаба.",
+		"more":"Выбери его левой, нажми {base} и щёлкни правой возле штаба.",
+		"good":"Дроны чинят только дома. Танк пусть стреляет издалека.",
+		"start":func(t): t.memory.hurt=t.dented(),
+		"done":func(t): return t.memory.hurt==null or not t.memory.hurt.alive or t.memory.hurt.pos().distance_to(t.home())<34.,
+		"show":func(t): return t.ground(t.ahead(18.),5.) if t.sel.picked==[t.memory.hurt] else t.on(t.memory.hurt)},
+	{"id":"fight.gifts","wait":true,"face":"calm","least":9.,"say":"Значки вверху это точки с подарками: деньги, опыт, а то и починка всей армии. Подержи там танк 12 секунд, и твоё.",
+		"done":func(t): return true,
+		"show":func(t): return t.pane(t.hud.places,"places")},
+]}
