@@ -1,0 +1,11 @@
+{
+  "economy": {
+    "r2": {"on": true},
+    "k4": {"parts_cost": {"on": true}},
+    "price": {"separator": 70},
+    "home_stock": 1920,
+    "tier": {"gun": {"isida": 1}}
+  },
+  "control": {"minerals": 200},
+  "tech": {"open": {"start": ["wasp", "hornet", "smoky", "railgun", "isida"]}}
+}
