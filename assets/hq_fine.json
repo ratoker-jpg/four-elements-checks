@@ -1,0 +1,398 @@
+{
+ "fine": true,
+ "new": true,
+ "cells": [
+  3,
+  3
+ ],
+ "cell": 4.0,
+ "stages": [
+  "walls",
+  "bastions",
+  "entry and wings",
+  "command deck",
+  "communications"
+ ],
+ "floor": true,
+ "triangles": 13165,
+ "pools": [
+  [
+   0.0,
+   0.03,
+   6.67,
+   2.9
+  ],
+  [
+   -6.21,
+   0.03,
+   -1.13,
+   2.7
+  ]
+ ],
+ "fires": [
+  [
+   1.36,
+   3.84,
+   3.84
+  ],
+  [
+   -3.28,
+   4.07,
+   -1.13
+  ],
+  [
+   0.56,
+   5.88,
+   -2.15
+  ],
+  [
+   3.62,
+   4.75,
+   1.69
+  ]
+ ],
+ "parts": [
+  {
+   "name": "Plinth",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 256,
+   "dynamic": false
+  },
+  {
+   "name": "Core",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 900,
+   "dynamic": false
+  },
+  {
+   "name": "WallFront",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 368,
+   "dynamic": false
+  },
+  {
+   "name": "WallSide",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 264,
+   "dynamic": false
+  },
+  {
+   "name": "WallDoor",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 720,
+   "dynamic": false
+  },
+  {
+   "name": "WallVent",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 340,
+   "dynamic": false
+  },
+  {
+   "name": "WallFeed",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1456,
+   "dynamic": false
+  },
+  {
+   "name": "Gate",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 440,
+   "dynamic": false
+  },
+  {
+   "name": "Ramp",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 58,
+   "dynamic": false
+  },
+  {
+   "name": "Engine",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 3358,
+   "dynamic": false
+  },
+  {
+   "name": "Cell",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1992,
+   "dynamic": false
+  },
+  {
+   "name": "Tank",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1784,
+   "dynamic": false
+  },
+  {
+   "name": "Deck",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 520,
+   "dynamic": false
+  },
+  {
+   "name": "Dome",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 3136,
+   "dynamic": false
+  },
+  {
+   "name": "Eye",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1308,
+   "dynamic": false
+  },
+  {
+   "name": "Mast",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.0,
+    -0.0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1952,
+   "dynamic": false
+  },
+  {
+   "name": "Door",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    4.4,
+    0.67,
+    -0.453
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 284,
+   "dynamic": true
+  },
+  {
+   "name": "Radar",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.661,
+    7.91,
+    1.718
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 352,
+   "dynamic": true
+  }
+ ]
+}
