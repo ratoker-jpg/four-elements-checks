@@ -1,0 +1,133 @@
+# Matches of bot files on the arena (ci/arena.py), on Windows as the PC plays. Runs only when ci/arena.json lies in the branch.
+name: arena
+on:
+  push:
+    branches: ['run/**']
+concurrency:
+  group: arena-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  ENGINE_VERSION: 4.8-stable
+  PYTHONIOENCODING: utf-8
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      parallel: ${{ steps.plan.outputs.parallel }}
+      journals: ${{ steps.plan.outputs.journals }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: python3 ci/arena.py plan >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - id: engine
+        uses: actions/cache@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: sh ci/engine.sh "$ENGINE_VERSION"
+      - id: assets
+        run: |
+          echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          echo "key=$(python ci/run_checks.py importkey)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: imported-${{ runner.os }}-${{ env.ENGINE_VERSION }}-${{ steps.assets.outputs.day }}-${{ steps.assets.outputs.key }}
+          # a match has no picture: an older import will do, the engine redoes only the files that changed (a full one is half an hour)
+          restore-keys: imported-${{ runner.os }}-${{ env.ENGINE_VERSION }}-
+      - run: GODOT="$HOME/engine/godot" python ci/run_checks.py import
+      - run: GODOT="$HOME/engine/godot" python ci/arena.py bake
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            .godot
+            cache
+          key: work-arena-${{ github.run_id }}
+
+  game:
+    needs: [plan, prepare]
+    runs-on: windows-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: matches ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            .godot
+            cache
+          key: work-arena-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - env:
+          JOB: ${{ matrix.job }}
+        run: GODOT="$(cygpath -m "$HOME/engine/godot.exe")" python ci/arena.py play "$JOB"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.job }}
+          path: results/job-*.json
+          retention-days: 3
+          overwrite: true
+      - if: always() && needs.plan.outputs.journals == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: journals-${{ matrix.job }}
+          path: results/matches/
+          retention-days: 3
+          overwrite: true
+
+  summary:
+    needs: [plan, prepare, game]
+    if: always() && needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: result-*
+          path: results
+          merge-multiple: true
+      - run: python3 ci/arena.py summary
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: |
+            summary.txt
+            summary.json
+          retention-days: 14
+          overwrite: true
