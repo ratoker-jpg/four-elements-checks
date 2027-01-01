@@ -1,0 +1,1 @@
+arena:rush+tier2:100:duel
