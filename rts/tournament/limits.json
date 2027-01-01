@@ -1,0 +1,13 @@
+{
+  "profile": "c",
+  "turn_seconds": 1.0,
+  "commands_per_turn": 3,
+  "group": 64,
+  "wall_ms": 10000,
+  "memory_mb": 256,
+  "match_seconds": 5400,
+  "record_every_turns": 10,
+  "steps_per_turn": 600000,
+  "think_turns": 10,
+  "give_terrain": true
+}
