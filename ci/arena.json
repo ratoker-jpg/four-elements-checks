@@ -1,0 +1,1 @@
+{"a": "rush", "b": "tier2", "pairs": 1, "map": "duel", "seed0": 3, "injob": 2, "parallel": 12, "set": {"economy.tier.research.2.time": 300}, "rules": {"economy": {"tier": {"research": {"3": {"minerals": 999}}}}}}
