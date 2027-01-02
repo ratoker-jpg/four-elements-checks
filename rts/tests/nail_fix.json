@@ -1,0 +1,4 @@
+{
+  "traits": { "on": false },
+  "aim": { "only": ["smoky", "railgun", "vulcan", "twins"] }
+}
