@@ -1,0 +1,1 @@
+rules_s,hp_s,s_point,temper430,floors,maps:bases,s_done
