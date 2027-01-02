@@ -1,0 +1,15 @@
+{
+ "economy": {
+  "r2": {
+   "on": true,
+   "fixed_cargo": true
+  },
+  "price": {
+   "separator": 70
+  },
+  "home_stock": 1920
+ },
+ "control": {
+  "minerals": 200
+ }
+}
