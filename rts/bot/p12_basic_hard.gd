@@ -1,0 +1,194 @@
+extends RefCounted
+# Game-only Hard controller. One selected plan, shared response, simple ore count; no private rival state.
+const Expansion=preload("res://rts/bot/p11_expansion.gd")
+const Adaptive=preload("res://rts/bot/p12_adaptive_rush.gd")
+const SCOUT_INTERVAL=60.
+const WEAK=.8
+const STRONG=1.3
+var opening:="bases"
+var plan:="bases"
+var response:="unknown"
+var ore:="rich"
+var initial_rush:=false
+var response_on:=true
+var resources_on:=true
+var observed:Dictionary={}
+var posts:Dictionary={}
+var factories:Dictionary={}
+var enemy_tier:=1
+var new_tier_at:float=-INF
+var sight_at:float=-INF
+var last_scout:float=-INF
+var scout_seen_id:=-1
+var opening_logged:=false
+var scout_requested:=false
+var mine_value:=0.
+var enemy_value:=0.
+var local_ore:=0.
+var next_ore:=0.
+var stock_memory:Dictionary={}
+var adaptive=Adaptive.new()
+var expansion=Expansion.new()
+var greedy_post_id:=-1
+var last_alert:=false
+var saved_builders:=1
+
+static func choose(seed:int,seat:int)->String:
+	# Does not consume native RNG or change OFF behavior. Two residues bases, one rush.
+	return "rush" if posmod(hash([seed,seat,"p12_basic_opening"]),3)==0 else "bases"
+
+func _init(seed:int,seat:int,q:Dictionary):
+	opening=choose(seed,seat) if q.get("opening",true) else "bases"
+	plan=opening;initial_rush=opening=="rush"
+	response_on=q.get("response",true);resources_on=q.get("resources",true)
+
+func note(b,what:String,data:Array=[]): b.tell("p12_basic",[what]+data)
+var spent:=false          # nothing to wait for: no money is coming in, or the army is at its ceiling
+func weak()->bool: return response=="weak" and not spent
+func no_attack()->bool: return not spent and (response=="weak" or response=="equal")
+func early()->bool: return initial_rush and plan=="rush"
+# the ore at the bases held is running out (or gone): a new base comes before any hold or rush
+func short()->bool: return ore!="rich"
+func scout_due(now:float)->bool: return now>=60. and now-last_scout>=SCOUT_INTERVAL
+func light(u)->bool: return u.body.hull_type in ["wasp","hornet"] and u.body.turret_type!="railgun"
+func price(b,u)->float: return b.view.purse.tank_price(u.body.hull_type,u.body.turret_type)
+func value(b,list:Array)->float:
+	var sum:=0.
+	for u in list:sum+=price(b,u)
+	return sum
+func current(b)->Array: return b.view.seen.filter(func(u):return u.alive and b.sim.visible_to(b.team,u))
+
+static func strength(mine:float,seen:float,fresh:bool)->String:
+	# Stale intelligence can never imply a smaller enemy army.
+	var theirs=maxf(seen,mine) if not fresh else seen
+	if mine<WEAK*theirs:return "weak"
+	if fresh and mine>STRONG*theirs and mine>0.:return "strong"
+	return "equal"
+
+func weakest_post(b,list:Array):
+	var target=null;var least=INF
+	for u in current(b):
+		if u.kind!="outpost" or not adaptive.turret_safe(b,u.at):continue
+		var score=value(b,list.filter(func(v):return v.pos().distance_to(u.at)<32.))
+		if score<least or (is_equal_approx(score,least) and target!=null and u.id<target.id):least=score;target=u
+	return target
+
+func observe(b):
+	var v=b.view;var now:float=v.now();var seen=current(b);var tanks=seen.filter(func(u):return u.combat());var tier_before=enemy_tier
+	for u in seen:
+		if u.combat():
+			observed[u.id]={"value":price(b,u),"pos":u.pos(),"time":now};sight_at=now
+			enemy_tier=maxi(enemy_tier,v.purse.tank_tier(u.body.hull_type,u.body.turret_type))
+		elif u.kind=="outpost":posts[u.id]={"pos":u.at,"time":now,"ready":u.progress>=1.}
+		elif u.kind=="factory":factories[u.id]={"pos":u.at,"time":now}
+		elif u.kind=="turret" and u.progress>=1.:enemy_tier=maxi(enemy_tier,2)
+		# A visible HQ alone never refreshes army freshness; no hidden purse or lab queue.
+	for records in [observed,posts,factories]:
+		for id in records.keys():
+			if not seen.any(func(u):return u.id==id) and v.in_sight(records[id].pos):records.erase(id)
+	for id in observed.keys():
+		if now-float(observed[id].time)>SCOUT_INTERVAL:observed.erase(id)
+	mine_value=value(b,v.of("tank"));enemy_value=0.
+	for r in observed.values():enemy_value+=float(r.value)
+	var fresh=now-sight_at<=SCOUT_INTERVAL
+	if not fresh:enemy_value=maxf(enemy_value,mine_value)
+	var next_response=strength(mine_value,enemy_value,fresh) if sight_at>-INF else "unknown"
+	var p=weakest_post(b,tanks);greedy_post_id=-1
+	if p!=null and mine_value>0. and v.of("tank").size()>=3:
+		var guards=value(b,tanks.filter(func(u):return u.pos().distance_to(p.at)<32.))
+		if guards<mine_value*WEAK and value(b,tanks)<mine_value*WEAK and enemy_value<=mine_value/WEAK and (p.progress<1. or guards==0.):greedy_post_id=p.id;next_response="greed"
+	if enemy_tier>tier_before:new_tier_at=now
+	if now-new_tier_at<=SCOUT_INTERVAL and value(b,tanks)<mine_value*WEAK and enemy_value<=mine_value/WEAK and v.of("tank").size()>=3:next_response="greed"
+	if not response_on:next_response="unknown"
+	if next_response!=response:
+		response=next_response;note(b,"response",[response,mine_value,enemy_value,fresh,posts.size(),factories.size(),enemy_tier,greedy_post_id])
+	var alert=factories.size()>=2 and posts.is_empty() and now>=240.
+	if alert!=last_alert:last_alert=alert;note(b,"factory_warning",[alert,factories.size(),posts.size()])
+
+static func ore_phase(local:float,other:float,threshold:float)->String:
+	if local<=.01:return "empty" if other<=.01 else "exhausted" # telemetry only; native handles exhausted/late play
+	return "low" if local<=threshold else "rich"
+
+func count_ore(b):
+	if not resources_on:return
+	var v=b.view;var own=v.done("hq")+v.done("outpost");var others=v.starts()
+	var near_stock:=0.;var distant_stock:=0.
+	for d in b.sim.works.deposits.list:
+		if d.endless:continue # public starting geometry and stock, hidden remaining stock is never read
+		if v.in_sight(d.at):stock_memory[d.at]=float(d.left)
+		var amount:float=stock_memory.get(d.at,float(d.full)) # only public initial stock or previously visible stock
+		if own.any(func(u):return u.at.distance_to(d.at)<45.):near_stock+=amount
+		else:
+			var ours:=INF
+			for u in own:ours=minf(ours,u.at.distance_to(d.at))
+			var theirs:=INF
+			for z in others:theirs=minf(theirs,z.pos.distance_to(d.at))
+			if ours<=theirs+.01:distant_stock+=amount
+	local_ore=near_stock;next_ore=distant_stock
+	var phase=ore_phase(local_ore,next_ore,maxf(320.,160.*v.of("harvester").size()))
+	if phase!=ore:ore=phase;note(b,"resource",[ore,local_ore,next_ore])
+
+func transition(b,to:String,why:String):
+	if to==plan:return
+	var before=plan;plan=to;initial_rush=false;b.p12_rush_active=false
+	note(b,"transition",[before,to,why])
+	b.choose_style("rush" if to=="rush" else "economy")
+
+func refresh(b):
+	if not opening_logged:opening_logged=true;note(b,"opening",[opening])
+	adaptive.observe(b.war)
+	observe(b);count_ore(b)
+	var p=b.view.purse
+	var over:bool=b.war.starved() or (p.supply()>=p.cap() and p.spare()<3)
+	if over!=spent:spent=over;note(b,"nothing_to_wait_for",[spent])
+	if spent:
+		# the ordinary war takes over: the whole army, by the goals of the k4 planner
+		plan="bases";initial_rush=false;b.p12_rush_active=false;b.p12_adaptive=null
+		b.base.expansion=expansion;b.cfg["builders"]=saved_builders
+		return
+	if initial_rush and b.war.waves>0:
+		initial_rush=false;note(b,"opening_release",["first_native_wave",b.war.waves])
+	# A weak/EQUAL response returns the rush to bases; already accepted construction is not cancelled.
+	if response in ["weak","equal"] and not (response=="equal" and initial_rush and sight_at==-INF):transition(b,"bases",response)
+	elif response in ["strong","greed"]:transition(b,"rush",response)
+	if ore=="low" and not weak() and response not in ["strong","greed"]:transition(b,"bases","low_known_ore")
+	b.p12_rush_active=early() and not weak() and not short()
+	b.cfg["builders"]=1 if b.p12_rush_active else saved_builders
+	# Only one expansion decision owner and one army policy; keep cached expansion/scout state for transitions.
+	b.p12_adaptive=adaptive if plan=="rush" else null
+	var expand=short() or (not weak() and (plan=="bases" or not early()))
+	if not expand:expansion.selected_kind="";expansion.destination=null;expansion.booked=0.
+	b.base.expansion=expansion if expand else null
+	if weak() or b.p12_rush_active:
+		if b.tech_progression!=null:b.tech_progression.close();b.tech_progression=null
+	# native tech controller is restored by Bot after this refresh; no artificial tier lock after opening.
+	if b.war.scout>=0 and not b.view.of("tank").any(func(u):return u.id==b.war.scout):
+		note(b,"scout_lost",[b.war.scout]);b.war.scout=-1;scout_seen_id=-1
+
+func scout_sent(b,id:int):
+	last_scout=b.view.now();scout_seen_id=id;scout_requested=false;note(b,"scout_sent",[id,last_scout])
+
+func needs_scout(b)->bool:
+	if b.view.of("tank").any(func(u):return light(u) and not b.war.wave.has(u.id)):scout_requested=false;return false
+	for f in b.view.done("factory"):
+		if f.job.queue.any(func(q):return q.get("hull","") in ["wasp","hornet"] and q.get("gun","")!="railgun"):return false
+	if not scout_requested:scout_requested=true;note(b,"scout_replacement_priority",[])
+	return true
+
+func outer_anchor(w)->Vector2:
+	var h=w.view.home();var rivals=w.rivals()
+	if h==null or rivals.is_empty():return Vector2.INF
+	var enemy:Vector2=rivals[0].pos;var outer=h
+	for p in w.view.done("outpost"):
+		if p.at.distance_to(enemy)<outer.at.distance_to(enemy):outer=p
+	for turn in [0.,.5,-.5,1.,-1.]:
+		var x:Vector2=w.sim.field.settle(outer.at+outer.at.direction_to(enemy).rotated(turn)*25.,3.)
+		if w.sim.field.space(x)>=3. and w.bot.base.spots.clear_of_lanes(x,4.) and not w.bot.base.spots.blocks_dock(x,4.):return x
+	return Vector2.INF
+
+func launch_override(w,list:Array)->int:
+	# -1 baseline, 0 hold, 1 use selected adaptive launch. Greed may override global stale estimate, never local threat.
+	if not response_on:return -1
+	if no_attack():return 0
+	if response=="greed" or response=="strong":return 1
+	return -1
