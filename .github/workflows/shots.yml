@@ -1,0 +1,60 @@
+# Pictures of the screen for a review: the set "shots:<script of rts/tests without .gd>". A virtual screen and a software renderer, no window
+# on the PC. The models and pictures of this copy are placeholders, the plates and the words are the real ones.
+name: shots
+on:
+  push:
+    branches: ['run/**']
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  ENGINE_VERSION: 4.8-stable
+  PYTHONIOENCODING: utf-8
+defaults:
+  run:
+    shell: bash
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      script: ${{ steps.plan.outputs.script }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: echo "script=$(sed -n 's/^shots:\([a-z0-9_]*\)$/\1/p' ci/set.txt)" >> "$GITHUB_OUTPUT"
+  shots:
+    needs: plan
+    if: needs.plan.outputs.script != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: sudo apt-get update -q && sudo apt-get install -q -y --no-install-recommends xvfb libgl1-mesa-dri libgl1 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libxext6 libxrender1
+      - id: engine
+        uses: actions/cache@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: sh ci/engine.sh "$ENGINE_VERSION"
+      - run: GODOT="$HOME/engine/godot" python ci/run_checks.py import
+      - env:
+          SCRIPT: ${{ needs.plan.outputs.script }}
+        run: |
+          mkdir -p results
+          timeout 3600 xvfb-run -a -s "-screen 0 1920x1080x24" "$HOME/engine/godot" --path . --rendering-method gl_compatibility --audio-driver Dummy \
+            --resolution 1920x1080 --fixed-fps 60 --script "rts/tests/$SCRIPT.gd" 2>&1 | tee results/shots.log | grep -E "SHOT|END|ERROR|PASS|BAD" | head -200
+          find results -name '*.png' | sort
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: results/
+          retention-days: 3
+          overwrite: true
