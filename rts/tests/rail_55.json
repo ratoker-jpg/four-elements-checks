@@ -1,0 +1,4 @@
+{
+  "traits": { "on": false },
+  "economy": { "k4": { "parts_cost": { "gun": { "railgun": [55, 2] } } } }
+}

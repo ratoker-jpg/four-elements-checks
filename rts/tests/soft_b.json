@@ -1,0 +1,12 @@
+{
+  "traits": {
+    "on": false
+  },
+  "t1_guns": {
+    "set": {
+      "railgun": {
+        "edge": 0.7
+      }
+    }
+  }
+}
