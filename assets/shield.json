@@ -1,0 +1,936 @@
+{
+ "core": [
+  0,
+  3.02,
+  0
+ ],
+ "radius": 1.16,
+ "cells": [
+  2,
+  2
+ ],
+ "cell": 4.0,
+ "triangles": 4415,
+ "stages": [
+  "foundation",
+  "ring",
+  "core",
+  "petals",
+  "trim"
+ ],
+ "floor": true,
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 16,
+   "dynamic": false
+  },
+  {
+   "name": "Foot",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 192,
+   "dynamic": false
+  },
+  {
+   "name": "Cone",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 208,
+   "dynamic": false
+  },
+  {
+   "name": "Pier0",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    2.432,
+    0,
+    2.432
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass1",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    3.187,
+    0.625,
+    1.32
+   ],
+   "turn": 67.5,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.437,
+    0.13,
+    1.424
+   ],
+   "turn": 67.5,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.143,
+    1.97,
+    0.888
+   ],
+   "turn": 67.5,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier2",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    3.44,
+    0,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass3",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    3.187,
+    0.625,
+    -1.32
+   ],
+   "turn": 112.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille3",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.437,
+    0.13,
+    -1.424
+   ],
+   "turn": 112.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit3",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.143,
+    1.97,
+    -0.888
+   ],
+   "turn": 112.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier4",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    2.432,
+    0,
+    -2.432
+   ],
+   "turn": 135.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass5",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    1.32,
+    0.625,
+    -3.187
+   ],
+   "turn": 157.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille5",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.424,
+    0.13,
+    -3.437
+   ],
+   "turn": 157.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit5",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.888,
+    1.97,
+    -2.143
+   ],
+   "turn": 157.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier6",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0,
+    -3.44
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass7",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -1.32,
+    0.625,
+    -3.187
+   ],
+   "turn": 202.5,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille7",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.424,
+    0.13,
+    -3.437
+   ],
+   "turn": 202.5,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit7",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.888,
+    1.97,
+    -2.143
+   ],
+   "turn": 202.5,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier8",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -2.432,
+    0,
+    -2.432
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass9",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -3.187,
+    0.625,
+    -1.32
+   ],
+   "turn": 247.5,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille9",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -3.437,
+    0.13,
+    -1.424
+   ],
+   "turn": 247.5,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit9",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -2.143,
+    1.97,
+    -0.888
+   ],
+   "turn": 247.5,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier10",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -3.44,
+    0,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass11",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -3.187,
+    0.625,
+    1.32
+   ],
+   "turn": 292.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille11",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -3.437,
+    0.13,
+    1.424
+   ],
+   "turn": 292.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit11",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -2.143,
+    1.97,
+    0.888
+   ],
+   "turn": 292.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier12",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -2.432,
+    0,
+    2.432
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass13",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -1.32,
+    0.625,
+    3.187
+   ],
+   "turn": 337.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille13",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.424,
+    0.13,
+    3.437
+   ],
+   "turn": 337.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit13",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.888,
+    1.97,
+    2.143
+   ],
+   "turn": 337.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Pier14",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -0.0,
+    0,
+    3.44
+   ],
+   "turn": 360.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Glass15",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    1.32,
+    0.625,
+    3.187
+   ],
+   "turn": 382.5,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Grille15",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.424,
+    0.13,
+    3.437
+   ],
+   "turn": 382.5,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Slit15",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.888,
+    1.97,
+    2.143
+   ],
+   "turn": 382.5,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Door0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.715,
+    0,
+    2.715
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 62,
+   "dynamic": false
+  },
+  {
+   "name": "Door2",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.715,
+    0,
+    2.715
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 62,
+   "dynamic": false
+  },
+  {
+   "name": "Steps",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.722,
+    0,
+    2.722
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 46,
+   "dynamic": false
+  },
+  {
+   "name": "Petal0",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    2.206,
+    1.22,
+    2.206
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal1",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    3.12,
+    1.22,
+    0.0
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal2",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    2.206,
+    1.22,
+    -2.206
+   ],
+   "turn": 135,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal3",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0.0,
+    1.22,
+    -3.12
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal4",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -2.206,
+    1.22,
+    -2.206
+   ],
+   "turn": 225,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal5",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -3.12,
+    1.22,
+    -0.0
+   ],
+   "turn": 270,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal6",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -2.206,
+    1.22,
+    2.206
+   ],
+   "turn": 315,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Petal7",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -0.0,
+    1.22,
+    3.12
+   ],
+   "turn": 360,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 81,
+   "dynamic": true
+  },
+  {
+   "name": "Bubble",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    3.02,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 205,
+   "dynamic": true
+  },
+  {
+   "name": "Rim",
+   "kind": "collar",
+   "stage": 5,
+   "at": [
+    0,
+    3.035,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 240,
+   "dynamic": false
+  }
+ ]
+}
