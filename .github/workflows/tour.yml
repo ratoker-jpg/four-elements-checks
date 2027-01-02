@@ -1,0 +1,105 @@
+# Matches of the tournament (brief 447): bots come sealed in tour/payload.bin, the matches go back sealed.
+# A branch tour/base-* only prepares the game once (artifact "ready"); every tour/run-* after it takes that artifact.
+name: tour
+on:
+  push:
+    branches: ['tour/**']
+permissions:
+  contents: read
+  actions: read
+env:
+  ENGINE_VERSION: 4.8-stable
+  PYTHONIOENCODING: utf-8
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.plan.outputs.ready }}
+      from: ${{ steps.plan.outputs.from }}
+      jobs: ${{ steps.plan.outputs.jobs }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: python3 ci/tour_play.py plan >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: plan
+    if: needs.plan.outputs.ready == '0'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - id: engine
+        uses: actions/cache@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: sh ci/engine.sh "$ENGINE_VERSION"
+      # the pictures of the version before: only what changed is taken in again. Only the imported files are taken out:
+      # with the editor's list of the old checkout beside them the engine takes everything in anew
+      - if: needs.plan.outputs.from != '0'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ready
+          run-id: ${{ needs.plan.outputs.from }}
+          github-token: ${{ github.token }}
+      - run: if [ -f ready.tgz ]; then tar -xzf ready.tgz .godot/imported && rm ready.tgz; fi
+      - run: GODOT="$HOME/engine/godot" python ci/run_checks.py import
+      - run: GODOT="$HOME/engine/godot" python ci/tour_play.py bake
+      - run: mkdir -p cache && tar -czf ready.tgz .godot cache
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ready
+          path: ready.tgz
+          compression-level: 0
+          retention-days: 30
+
+  match:
+    needs: [plan, prepare]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.jobs != '0' && needs.prepare.result != 'failure' }}
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: match ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.11'
+      - id: engine
+        uses: actions/cache@v4
+        with:
+          path: ~/engine
+          key: engine-${{ runner.os }}-${{ env.ENGINE_VERSION }}
+      - if: steps.engine.outputs.cache-hit != 'true'
+        run: sh ci/engine.sh "$ENGINE_VERSION"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ready
+          run-id: ${{ needs.plan.outputs.ready != '0' && needs.plan.outputs.ready || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: tar -xzf ready.tgz && rm ready.tgz
+      - env:
+          JOB: ${{ matrix.job }}
+          TOUR_KEY: ${{ secrets.TOUR_KEY }}
+        run: GODOT="$(cygpath -m "$HOME/engine/godot.exe")" python ci/tour_play.py play "$JOB"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sealed-${{ matrix.job }}
+          path: sealed/
+          retention-days: 1
+          overwrite: true
