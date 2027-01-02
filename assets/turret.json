@@ -1,0 +1,631 @@
+{
+ "states": [
+  [
+   "Shell",
+   "FrontA",
+   "FrontB",
+   "HeadB",
+   "Neck",
+   "GunL",
+   "GunR"
+  ],
+  [
+   "Shell",
+   "FrontA",
+   "FrontB",
+   "HeadA",
+   "GunA"
+  ]
+ ],
+ "levels": [
+  {
+   "joint": [
+    0,
+    1.92,
+    0
+   ],
+   "pitch": [
+    -6,
+    32
+   ],
+   "muzzles": [
+    [
+     0,
+     0.06,
+     2.3
+    ]
+   ]
+  },
+  {
+   "joint": [
+    0,
+    4.5,
+    0
+   ],
+   "pitch": [
+    -14,
+    40
+   ],
+   "muzzles": [
+    [
+     -0.4,
+     0.06,
+     2.24
+    ],
+    [
+     0.4,
+     0.06,
+     2.24
+    ]
+   ]
+  }
+ ],
+ "about": "joint: from the middle of the building, metres, y up. muzzles: from the joint, the gun looks to +z. pitch: degrees.",
+ "cells": [
+  1,
+  1
+ ],
+ "cell": 4.0,
+ "triangles": 7616,
+ "stages": [
+  "foundation",
+  "ring",
+  "plates",
+  "neck",
+  "gun"
+ ],
+ "floor": true,
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 8,
+   "dynamic": false
+  },
+  {
+   "name": "Foot",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 48,
+   "dynamic": false
+  },
+  {
+   "name": "Skirt",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 96,
+   "dynamic": false
+  },
+  {
+   "name": "Ring",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    1.08,
+    0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 264,
+   "dynamic": false
+  },
+  {
+   "name": "Fold0",
+   "kind": "accent_fold",
+   "stage": 3,
+   "at": [
+    1.181,
+    0,
+    1.181
+   ],
+   "turn": 45.0,
+   "off": [
+    0.283,
+    0,
+    0.283
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Toe0",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    1.188,
+    0,
+    1.188
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Slot0",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.697,
+    1.19,
+    0.697
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Box1",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    1.7,
+    0,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 56,
+   "dynamic": false
+  },
+  {
+   "name": "Fold2",
+   "kind": "accent_fold",
+   "stage": 3,
+   "at": [
+    1.181,
+    0,
+    -1.181
+   ],
+   "turn": 135.0,
+   "off": [
+    0.283,
+    0,
+    -0.283
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Toe2",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    1.188,
+    0,
+    -1.188
+   ],
+   "turn": 135.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Slot2",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.697,
+    1.19,
+    -0.697
+   ],
+   "turn": 135.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Box3",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0,
+    -1.7
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 56,
+   "dynamic": false
+  },
+  {
+   "name": "Fold4",
+   "kind": "accent_fold",
+   "stage": 3,
+   "at": [
+    -1.181,
+    0,
+    -1.181
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.283,
+    0,
+    -0.283
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Toe4",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -1.188,
+    0,
+    -1.188
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Slot4",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.697,
+    1.19,
+    -0.697
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Box5",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -1.7,
+    0,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 56,
+   "dynamic": false
+  },
+  {
+   "name": "Fold6",
+   "kind": "accent_fold",
+   "stage": 3,
+   "at": [
+    -1.181,
+    0,
+    1.181
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.283,
+    0,
+    0.283
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Toe6",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -1.188,
+    0,
+    1.188
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Slot6",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.697,
+    1.19,
+    0.697
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Box7",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    -0.0,
+    0,
+    1.7
+   ],
+   "turn": 360.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 56,
+   "dynamic": false
+  },
+  {
+   "name": "HeadA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1392,
+   "dynamic": true
+  },
+  {
+   "name": "HeadB",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    4.5,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1480,
+   "dynamic": true
+  },
+  {
+   "name": "Shell",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1304,
+   "dynamic": true
+  },
+  {
+   "name": "FrontA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 88,
+   "dynamic": true
+  },
+  {
+   "name": "FrontB",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.92,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 176,
+   "dynamic": true
+  },
+  {
+   "name": "Neck",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.38,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 1010,
+   "dynamic": true
+  },
+  {
+   "name": "GunA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.98,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 330,
+   "dynamic": true
+  },
+  {
+   "name": "GunL",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.4,
+    4.56,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 330,
+   "dynamic": true
+  },
+  {
+   "name": "GunR",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.4,
+    4.56,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 330,
+   "dynamic": true
+  }
+ ]
+}
