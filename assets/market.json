@@ -1,0 +1,1163 @@
+{
+ "arm": {
+  "joint": [
+   0.7212,
+   3.32,
+   0.7212
+  ],
+  "links": [
+   1.55,
+   1.6
+  ],
+  "grab": 0.8
+ },
+ "minerals": [
+  -0.4101,
+  1.38,
+  2.1355
+ ],
+ "elements": [
+  2.1355,
+  1.64,
+  -0.4101
+ ],
+ "bowl": 1.1199999999999999,
+ "rim": 1.85,
+ "cells": [
+  2,
+  2
+ ],
+ "cell": 4.0,
+ "triangles": 5014,
+ "stages": [
+  "foundation",
+  "ring",
+  "tower and bowls",
+  "roof",
+  "arm and trim"
+ ],
+ "floor": true,
+ "parts": [
+  {
+   "name": "Floor",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 16,
+   "dynamic": false
+  },
+  {
+   "name": "Foot",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 90,
+   "dynamic": false
+  },
+  {
+   "name": "Ring",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 150,
+   "dynamic": false
+  },
+  {
+   "name": "Deck",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 16,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    3.74,
+    0.1,
+    0.0
+   ],
+   "turn": 90.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp4",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    2.645,
+    0.1,
+    -2.645
+   ],
+   "turn": 135.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp6",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.1,
+    -3.74
+   ],
+   "turn": 180.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp10",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -3.74,
+    0.1,
+    -0.0
+   ],
+   "turn": 270.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp12",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -2.645,
+    0.1,
+    2.645
+   ],
+   "turn": 315.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Lamp14",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -0.0,
+    0.1,
+    3.74
+   ],
+   "turn": 360.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Fold3",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    3.234,
+    0,
+    -1.339
+   ],
+   "turn": 112.5,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Fold13",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -1.339,
+    0,
+    3.234
+   ],
+   "turn": 337.5,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Fold8",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -2.475,
+    0,
+    -2.475
+   ],
+   "turn": 225.0,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Body",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.742,
+    0,
+    -0.742
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 144,
+   "dynamic": false
+  },
+  {
+   "name": "Cap",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -0.742,
+    0,
+    -0.742
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 180,
+   "dynamic": false
+  },
+  {
+   "name": "Pane0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.403,
+    2.72,
+    0.403
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.822,
+    2.72,
+    -0.323
+   ],
+   "turn": 75,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Tile1",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    0.996,
+    0,
+    -0.277
+   ],
+   "turn": 75,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Pane2",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.822,
+    2.72,
+    -1.162
+   ],
+   "turn": 105,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane3",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.403,
+    2.72,
+    -1.888
+   ],
+   "turn": 135,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Tile3",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    0.53,
+    0,
+    -2.015
+   ],
+   "turn": 135,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Pane4",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.323,
+    2.72,
+    -2.307
+   ],
+   "turn": 165,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane5",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.162,
+    2.72,
+    -2.307
+   ],
+   "turn": 195,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane6",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.888,
+    2.72,
+    -1.888
+   ],
+   "turn": 225,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Tile6",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -2.015,
+    0,
+    -2.015
+   ],
+   "turn": 225,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Pane7",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -2.307,
+    2.72,
+    -1.162
+   ],
+   "turn": 255,
+   "off": [
+    -0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane8",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -2.307,
+    2.72,
+    -0.323
+   ],
+   "turn": 285,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane9",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.888,
+    2.72,
+    0.403
+   ],
+   "turn": 315,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Tile9",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -2.015,
+    0,
+    0.53
+   ],
+   "turn": 315,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "Pane10",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.162,
+    2.72,
+    0.822
+   ],
+   "turn": 345,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Pane11",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.323,
+    2.72,
+    0.822
+   ],
+   "turn": 375,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Tile11",
+   "kind": "accent_fold",
+   "stage": 5,
+   "at": [
+    -0.277,
+    0,
+    0.996
+   ],
+   "turn": 375,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "SpurL0",
+   "kind": "brace",
+   "stage": 3,
+   "at": [
+    -1.821,
+    1.05,
+    0.918
+   ],
+   "turn": -33,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 68,
+   "dynamic": false
+  },
+  {
+   "name": "SpurL1",
+   "kind": "brace",
+   "stage": 3,
+   "at": [
+    -2.708,
+    1.05,
+    -0.501
+   ],
+   "turn": -83,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 68,
+   "dynamic": false
+  },
+  {
+   "name": "SpurR0",
+   "kind": "brace",
+   "stage": 3,
+   "at": [
+    0.918,
+    1.05,
+    -1.821
+   ],
+   "turn": 123,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 68,
+   "dynamic": false
+  },
+  {
+   "name": "SpurR1",
+   "kind": "brace",
+   "stage": 3,
+   "at": [
+    -0.501,
+    1.05,
+    -2.708
+   ],
+   "turn": 173,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 68,
+   "dynamic": false
+  },
+  {
+   "name": "Mast",
+   "kind": "mast",
+   "stage": 5,
+   "at": [
+    -0.813,
+    4.24,
+    -0.813
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 244,
+   "dynamic": false
+  },
+  {
+   "name": "Rod",
+   "kind": "mast",
+   "stage": 5,
+   "at": [
+    -0.601,
+    4.24,
+    -1.379
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 244,
+   "dynamic": false
+  },
+  {
+   "name": "BowlL",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -0.41,
+    1.08,
+    2.135
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 456,
+   "dynamic": false
+  },
+  {
+   "name": "SlotL0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.859,
+    1.24,
+    3.44
+   ],
+   "turn": -19.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotL1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.1,
+    1.24,
+    3.48
+   ],
+   "turn": 13.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotL2",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.566,
+    1.24,
+    3.111
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotL3",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.935,
+    1.24,
+    2.446
+   ],
+   "turn": 77.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotL4",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.895,
+    1.24,
+    1.686
+   ],
+   "turn": 109.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "BowlR",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    2.135,
+    1.08,
+    -0.41
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 456,
+   "dynamic": false
+  },
+  {
+   "name": "SlotR0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.686,
+    1.24,
+    0.895
+   ],
+   "turn": -19.0,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotR1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.446,
+    1.24,
+    0.935
+   ],
+   "turn": 13.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotR2",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.111,
+    1.24,
+    0.566
+   ],
+   "turn": 45.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotR3",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.48,
+    1.24,
+    -0.1
+   ],
+   "turn": 77.0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "SlotR4",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.44,
+    1.24,
+    -0.859
+   ],
+   "turn": 109.0,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Cheek0",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    1.923,
+    0,
+    2.913
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Cheek2",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    2.913,
+    0,
+    1.923
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 54,
+   "dynamic": false
+  },
+  {
+   "name": "Stair",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    2.418,
+    0,
+    2.418
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 230,
+   "dynamic": false
+  },
+  {
+   "name": "Pool",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    2.135,
+    1.64,
+    -0.41
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 216,
+   "dynamic": true
+  },
+  {
+   "name": "Perch",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0.686,
+    2.9,
+    0.686
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 56,
+   "dynamic": false
+  },
+  {
+   "name": "Table",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.721,
+    2.89,
+    0.721
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 80,
+   "dynamic": false
+  },
+  {
+   "name": "ArmA",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.721,
+    3.32,
+    0.721
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 284,
+   "dynamic": true
+  },
+  {
+   "name": "ArmB",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    1.817,
+    3.32,
+    1.817
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 284,
+   "dynamic": true
+  },
+  {
+   "name": "Grab",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    2.418,
+    2.42,
+    2.418
+   ],
+   "turn": 45,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 444,
+   "dynamic": true
+  }
+ ]
+}
