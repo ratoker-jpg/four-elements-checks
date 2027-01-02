@@ -1,0 +1,1 @@
+check_floors,check_maps:bases,check_trees,check_sight_trees
