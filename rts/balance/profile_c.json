@@ -1,0 +1,610 @@
+{
+  "comeback": {
+    "on": false
+  },
+  "control": {
+    "minerals": 200,
+    "start": {
+      "builders": 1,
+      "harvesters": 2,
+      "tanks": [
+        [
+          "wasp",
+          "smoky",
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "economy": {
+    "r2": {
+      "on": true,
+      "stock_groups": {
+        "on": true,
+        "near_end_m": 80,
+        "near_stock": 1920,
+        "far_stock": 2400
+      },
+      "fixed_cargo": true,
+      "disable_cargo_study": false,
+      "docks": {
+        "hq": 5,
+        "outpost": 3
+      },
+      "portion": 80,
+      "speeds": [
+        180,
+        270,
+        360
+      ],
+      "recipe_raw": 30,
+      "modes": {
+        "minerals": {
+          "minerals": 25,
+          "elements": 1
+        },
+        "elements": {
+          "minerals": 15,
+          "elements": 2
+        }
+      },
+      "upgrade": {
+        "2": {
+          "minerals": 50,
+          "elements": 10,
+          "time": 30
+        },
+        "3": {
+          "minerals": 100,
+          "elements": 20,
+          "time": 45
+        }
+      },
+      "emergency": {
+        "raw": 30,
+        "minerals": 5,
+        "time": 10
+      }
+    },
+    "home_stock": 1920,
+    "price": {
+      "separator": 70,
+      "powerplant": 90,
+      "factory": 120,
+      "laboratory": 40,
+      "turret": 90,
+      "harvester": 45,
+      "hull": {
+        "wasp": 35,
+        "hornet": 45,
+        "hunter": 55,
+        "viking": 60,
+        "dictator": 65,
+        "titan": 75,
+        "mammoth": 85
+      },
+      "gun": {
+        "smoky": 25,
+        "railgun": 35,
+        "isida": 25,
+        "flamethrower": 35,
+        "twins": 40,
+        "freeze": 40,
+        "shotgun": 35,
+        "vulcan": 50,
+        "ricochet": 45,
+        "thunder": 45
+      },
+      "workshop": 120,
+      "market": 120,
+      "reactor": 100,
+      "shield": 150,
+      "radar": 60,
+      "outpost": 50
+    },
+    "time": {
+      "separator": 20,
+      "powerplant": 20,
+      "factory": 35,
+      "laboratory": 25,
+      "turret": 30,
+      "harvester": 20,
+      "tank": 20,
+      "workshop": 40,
+      "market": 30,
+      "reactor": 30,
+      "shield": 40,
+      "radar": 20,
+      "outpost": 20
+    },
+    "elements": {
+      "workshop": 10,
+      "reactor": 20,
+      "shield": 40
+    },
+    "tier": {
+      "gun": {
+        "isida": 1,
+        "smoky": 1,
+        "railgun": 1,
+        "flamethrower": 2,
+        "freeze": 2,
+        "twins": 2,
+        "ricochet": 3,
+        "thunder": 3,
+        "shotgun": 3,
+        "vulcan": 3
+      },
+      "building": {
+        "laboratory": 1,
+        "turret": 3,
+        "radar": 2,
+        "outpost": 2,
+        "workshop": 3,
+        "market": 3,
+        "reactor": 3,
+        "shield": 3
+      },
+      "research": {
+        "2": {
+          "minerals": 100,
+          "elements": 10,
+          "time": 75
+        },
+        "3": {
+          "minerals": 150,
+          "elements": 15,
+          "time": 75
+        }
+      },
+      "max": 3,
+      "hull": {
+        "wasp": 1,
+        "hornet": 1,
+        "hunter": 2,
+        "viking": 2,
+        "dictator": 2,
+        "titan": 3,
+        "mammoth": 3
+      }
+    },
+    "k4": {
+      "parts_cost": {
+        "on": true,
+        "hull": {
+          "wasp": [
+            35,
+            0
+          ],
+          "hornet": [
+            45,
+            0
+          ],
+          "hunter": [
+            55,
+            0
+          ],
+          "viking": [
+            60,
+            3
+          ],
+          "dictator": [
+            65,
+            0
+          ],
+          "titan": [
+            75,
+            0
+          ],
+          "mammoth": [
+            85,
+            0
+          ]
+        },
+        "gun": {
+          "smoky": [
+            25,
+            0
+          ],
+          "railgun": [
+            35,
+            2
+          ],
+          "isida": [
+            25,
+            5
+          ],
+          "flamethrower": [
+            35,
+            0
+          ],
+          "twins": [
+            40,
+            0
+          ],
+          "freeze": [
+            40,
+            3
+          ],
+          "shotgun": [
+            35,
+            0
+          ],
+          "vulcan": [
+            50,
+            0
+          ],
+          "ricochet": [
+            45,
+            5
+          ],
+          "thunder": [
+            45,
+            5
+          ]
+        }
+      },
+      "factory_levels": {
+        "on": true,
+        "bot_upgrade": true,
+        "upgrade": {
+          "2": {
+            "minerals": 40,
+            "elements": 5,
+            "time": 40
+          },
+          "3": {
+            "minerals": 75,
+            "elements": 15,
+            "time": 60
+          }
+        }
+      },
+      "paid_mods": {
+        "on": true,
+        "bot_upgrade": true,
+        "new_steps": [
+          2,
+          4,
+          6
+        ],
+        "retrofit_steps": [
+          1,
+          2,
+          3
+        ],
+        "discount_pct": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            50,
+            0,
+            0
+          ],
+          [
+            75,
+            50,
+            0
+          ]
+        ],
+        "research_base": [
+          [
+            0,
+            2,
+            15
+          ],
+          [
+            0,
+            4,
+            25
+          ],
+          [
+            0,
+            6,
+            35
+          ]
+        ],
+        "research_discount": "elements",
+        "safe_seconds": 5,
+        "install_seconds_one": 3,
+        "install_seconds_both": 5
+      },
+      "finish_hq": {
+        "on": false,
+        "teams": [],
+        "hp_fraction": 0.2,
+        "near_m": 50,
+        "retry_s": 8,
+        "stall_s": 60
+      },
+      "workshop_perks": {
+        "on": true,
+        "elements": 10
+      },
+      "radar_levels": {
+        "on": true,
+        "base_tier": 2,
+        "multipliers": [
+          1,
+          1,
+          1.25
+        ],
+        "upgrade": {
+          "3": {
+            "minerals": 50,
+            "elements": 0,
+            "time": 20
+          }
+        }
+      },
+      "lab_levels": {
+        "on": true,
+        "base_tier": 1,
+        "multipliers": [
+          1,
+          1.25,
+          1.5
+        ],
+        "upgrade": {
+          "2": {
+            "minerals": 50,
+            "elements": 0,
+            "time": 20
+          },
+          "3": {
+            "minerals": 50,
+            "elements": 0,
+            "time": 20
+          }
+        }
+      },
+      "fixed_docks": {
+        "on": true
+      },
+      "turret_rule": {
+        "on": true,
+        "heat_on": true,
+        "research": {
+          "minerals": 70,
+          "elements": 0,
+          "time": 25
+        },
+        "heat": {
+          "firing": 10,
+          "cool": 6
+        }
+      },
+      "bot_capacity": {
+        "on": true,
+        "teams": []
+      },
+      "bot_opening": {
+        "on": true,
+        "teams": []
+      },
+      "bot_field_support": {
+        "on": true,
+        "teams": []
+      },
+      "bot_research_access": {
+        "on": true,
+        "teams": []
+      },
+      "bot_center": {
+        "on": true,
+        "teams": []
+      },
+      "hard_strategy_v1": {
+        "on": true,
+        "teams": []
+      },
+      "hard_formation_v1": {
+        "on": true,
+        "teams": []
+      },
+      "hard_care_v1": {
+        "on": true,
+        "teams": []
+      },
+      "hard_factions_v1": {
+        "on": true,
+        "teams": []
+      },
+      "bot_ore_visibility": {
+        "on": true,
+        "teams": [],
+        "hard_only": true
+      },
+      "bot_late_expansion": {
+        "on": true,
+        "teams": [],
+        "hard_only": true,
+        "home_fraction": 0.1
+      },
+      "hard_progression": {
+        "on": true,
+        "part_min": 2,
+        "project_studies": 5
+      },
+      "hard_t3_support": {
+        "turret": true,
+        "shield": true,
+        "reactor": true,
+        "market": true,
+        "teams": []
+      },
+      "hard_tech_plan": {
+        "on": true,
+        "teams": []
+      },
+      "bot_tech_economy_support": {
+        "on": true,
+        "teams": []
+      },
+      "hard_unlock_flow": {
+        "on": false,
+        "teams": []
+      },
+      "bot_center_late_recovery": {
+        "on": true,
+        "teams": []
+      },
+      "bot_center_finite_recheck": {
+        "on": true,
+        "teams": [],
+        "stock_age_s": 90,
+        "dry_s": 40,
+        "scout_timeout_s": 60,
+        "fallback_wait_s": 90
+      }
+    },
+    "cargo": 80,
+    "scoops": 3,
+    "scoop_time": 3.5,
+    "dump_time": 3.0,
+    "endless_factor": 2,
+    "energy": {
+      "hq": 20,
+      "plant": 20,
+      "cap": [
+        65,
+        110,
+        180
+      ],
+      "cap_only_t1": 110,
+      "separator": 8,
+      "factory": 8,
+      "laboratory": 4,
+      "turret": 2,
+      "radar": 2,
+      "outpost": 0,
+      "workshop": 4,
+      "market": 4,
+      "reactor": 0,
+      "shield": 6,
+      "worker": 1,
+      "hull": {
+        "wasp": 2,
+        "hornet": 2,
+        "hunter": 3,
+        "viking": 3,
+        "dictator": 3,
+        "titan": 4,
+        "mammoth": 4
+      }
+    }
+  },
+  "tech": {
+    "open": {
+      "2": {
+        "elements": 0,
+        "minerals": 40,
+        "time": 15
+      },
+      "3": {
+        "elements": 0,
+        "minerals": 70,
+        "time": 25
+      },
+      "start": [
+        "wasp",
+        "hornet",
+        "smoky",
+        "railgun",
+        "isida"
+      ],
+      "on": true
+    },
+    "pace": {
+      "on": true,
+      "speed": [
+        0.7,
+        1.0,
+        1.2
+      ],
+      "energy": [
+        0.5,
+        1.0,
+        1.5
+      ]
+    },
+    "on": true,
+    "perk": {
+      "on": true,
+      "second_wave": true,
+      "third_wave": true,
+      "fourth_wave": true,
+      "elements": 40,
+      "minerals": 0,
+      "time": 50
+    },
+    "percent": {
+      "on": true,
+      "rest": true,
+      "elements": 25,
+      "minerals": 0,
+      "time": 30
+    },
+    "pair": {
+      "on": true
+    }
+  },
+  "mend_workers": {
+    "on": true
+  },
+  "traits": {
+    "on": true
+  },
+  "late": {
+    "workshop": {
+      "on": true
+    },
+    "market": {
+      "on": true,
+      "charges": 3,
+      "refill": 40,
+      "elements": {
+        "minerals": 60,
+        "elements": 3
+      },
+      "minerals": {
+        "elements": 3,
+        "minerals": 20
+      }
+    },
+    "reactor": {
+      "on": true,
+      "radius": 22,
+      "speed": 1.4,
+      "time": 90,
+      "reusable": {
+        "on": true,
+        "chill_seconds": 20,
+        "chill_speed": 0.5,
+        "cooldown_seconds": 120
+      }
+    },
+    "shield": {
+      "on": true,
+      "three_targets": true,
+      "tanks": 6,
+      "strength": 200,
+      "pause": 60,
+      "life": 90
+    }
+  },
+  "turret": {
+    "on": true
+  },
+  "radar": {
+    "on": true,
+    "ring": 135
+  },
+  "outpost": {
+    "on": true
+  }
+}
