@@ -1,0 +1,101 @@
+{
+ "control": {
+  "minerals": 200
+ },
+ "economy": {
+  "r2": {
+   "on": true,
+   "stock_groups": {
+    "on": true,
+    "near_end_m": 80,
+    "near_stock": 1920,
+    "far_stock": 2400
+   }
+  },
+  "home_stock": 1920,
+  "price": {
+   "separator": 70,
+   "powerplant": 90,
+   "factory": 120,
+   "laboratory": 40,
+   "turret": 90,
+   "harvester": 45,
+   "hull": {
+    "wasp": 35,
+    "hornet": 45,
+    "hunter": 55,
+    "viking": 60,
+    "dictator": 65,
+    "titan": 75,
+    "mammoth": 85
+   },
+   "gun": {
+    "smoky": 25,
+    "railgun": 35,
+    "isida": 25,
+    "flamethrower": 35,
+    "twins": 40,
+    "freeze": 40,
+    "shotgun": 35,
+    "vulcan": 50,
+    "ricochet": 45,
+    "thunder": 45
+   }
+  },
+  "time": {
+   "separator": 20,
+   "powerplant": 20,
+   "factory": 35,
+   "laboratory": 25,
+   "turret": 30,
+   "harvester": 20,
+   "tank": 20
+  },
+  "elements": {
+   "workshop": 10
+  },
+  "tier": {
+   "gun": {
+    "isida": 1
+   },
+   "building": {
+    "laboratory": 1,
+    "turret": 3
+   },
+   "research": {
+    "2": {
+     "minerals": 200,
+     "elements": 30
+    },
+    "3": {
+     "minerals": 300,
+     "elements": 40
+    }
+   }
+  },
+  "k4": {
+   "parts_cost": {
+    "on": true
+   }
+  }
+ },
+ "tech": {
+  "open": {
+   "2": {
+    "elements": 0,
+    "minerals": 40
+   },
+   "3": {
+    "elements": 0,
+    "minerals": 70
+   },
+   "start": [
+    "wasp",
+    "hornet",
+    "smoky",
+    "railgun",
+    "isida"
+   ]
+  }
+ }
+}
