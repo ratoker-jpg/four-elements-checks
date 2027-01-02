@@ -1,0 +1,901 @@
+{
+ "gun": [
+  0,
+  1.5,
+  2.66
+ ],
+ "ring": {
+  "reach": 1.02,
+  "radius": 0.43
+ },
+ "cells": [
+  2,
+  2
+ ],
+ "cell": 4.0,
+ "triangles": 5692,
+ "stages": [
+  "foundation",
+  "walls",
+  "bay",
+  "roof",
+  "trim and the gun"
+ ],
+ "floor": false,
+ "parts": [
+  {
+   "name": "Rear",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 66,
+   "dynamic": false
+  },
+  {
+   "name": "Seam",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 18,
+   "dynamic": false
+  },
+  {
+   "name": "Roof",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 136,
+   "dynamic": false
+  },
+  {
+   "name": "Frame",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 136,
+   "dynamic": false
+  },
+  {
+   "name": "Lining",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "Deck",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Back",
+   "kind": "trim",
+   "stage": 2,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Shelf0",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -1.7,
+    0.78,
+    1.7
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Step0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -1.7,
+    0.13,
+    3.42
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Shelf1",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.78,
+    1.7
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Step1",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    0.0,
+    0.13,
+    3.42
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Shelf2",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    1.7,
+    0.78,
+    1.7
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 202,
+   "dynamic": false
+  },
+  {
+   "name": "Step2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    1.7,
+    0.13,
+    3.42
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Stripe",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 10,
+   "dynamic": false
+  },
+  {
+   "name": "BootL",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -3.18,
+    0,
+    3.42
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 66,
+   "dynamic": false
+  },
+  {
+   "name": "RearBootL",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    -3.18,
+    0,
+    -3.42
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 66,
+   "dynamic": false
+  },
+  {
+   "name": "TellL",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -3.18,
+    1.32,
+    3.5
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "SillL",
+   "kind": "plinth",
+   "stage": 1,
+   "at": [
+    -3.5,
+    0,
+    -0.55
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 200,
+   "dynamic": false
+  },
+  {
+   "name": "SideWindowsL",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    -3.56,
+    1.25,
+    -0.55
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 242,
+   "dynamic": false
+  },
+  {
+   "name": "FoldL0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -3.56,
+    -0.06,
+    2.35
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "FoldL1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -3.56,
+    -0.06,
+    -2.55
+   ],
+   "turn": -90,
+   "off": [
+    -0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "StandL",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    -1.55,
+    0.455,
+    2.62
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 104,
+   "dynamic": false
+  },
+  {
+   "name": "BootR",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    3.18,
+    0,
+    3.42
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 66,
+   "dynamic": false
+  },
+  {
+   "name": "RearBootR",
+   "kind": "trim",
+   "stage": 1,
+   "at": [
+    3.18,
+    0,
+    -3.42
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 66,
+   "dynamic": false
+  },
+  {
+   "name": "TellR",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    3.18,
+    1.32,
+    3.5
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "SillR",
+   "kind": "plinth",
+   "stage": 1,
+   "at": [
+    3.5,
+    0,
+    -0.55
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 200,
+   "dynamic": false
+  },
+  {
+   "name": "SideWindowsR",
+   "kind": "window_block",
+   "stage": 5,
+   "at": [
+    3.56,
+    1.25,
+    -0.55
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 242,
+   "dynamic": false
+  },
+  {
+   "name": "FoldR0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.56,
+    -0.06,
+    2.35
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "FoldR1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    3.56,
+    -0.06,
+    -2.55
+   ],
+   "turn": 90,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 92,
+   "dynamic": false
+  },
+  {
+   "name": "StandR",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    1.55,
+    0.455,
+    2.62
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 104,
+   "dynamic": false
+  },
+  {
+   "name": "Visor",
+   "kind": "trim",
+   "stage": 4,
+   "at": [
+    -0.35,
+    3.55,
+    2.55
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Sky0",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -1.05,
+    3.55,
+    2.55
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Sky1",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    -0.35,
+    3.55,
+    2.55
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "Sky2",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0.35,
+    3.55,
+    2.55
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 2,
+   "dynamic": false
+  },
+  {
+   "name": "VentA",
+   "kind": "roof_vent",
+   "stage": 4,
+   "at": [
+    -0.75,
+    3.55,
+    0.1
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 390,
+   "dynamic": false
+  },
+  {
+   "name": "Plate",
+   "kind": "accent_bar",
+   "stage": 5,
+   "at": [
+    -0.75,
+    3.56,
+    -1.55
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 42,
+   "dynamic": false
+  },
+  {
+   "name": "Press",
+   "kind": "roof_box",
+   "stage": 4,
+   "at": [
+    1.55,
+    3.55,
+    -0.35
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 196,
+   "dynamic": false
+  },
+  {
+   "name": "PressTop",
+   "kind": "roof_vent",
+   "stage": 5,
+   "at": [
+    1.55,
+    4.22,
+    -0.35
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 298,
+   "dynamic": false
+  },
+  {
+   "name": "Mast",
+   "kind": "mast",
+   "stage": 5,
+   "at": [
+    -1.9,
+    3.55,
+    -2.35
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 244,
+   "dynamic": false
+  },
+  {
+   "name": "RoofPipe",
+   "kind": "pipe",
+   "stage": 5,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 260,
+   "dynamic": false
+  },
+  {
+   "name": "Rear Door",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    0,
+    -3.3
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 40,
+   "dynamic": false
+  },
+  {
+   "name": "RearLamp0",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    -1.6,
+    0.6,
+    -3.3
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "RearLamp2",
+   "kind": "light_panel",
+   "stage": 5,
+   "at": [
+    1.6,
+    0.6,
+    -3.3
+   ],
+   "turn": 180,
+   "off": [
+    0.0,
+    0,
+    -0.0
+   ],
+   "lift": 0.0,
+   "tris": 44,
+   "dynamic": false
+  },
+  {
+   "name": "Gun",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.5,
+    2.66
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 840,
+   "dynamic": true
+  },
+  {
+   "name": "Ring",
+   "kind": "trim",
+   "stage": 5,
+   "at": [
+    0,
+    1.5,
+    2.66
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 232,
+   "dynamic": true
+  },
+  {
+   "name": "Track",
+   "kind": "trim",
+   "stage": 3,
+   "at": [
+    0,
+    2.69,
+    2.66
+   ],
+   "turn": 0,
+   "off": [
+    0.0,
+    0,
+    0.0
+   ],
+   "lift": 0.0,
+   "tris": 12,
+   "dynamic": false
+  }
+ ]
+}

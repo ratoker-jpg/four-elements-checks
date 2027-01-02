@@ -1,0 +1,75 @@
+{
+  "economy": {
+    "r2": {
+      "upgrade": {
+        "2": {"minerals": 40, "elements": 2, "time": 20},
+        "3": {"minerals": 60, "elements": 3, "time": 30}
+      }
+    },
+    "price": {"factory": 120, "laboratory": 40, "outpost": 80, "workshop": 80, "turret": 90},
+    "time": {"factory": 35, "laboratory": 25, "outpost": 25, "workshop": 30},
+    "elements": {"workshop": 5},
+    "energy": {"cap": [200, 200, 200], "cap_only_t1": 200},
+    "tier": {
+      "building": {
+        "laboratory": 1,
+        "radar": 1,
+        "outpost": 1,
+        "workshop": 2,
+        "turret": 2,
+        "market": 3,
+        "reactor": 3,
+        "shield": 3
+      }
+    },
+    "k4": {
+      "p13_worker_door_v2": {"on": true, "teams": []},
+      "factory_levels": {"on": false, "bot_upgrade": false},
+      "turret_rule": {"on": false},
+      "p11_expansion": {"on": true, "teams": [], "hard_only": true},
+      "p12_basic_hard": {"on": true, "teams": [], "opening": true, "response": true, "resources": true},
+      "workshop_perks": {"elements": 5}
+    },
+    "s": {
+      "lab_tiers": {"on": true, "2": {"minerals": 100, "elements": 10, "time": 35}, "3": {"minerals": 150, "elements": 15, "time": 50}},
+      "free_levels": {"on": true},
+      "needs_factory": {"on": true},
+      "turret_bases": {"on": true, "max": 2, "radius": 32},
+      "local_workers": {"on": true},
+      "perks": {"on": true, "tier": 2},
+      "no_xp": {"on": true},
+      "bases": {
+        "on": true,
+        "maps": {
+          "duel": {
+            "remove_endless": true,
+            "zones": [
+              {"name": "home", "at": [-21.5, -21.0], "stock": 3000},
+              {"name": "second", "at": [-21.0, -4.5], "stock": 3000},
+              {"name": "third", "at": [3.7, -20.0], "stock": 4000},
+              {"name": "disputed", "at": [-6.6, -6.0], "stock": 2500},
+              {"name": "home", "at": [21.5, 21.0], "stock": 3000},
+              {"name": "second", "at": [21.0, 4.5], "stock": 3000},
+              {"name": "third", "at": [-3.7, 20.0], "stock": 4000},
+              {"name": "disputed", "at": [6.6, 6.0], "stock": 2500}
+            ],
+            "add": [
+              {"at": [-21.5, -7.0], "class": "medium", "variant": 1},
+              {"at": [-24.0, -2.5], "class": "medium", "variant": 3},
+              {"at": [21.5, 7.0], "class": "medium", "variant": 1},
+              {"at": [24.0, 2.5], "class": "medium", "variant": 3}
+            ]
+          }
+        }
+      },
+      "center_bonus": {"on": true}
+    }
+  },
+  "tech": {
+    "open": {"on": false},
+    "perk": {"minerals": 50, "elements": 10, "time": 30},
+    "pair": {"minerals": 50, "elements": 5}
+  },
+  "hull_hp": {"on": true},
+  "t1_guns": {"set": {"railgun": {"damage": [1.0, 1.0, 1.0, 1.0], "penetration": 1.0, "edge": 1.0}}}
+}
