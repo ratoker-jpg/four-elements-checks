@@ -1,0 +1,8 @@
+{
+  "economy": {
+    "r2": {"on": true},
+    "price": {"separator": 70},
+    "home_stock": 1920
+  },
+  "control": {"minerals": 200}
+}
