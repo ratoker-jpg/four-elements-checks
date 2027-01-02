@@ -1,0 +1,1 @@
+huntguns:walk,huntguns:shot,huntguns:close,huntguns:shotgun.0,huntguns:shotgun.3,gunstand,rules_s
