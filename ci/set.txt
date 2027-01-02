@@ -1,0 +1,1 @@
+win-game:1@duel,rules:profile_c
